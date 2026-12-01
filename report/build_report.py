@@ -474,7 +474,7 @@ disclosed, and every member can explain and reproduce their own work.</p>
 def s9_repro() -> str:
     return f"""
 <h2>9. Reproduction instructions, links and references</h2>
-<pre class="code">git clone {e(G['github_url'])} &amp;&amp; cd banking-product-advisor &amp;&amp; git checkout assignment-1
+<pre class="code">git clone {e(G["github_url"])} &amp;&amp; cd {e(G["github_url"].rstrip("/").split("/")[-1])} &amp;&amp; git checkout assignment-1
 python3.11 -m venv .venv &amp;&amp; source .venv/bin/activate        # or: conda create -n cai-a1 python=3.11
 pip install -r requirements.txt &amp;&amp; pip install -e .
 cp .env.example .env            # optional: set LLM_PROVIDER / LLM_API_KEY; without a key the template generator is used
