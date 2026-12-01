@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 500" width="100%" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Overall architecture"><defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M0,0 L10,5 L0,10 z" fill="#1f2937"/></marker>
+<marker id="ahm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker></defs><rect width="1000" height="500" fill="#ffffff"/><rect x="10" y="235" width="110" height="90" rx="8" fill="#f9fafb" stroke="#1f2937" stroke-width="1.6"/>
+<text x="65.0" y="254" text-anchor="middle" font-size="13" font-weight="700" fill="#1f2937">User</text>
+<text x="65.0" y="272" text-anchor="middle" font-size="10.5" fill="#1f2937">CLI (advisor.cli)</text>
+<text x="65.0" y="287" text-anchor="middle" font-size="10.5" fill="#1f2937">or REST API</text>
+<text x="65.0" y="302" text-anchor="middle" font-size="10.5" fill="#1f2937">(advisor.api)</text>
+<rect x="175" y="235" width="140" height="90" rx="8" fill="#f9fafb" stroke="#1d4ed8" stroke-width="1.6"/>
+<text x="245.0" y="254" text-anchor="middle" font-size="13" font-weight="700" fill="#1d4ed8">Input processing</text>
+<text x="245.0" y="272" text-anchor="middle" font-size="10.5" fill="#1f2937">normalise, length limit,</text>
+<text x="245.0" y="287" text-anchor="middle" font-size="10.5" fill="#1f2937">empty-input check,</text>
+<text x="245.0" y="302" text-anchor="middle" font-size="10.5" fill="#1f2937">PII redaction</text>
+<rect x="360" y="205" width="220" height="150" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6"/>
+<text x="470.0" y="224" text-anchor="middle" font-size="14" font-weight="700" fill="#1d4ed8">Orchestrator (L1-L3)</text>
+<text x="470.0" y="242" text-anchor="middle" font-size="10.5" fill="#1f2937">goal/action loop per turn:</text>
+<text x="470.0" y="257" text-anchor="middle" font-size="10.5" fill="#1f2937">criteria extraction</text>
+<text x="470.0" y="272" text-anchor="middle" font-size="10.5" fill="#1f2937">intent rules -&gt;</text>
+<text x="470.0" y="287" text-anchor="middle" font-size="10.5" fill="#1f2937">search | detail | compare |</text>
+<text x="470.0" y="302" text-anchor="middle" font-size="10.5" fill="#1f2937">memory ops | refuse | clarify</text>
+<text x="470.0" y="317" text-anchor="middle" font-size="10.5" fill="#1f2937">topic carry-over</text>
+<rect x="360" y="20" width="220" height="120" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+<text x="470.0" y="39" text-anchor="middle" font-size="13" font-weight="700" fill="#b45309">L5 Memory (SQLite)</text>
+<text x="470.0" y="57" text-anchor="middle" font-size="10.5" fill="#1f2937">long-term criteria profile</text>
+<text x="470.0" y="72" text-anchor="middle" font-size="10.5" fill="#1f2937">+ profile_events audit trail</text>
+<text x="470.0" y="87" text-anchor="middle" font-size="10.5" fill="#1f2937">working state: shortlist, focus,</text>
+<text x="470.0" y="102" text-anchor="middle" font-size="10.5" fill="#1f2937">last topical query; turns</text>
+<rect x="680" y="205" width="170" height="110" rx="8" fill="#ecfdf5" stroke="#047857" stroke-width="1.6"/>
+<text x="765.0" y="224" text-anchor="middle" font-size="13" font-weight="700" fill="#047857">L6 Retrieval</text>
+<text x="765.0" y="242" text-anchor="middle" font-size="10.5" fill="#1f2937">query + remembered context</text>
+<text x="765.0" y="257" text-anchor="middle" font-size="10.5" fill="#1f2937">FAISS IndexFlatIP (cosine)</text>
+<text x="765.0" y="272" text-anchor="middle" font-size="10.5" fill="#1f2937">category &amp; eligibility filters</text>
+<text x="765.0" y="287" text-anchor="middle" font-size="10.5" fill="#1f2937">preference boost, sort</text>
+<rect x="875" y="205" width="118" height="110" rx="8" fill="#ecfdf5" stroke="#047857" stroke-width="1.6"/>
+<text x="934.0" y="224" text-anchor="middle" font-size="13" font-weight="700" fill="#047857">Knowledge</text>
+<text x="934.0" y="242" text-anchor="middle" font-size="10.5" fill="#1f2937">31 synthetic products</text>
+<text x="934.0" y="257" text-anchor="middle" font-size="10.5" fill="#1f2937">155 section chunks</text>
+<text x="934.0" y="272" text-anchor="middle" font-size="10.5" fill="#1f2937">all-MiniLM-L6-v2</text>
+<text x="934.0" y="287" text-anchor="middle" font-size="10.5" fill="#1f2937">384-d vectors</text>
+<rect x="680" y="395" width="170" height="95" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="765.0" y="414" text-anchor="middle" font-size="13" font-weight="700" fill="#7c3aed">Response generation</text>
+<text x="765.0" y="432" text-anchor="middle" font-size="10.5" fill="#1f2937">LLM (OpenAI / Groq / Gemini)</text>
+<text x="765.0" y="447" text-anchor="middle" font-size="10.5" fill="#1f2937">grounded prompt + evidence</text>
+<text x="765.0" y="462" text-anchor="middle" font-size="10.5" fill="#1f2937">or deterministic templates</text>
+<rect x="360" y="395" width="220" height="95" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="470.0" y="414" text-anchor="middle" font-size="13" font-weight="700" fill="#7c3aed">Output validation</text>
+<text x="470.0" y="432" text-anchor="middle" font-size="10.5" fill="#1f2937">[ID] citations valid</text>
+<text x="470.0" y="447" text-anchor="middle" font-size="10.5" fill="#1f2937">numbers grounded in evidence</text>
+<text x="470.0" y="462" text-anchor="middle" font-size="10.5" fill="#1f2937">policy check; disclaimer</text>
+<text x="470.0" y="477" text-anchor="middle" font-size="10.5" fill="#1f2937">fail -&gt; template answer</text>
+<rect x="875" y="410" width="118" height="65" rx="8" fill="#f9fafb" stroke="#6b7280" stroke-width="1.6"/>
+<text x="934.0" y="429" text-anchor="middle" font-size="13" font-weight="700" fill="#6b7280">Trace log</text>
+<text x="934.0" y="447" text-anchor="middle" font-size="10.5" fill="#1f2937">logs/traces.jsonl</text>
+<text x="934.0" y="462" text-anchor="middle" font-size="10.5" fill="#1f2937">stage latency, checks</text>
+<line x1="120" y1="270" x2="175" y2="270" stroke="#1f2937" stroke-width="1.5" marker-end="url(#ah)"/><text x="147.5" y="265.0" text-anchor="middle" font-size="9.5" fill="#1f2937" font-style="italic">message</text>
+<line x1="315" y1="270" x2="360" y2="270" stroke="#1f2937" stroke-width="1.5" marker-end="url(#ah)"/><text x="337" y="265.0" text-anchor="middle" font-size="9.5" fill="#1f2937" font-style="italic">text</text>
+<line x1="430" y1="205" x2="430" y2="140" stroke="#b45309" stroke-width="1.5" marker-end="url(#ahm)"/><text x="436" y="160" text-anchor="start" font-size="9.5" fill="#b45309" font-style="italic">READ profile,</text><text x="436" y="172" text-anchor="start" font-size="9.5" fill="#b45309" font-style="italic">shortlist, focus,</text><text x="436" y="184" text-anchor="start" font-size="9.5" fill="#b45309" font-style="italic">last turns</text>
+<line x1="510" y1="140" x2="510" y2="205" stroke="#b45309" stroke-width="1.5" marker-end="url(#ahm)"/><text x="516" y="160" text-anchor="start" font-size="9.5" fill="#b45309" font-style="italic">WRITE criteria</text><text x="516" y="172" text-anchor="start" font-size="9.5" fill="#b45309" font-style="italic">(+audit), shortlist,</text><text x="516" y="184" text-anchor="start" font-size="9.5" fill="#b45309" font-style="italic">focus, turn</text>
+<line x1="580" y1="250" x2="680" y2="250" stroke="#1f2937" stroke-width="1.5" marker-end="url(#ah)"/><text x="630.0" y="245.0" text-anchor="middle" font-size="9.5" fill="#1f2937" font-style="italic">query + profile</text>
+<line x1="680" y1="290" x2="580" y2="290" stroke="#1f2937" stroke-width="1.5" marker-end="url(#ah)"/><text x="630" y="304" text-anchor="middle" font-size="9.5" fill="#1f2937" font-style="italic">SearchResult</text>
+<line x1="850" y1="260" x2="875" y2="260" stroke="#047857" stroke-width="1.5" marker-end="url(#ah)" marker-start="url(#ah)"/>
+<line x1="560" y1="355" x2="720" y2="395" stroke="#1f2937" stroke-width="1.5" marker-end="url(#ah)"/><text x="665" y="362" text-anchor="start" font-size="9.5" fill="#1f2937" font-style="italic">evidence chunks,</text><text x="665" y="374" text-anchor="start" font-size="9.5" fill="#1f2937" font-style="italic">profile, history</text>
+<line x1="680" y1="445" x2="580" y2="445" stroke="#1f2937" stroke-width="1.5" marker-end="url(#ah)"/><text x="630.0" y="440.0" text-anchor="middle" font-size="9.5" fill="#1f2937" font-style="italic">draft answer</text>
+<line x1="360" y1="445" x2="65" y2="445" stroke="#1f2937" stroke-width="1.5" marker-end="url(#ah)"/><text x="212.5" y="440.0" text-anchor="middle" font-size="9.5" fill="#1f2937" font-style="italic">validated reply (+ trace line)</text>
+<line x1="65" y1="445" x2="65" y2="325" stroke="#1f2937" stroke-width="1.5" marker-end="url(#ah)"/>
+<line x1="850" y1="442" x2="875" y2="442" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#ah)"/>
+<rect x="590" y="30" width="309.6" height="16" rx="8" fill="#b45309"/><text x="744.8" y="41.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">R/W = where conversation state is read / updated</text></svg>

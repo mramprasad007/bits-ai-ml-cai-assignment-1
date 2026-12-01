@@ -1,0 +1,953 @@
+<!doctype html><html><head><meta charset='utf-8'><title>Group 83 A1 Phase I Report</title><style>
+@page { size: A4; margin: 16mm 14mm 16mm 14mm; }
+body { font-family: -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #111827; font-size: 10pt; line-height: 1.42; }
+h1 { font-size: 21pt; margin: 8px 0; } h2 { font-size: 14.5pt; border-bottom: 2px solid #1d4ed8; padding-bottom: 3px; margin-top: 22px; page-break-after: avoid; }
+h3 { font-size: 11.5pt; margin: 14px 0 6px; page-break-after: avoid; color: #1e3a8a; }
+section.cover { text-align: center; page-break-after: always; padding-top: 30mm; }
+.cover .inst { color: #6b7280; letter-spacing: .05em; } .cover .sub { font-size: 12pt; color: #374151; }
+.cover .proj { font-size: 15pt; font-weight: 700; margin-top: 16px; color: #1d4ed8; } .cover .gid { font-size: 13pt; margin: 6px 0 18px; }
+.cover table { margin: 0 auto; width: 85%; } .allot { margin-top: 18px; } .links, .date { color: #374151; }
+table { border-collapse: collapse; width: 100%; margin: 6px 0 10px; page-break-inside: auto; }
+th, td { border: 1px solid #d1d5db; padding: 4px 6px; vertical-align: top; text-align: left; }
+th { background: #eff6ff; } thead { display: table-header-group; }
+table.small { font-size: 8.3pt; } table.uc { font-size: 7.8pt; table-layout: fixed; } table.tests { table-layout: fixed; } table.narrow { width: 55%; } table.tests td { font-size: 7.6pt; }
+pre { white-space: pre-wrap; word-break: break-word; }
+pre.code { background: #f8fafc; border: 1px solid #e5e7eb; padding: 6px 8px; font-size: 7.6pt; font-family: Menlo, Consolas, monospace; }
+pre.transcript { background: #0f172a; color: #e2e8f0; padding: 8px 10px; font-size: 7.3pt; font-family: Menlo, Consolas, monospace; border-radius: 4px; }
+.code-cap { font-size: 8pt; color: #374151; margin-top: 8px; font-family: Menlo, monospace; }
+.mono { font-family: Menlo, Consolas, monospace; font-size: 7.4pt; }
+.fig { margin: 10px 0 14px; page-break-inside: avoid; border: 1px solid #e5e7eb; padding: 6px; }
+.cap { font-size: 8.6pt; color: #374151; margin-top: 4px; }
+.verdict { background: #ecfdf5; border-left: 3px solid #047857; padding: 4px 8px; font-size: 8.8pt; }
+.cap-tag { font-size: 8pt; background: #e0e7ff; color: #3730a3; padding: 1px 6px; border-radius: 8px; font-weight: 600; }
+b.pass { color: #047857; } b.fail { color: #b91c1c; }
+.refs { font-size: 9pt; }
+</style></head><body>
+<section class="cover">
+  <div class="inst">BITS Pilani WILP &middot; M.Tech AI &amp; ML</div>
+  <h1>Assignment 1 - Phase I: Conversational AI System Design and Core Implementation</h1>
+  <div class="sub">Conversational AI (S1-26_AIMLCZG521)</div>
+  <div class="proj">Project P28: Banking Product Information Advisor</div>
+  <div class="gid">Group 83</div>
+  <table class="cover-t"><thead><tr><th>Member</th><th>Registration No.</th><th>Role</th></tr></thead><tbody><tr><td>RAM PRASAD M</td><td>2025aa05720</td><td>Coordinator; L1-L3 conversation workflow <b>(coordinator)</b></td></tr><tr><td>KEERTHI LOKESH SAI ARJUN</td><td>2025aa05722</td><td>L6 semantic retrieval</td></tr><tr><td>LANJEWAR RUCHIKA MURLIDHAR</td><td>2025ab05091</td><td>L5 memory</td></tr><tr><td>NIKITHA RAJ</td><td>2024ac05644</td><td>Grounded generation and output validation</td></tr></tbody></table>
+  <p class="allot">Project allotment: P = ((A + B + C + D) mod 50) + 1 = ((5720 + 5722 + 5091 + 5644) mod 50) + 1 = (22177 mod 50) + 1 = <b>28</b> &rarr; <b>P28</b></p>
+  <p class="links">GitHub: TO FILL: https://github.com/&lt;account&gt;/banking-product-advisor (tag <code>assignment-1</code>)<br>Microsoft Stream: TO FILL: Microsoft Stream link (institutional access)</p>
+  <p class="date">Submitted 01 December 2026</p>
+</section>
+
+<h2>2. Abstract and objective</h2>
+<p>Retail banking customers comparing savings accounts, deposits, credit cards and loans face long product pages full of
+conditions (minimum balance, income limits, fees, tenures). Finding the few products that actually fit one person's
+situation usually takes several searches and a lot of re-reading. We built the <b>Banking Product Information Advisor</b>,
+a Python conversational application that answers product questions from an indexed catalogue of product descriptions,
+<b>remembers the user's criteria across turns and sessions</b> (L5), and <b>retrieves the relevant product sections by
+meaning</b> (L6) to give grounded answers with product-id citations.</p>
+<p>The orchestrator (L1&ndash;L3) runs an explicit goal/action loop. Each turn it validates and redacts the input, reads
+and updates memory, classifies the intent with explicit rules, and picks one action (search, detail, compare, memory
+operation, clarification or refusal). It then generates the answer with an LLM or deterministic templates and validates
+the output before showing it. Facts come only from the catalogue: every answer is checked for valid citations, grounded
+numbers and policy compliance, and falls back to a template answer if a check fails.</p>
+<p><b>Objective:</b> a reproducible, context-aware assistant that helps a user shortlist and compare banking products
+against their own stated criteria, without inventing facts or giving personalised financial advice.
+<b>Result:</b> six use cases executed in the real CLI; 14/14 documented
+functional and negative tests pass; retrieval hit@3 = 1.00 on 30 labelled queries; the validator
+flagged 100% of answers with altered figures, with
+0% false positives.</p>
+
+<h2>3. Problem statement, scope, lesson mapping, requirements and use cases</h2>
+<h3>3.1 Project allotment</h3>
+<p>Last four digits of the members' BITS IDs: Ram Prasad M 2025aa05720 &rarr; 5720, Keerthi Lokesh Sai Arjun 2025aa05722 &rarr; 5722, Lanjewar Ruchika Murlidhar 2025ab05091 &rarr; 5091, Nikitha Raj 2024ac05644 &rarr; 5644.
+P = ((5720 + 5722 + 5091 + 5644) mod 50) + 1 = (22177 mod 50) + 1 = 27 + 1 = <b>28</b>, so the allotted project is <b>P28 &ndash; Banking Product Information Advisor</b>:
+<i>&ldquo;Use an indexed catalogue of public banking-product descriptions and remember user criteria for subsequent
+comparisons (L5, L6)&rdquo;</i>, suggested stack Python, FAISS, SQLite. We implement exactly this row.</p>
+<h3>3.2 Problem definition</h3>
+<table class=""><thead><tr><th>Item</th><th>Definition</th></tr></thead><tbody><tr><td>Project title</td><td>Banking Product Information Advisor (P28)</td></tr><tr><td>Domain</td><td>Retail banking product information: savings accounts, fixed and recurring deposits, credit cards, personal/home/car/education loans</td></tr><tr><td>Target users</td><td>Retail customers comparing products before visiting a bank or applying online; bank front-desk staff answering routine product questions</td></tr><tr><td>Specific problem</td><td>Product conditions are spread across long pages; matching them to one person&apos;s income, age, fee/balance limits and preferences is slow and error-prone, and users must restate their situation for every search</td></tr><tr><td>Why conversational</td><td>Criteria arrive gradually (&ldquo;I earn 35,000&rdquo;, &ldquo;no minimum balance&rdquo;) and follow-ups refer to earlier answers (&ldquo;compare the first two&rdquo;, &ldquo;is it lifetime free?&rdquo;). A dialogue with memory removes the need to refill filters, and natural-language queries reach products by meaning rather than exact keywords</td></tr><tr><td>Expected benefit</td><td>Fewer steps to a correct shortlist; transparent reasons for excluded products; answers that cite the product they come from</td></tr><tr><td>Data</td><td>Synthetic catalogue (data/catalogue/products.json): 31 products, 8 categories, 2 fictional banks, 5 sections each. Modelled on the structure of public product pages; contains no real bank data or personal data</td></tr></tbody></table>
+<h3>3.3 Scope, requirements and constraints</h3>
+<table class=""><thead><tr><th>Type</th><th>Items</th></tr></thead><tbody><tr><td>Functional requirements</td><td>FR1 multi-turn chat via CLI and HTTP API; FR2 extract and remember criteria (category, income, age, fee/balance/rate limits, tenure, amount, preferences); FR3 semantic search over product sections filtered by remembered criteria; FR4 follow-up answers about referenced products (ordinal, id, name, pronoun); FR5 side-by-side comparison; FR6 show/forget/reset memory; FR7 persist memory across restarts per session id; FR8 cite product ids; FR9 explain exclusions</td></tr><tr><td>Non-functional</td><td>NFR1 grounded output (validator); NFR2 works without an LLM key (template generator); NFR3 per-turn latency &lt; 1 s without LLM; NFR4 reproducible setup from requirements.txt; NFR5 no secrets in the repository; NFR6 PII is never stored</td></tr><tr><td>In scope</td><td>Explaining, filtering, ranking and comparing catalogue products; stated eligibility conditions versus the user&apos;s stated facts</td></tr><tr><td>Out of scope (exclusions)</td><td>Personalised investment, tax or legal advice; predicting or guaranteeing approval; account access or transactions; real-time rates; EMI and return calculations; real customer data; products outside the catalogue (e.g. gold loans, insurance)</td></tr><tr><td>Constraints</td><td>Synthetic, permitted data only; the LLM may only use retrieved evidence; Phase I limited to L1&ndash;L8 (no planning agents, evaluation frameworks or AgentOps)</td></tr></tbody></table>
+<h3>3.4 Measurable objectives</h3>
+<table class=""><thead><tr><th>Objective</th><th>Measure</th><th>Target</th><th>Achieved (evidence)</th></tr></thead><tbody><tr><td>Retrieval relevance</td><td>hit@3 on 30 labelled queries (E1)</td><td>&ge; 0.90</td><td>1.00</td></tr><tr><td>Out-of-catalogue refusal</td><td>out-of-scope queries rejected at the chosen threshold (E1)</td><td>&ge; 0.90</td><td>100%</td></tr><tr><td>Criteria memory accuracy</td><td>slot F1 of the extractor on 30 labelled utterances (E2)</td><td>&ge; 0.90</td><td>0.98</td></tr><tr><td>Grounding</td><td>answers with altered figures caught by the validator (E3)</td><td>&ge; 0.95</td><td>100%</td></tr><tr><td>Functional correctness</td><td>documented tests passing (D4)</td><td>all use cases + negatives</td><td>14/14</td></tr><tr><td>Responsiveness</td><td>p95 turn latency without LLM (E4)</td><td>&lt; 1000 ms</td><td>39 ms</td></tr></tbody></table>
+<h3>3.5 L1&ndash;L8 mapping and the two selected capabilities</h3>
+<table class=""><thead><tr><th>Lesson</th><th>Topic</th><th>Use in this project</th><th>Status</th></tr></thead><tbody><tr><td>L1</td><td>Foundations of conversational &amp; agentic AI</td><td>Goal/action loop: perceive (input) &rarr; update state &rarr; decide action &rarr; act &rarr; respond; explicit stopping and clarification behaviour</td><td>Implemented</td></tr><tr><td>L2</td><td>LLM foundations</td><td>System prompt with rules, evidence-only context, temperature 0, max-token limit, short history window; provider-agnostic client</td><td>Implemented</td></tr><tr><td>L3</td><td>System architecture for real-world conversational AI</td><td>Layered components with typed interfaces, input validation, PII redaction, output validation, graceful LLM fallback, tracing</td><td>Implemented</td></tr><tr><td>L4</td><td>Tool integration &amp; function calling</td><td>Not selected. Eligibility checks are internal deterministic rules, not LLM-invoked tools</td><td>Phase II candidate</td></tr><tr><td>L5</td><td>Memory mechanisms</td><td><b>Selected.</b> Long-term SQLite criteria profile with audit trail; working memory (shortlist, focus, last topical query, recent turns); forget/reset; reference resolution</td><td><b>Capability 1</b></td></tr><tr><td>L6</td><td>Semantic retrieval</td><td><b>Selected.</b> Section chunking, sentence-transformer embeddings, FAISS cosine search, memory-aware query rewriting and filters, calibrated out-of-catalogue threshold</td><td><b>Capability 2</b></td></tr><tr><td>L7&ndash;L8</td><td>Grounded RAG</td><td>Not claimed as a capability. The retrieval-to-answer path (L6) passes retrieved chunks to the generator with citation and grounding checks</td><td>Phase II candidate</td></tr></tbody></table>
+<p><b>Why L5 + L6 fit the domain.</b> Banking product suitability depends on personal facts (income, age) and limits
+(fees, balance) that users reveal gradually and expect to be remembered. Without L5 every turn would need the full
+criteria again, and references such as &ldquo;the second one&rdquo; could not be resolved. Users describe needs in their
+own words (&ldquo;a card that saves money on petrol&rdquo;, &ldquo;park money for a few weeks&rdquo;) that rarely match
+product keywords. L6 bridges that vocabulary gap, and the section-level index lets follow-ups retrieve exactly the fees
+or eligibility text of one product.</p>
+<h3>3.6 Conversational use cases (D1)</h3>
+<table class="small uc"><colgroup><col style="width:9%"><col style="width:12%"><col style="width:22%"><col style="width:20%"><col style="width:14%"><col style="width:16%"><col style="width:7%"></colgroup><thead><tr><th>Scenario</th><th>Task goal</th><th>User input and prior context</th><th>Expected system operation (tool / memory / retrieval)</th><th>Expected response</th><th>Measurable success condition</th><th>Lessons</th></tr></thead><tbody><tr><td><b>UC1</b><br>Semantic product discovery</td><td>Find credit cards that match a need described in the user&#x27;s own words</td><td>&ldquo;I want a credit card with airport lounge access for travel&rdquo;<br><i>Prior context: None (new session)</i></td><td>Extract category + preferences -&gt; embed query -&gt; FAISS search over section chunks -&gt; category filter -&gt; preference boost -&gt; grounded answer with [ID] citations</td><td>Three credit cards with lounge/travel benefits, each cited, with fee and income facts</td><td>All results are credit cards; CC-03 and CC-05 in top-3; every product cited; validator ok</td><td>L1-L3, L6</td></tr><tr><td><b>UC2</b><br>Multi-turn criteria accumulation</td><td>Narrow savings accounts as the user adds income and balance constraints over turns</td><td>&ldquo;I&#x27;m looking for a savings account&rdquo;<br>&ldquo;My salary is 35,000 a month and I don&#x27;t want to maintain a minimum balance&rdquo;<br>&ldquo;Which of these pays the highest interest?&rdquo;<br><i>Prior context: Turn 1 sets the category; turn 2 adds income + &#x27;no minimum balance&#x27;; turn 3 refers to &#x27;these&#x27;</i></td><td>Write income and max_min_balance=0 to the SQLite profile -&gt; reuse last topical query -&gt; hard-filter by remembered criteria -&gt; sort by interest when asked</td><td>Only zero-balance accounts after turn 2 with the excluded count; turn 3 ranks by rate</td><td>Turn-2 results all have min_balance 0; 3 products reported as excluded; turn-3 top is SAV-04 (4.00%)</td><td>L1-L3, L5, L6</td></tr><tr><td><b>UC3</b><br>Comparison through a conversational reference</td><td>Compare two shortlisted cards without naming them</td><td>&ldquo;Show me credit cards with cashback on online shopping&rdquo;<br>&ldquo;My income is 30,000 a month and I want an annual fee under 800&rdquo;<br>&ldquo;Compare the first two&rdquo;<br><i>Prior context: Turns 1-2 build a filtered cashback-card shortlist (income 30,000; fee under 800)</i></td><td>Resolve &#x27;the first two&#x27; against the stored shortlist -&gt; deterministic comparison table from structured facts -&gt; grounded summary with eligibility verdicts</td><td>Side-by-side table of shortlist positions 1 and 2 plus key differences</td><td>Compared ids equal shortlist[0:2]; table rows show fee, income, age; validator ok</td><td>L1-L3, L5, L6</td></tr><tr><td><b>UC4</b><br>Follow-up questions on a referenced product</td><td>Ask about the fees/eligibility of &#x27;the second one&#x27;, then &#x27;it&#x27;</td><td>&ldquo;I want a credit card with airport lounge access for travel&rdquo;<br>&ldquo;My income is 80,000 a month&rdquo;<br>&ldquo;What are the fees and eligibility for the second one?&rdquo;<br>&ldquo;Does it come with lounge access?&rdquo;<br><i>Prior context: Shortlist from a travel-card search and a stated income of 80,000</i></td><td>Resolve ordinal -&gt; retrieve only that product&#x27;s fees + eligibility chunks -&gt; eligibility check against remembered income -&gt; store focus -&gt; resolve &#x27;it&#x27; to the focus product</td><td>Fees and eligibility of shortlist item 2 with a personal eligibility statement; then features of the same product</td><td>Answer cites only the referenced product; contains §fees and §eligibility facts; &#x27;it&#x27; resolves to the same id</td><td>L1-L3, L5, L6</td></tr><tr><td><b>UC5</b><br>Persistent memory across application restarts</td><td>A senior citizen returns later and continues without repeating details</td><td>&ldquo;I am 62 years old and retired. Show me fixed deposits for 12 months&rdquo;<br>&ldquo;hi&rdquo;<br>&ldquo;Which one pays the highest interest?&rdquo;<br>&ldquo;What is the premature withdrawal penalty on the first one?&rdquo;<br>&ldquo;what do you remember?&rdquo;<br><i>Prior context: Run A stores age 62, category FD, tenure 12 months; the CLI process exits; Run B is a new process</i></td><td>Run B reads the stored profile -&gt; greets with remembered criteria -&gt; sorts FDs by the senior rate -&gt; follow-up on &#x27;the first one&#x27; -&gt; shows memory</td><td>Welcome-back message listing the criteria; FDs ranked by senior rate; penalty answer for FD-04</td><td>Run B greeting contains &#x27;age: 62&#x27;; top product FD-04 (7.60%); FD-02 and FD-05 excluded for tenure</td><td>L1-L3, L5, L6</td></tr><tr><td><b>UC6</b><br>Memory editing and scope control</td><td>User corrects remembered data and asks out-of-scope questions</td><td>&ldquo;Show me home loans&rdquo;<br>&ldquo;I earn 28,000 a month and I am 30 years old&rdquo;<br>&ldquo;forget my income&rdquo;<br>&ldquo;show me home loans again&rdquo;<br>&ldquo;Should I put my money in mutual funds instead?&rdquo;<br>&ldquo;Will my home loan definitely be approved?&rdquo;<br><i>Prior context: Home-loan search with income 28,000 and age 30 stored</i></td><td>Filter by income -&gt; &#x27;forget my income&#x27; deletes the slot (audited) -&gt; re-search without the income filter -&gt; refuse investment advice and approval guarantees with a redirect</td><td>Income-excluded loans reappear after forgetting; refusals explain what the assistant can do</td><td>HL-02/HL-03 excluded before and included after forgetting; both refusals triggered; no products in refusals</td><td>L1-L3, L5</td></tr></tbody></table>
+<h3>3.7 Possible Phase II enhancement (plan only, not implemented or claimed)</h3>
+<p>Following the P28 row (&ldquo;verified eligibility tools and transparent comparisons&rdquo;): expose eligibility
+checking and comparison as <b>validated function-calling tools</b> (L4) that the LLM can call with typed arguments, and add
+an evaluation harness and guardrail monitoring from L9&ndash;L16. Nothing from Phase II is implemented or tested in this
+submission.</p>
+
+<h2>4. Architecture, goal/action loop, conversation state and design justification</h2>
+<div class="fig"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 500" width="100%" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Overall architecture"><defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M0,0 L10,5 L0,10 z" fill="#1f2937"/></marker>
+<marker id="ahm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker></defs><rect width="1000" height="500" fill="#ffffff"/><rect x="10" y="235" width="110" height="90" rx="8" fill="#f9fafb" stroke="#1f2937" stroke-width="1.6"/>
+<text x="65.0" y="254" text-anchor="middle" font-size="13" font-weight="700" fill="#1f2937">User</text>
+<text x="65.0" y="272" text-anchor="middle" font-size="10.5" fill="#1f2937">CLI (advisor.cli)</text>
+<text x="65.0" y="287" text-anchor="middle" font-size="10.5" fill="#1f2937">or REST API</text>
+<text x="65.0" y="302" text-anchor="middle" font-size="10.5" fill="#1f2937">(advisor.api)</text>
+<rect x="175" y="235" width="140" height="90" rx="8" fill="#f9fafb" stroke="#1d4ed8" stroke-width="1.6"/>
+<text x="245.0" y="254" text-anchor="middle" font-size="13" font-weight="700" fill="#1d4ed8">Input processing</text>
+<text x="245.0" y="272" text-anchor="middle" font-size="10.5" fill="#1f2937">normalise, length limit,</text>
+<text x="245.0" y="287" text-anchor="middle" font-size="10.5" fill="#1f2937">empty-input check,</text>
+<text x="245.0" y="302" text-anchor="middle" font-size="10.5" fill="#1f2937">PII redaction</text>
+<rect x="360" y="205" width="220" height="150" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6"/>
+<text x="470.0" y="224" text-anchor="middle" font-size="14" font-weight="700" fill="#1d4ed8">Orchestrator (L1-L3)</text>
+<text x="470.0" y="242" text-anchor="middle" font-size="10.5" fill="#1f2937">goal/action loop per turn:</text>
+<text x="470.0" y="257" text-anchor="middle" font-size="10.5" fill="#1f2937">criteria extraction</text>
+<text x="470.0" y="272" text-anchor="middle" font-size="10.5" fill="#1f2937">intent rules -&gt;</text>
+<text x="470.0" y="287" text-anchor="middle" font-size="10.5" fill="#1f2937">search | detail | compare |</text>
+<text x="470.0" y="302" text-anchor="middle" font-size="10.5" fill="#1f2937">memory ops | refuse | clarify</text>
+<text x="470.0" y="317" text-anchor="middle" font-size="10.5" fill="#1f2937">topic carry-over</text>
+<rect x="360" y="20" width="220" height="120" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+<text x="470.0" y="39" text-anchor="middle" font-size="13" font-weight="700" fill="#b45309">L5 Memory (SQLite)</text>
+<text x="470.0" y="57" text-anchor="middle" font-size="10.5" fill="#1f2937">long-term criteria profile</text>
+<text x="470.0" y="72" text-anchor="middle" font-size="10.5" fill="#1f2937">+ profile_events audit trail</text>
+<text x="470.0" y="87" text-anchor="middle" font-size="10.5" fill="#1f2937">working state: shortlist, focus,</text>
+<text x="470.0" y="102" text-anchor="middle" font-size="10.5" fill="#1f2937">last topical query; turns</text>
+<rect x="680" y="205" width="170" height="110" rx="8" fill="#ecfdf5" stroke="#047857" stroke-width="1.6"/>
+<text x="765.0" y="224" text-anchor="middle" font-size="13" font-weight="700" fill="#047857">L6 Retrieval</text>
+<text x="765.0" y="242" text-anchor="middle" font-size="10.5" fill="#1f2937">query + remembered context</text>
+<text x="765.0" y="257" text-anchor="middle" font-size="10.5" fill="#1f2937">FAISS IndexFlatIP (cosine)</text>
+<text x="765.0" y="272" text-anchor="middle" font-size="10.5" fill="#1f2937">category &amp; eligibility filters</text>
+<text x="765.0" y="287" text-anchor="middle" font-size="10.5" fill="#1f2937">preference boost, sort</text>
+<rect x="875" y="205" width="118" height="110" rx="8" fill="#ecfdf5" stroke="#047857" stroke-width="1.6"/>
+<text x="934.0" y="224" text-anchor="middle" font-size="13" font-weight="700" fill="#047857">Knowledge</text>
+<text x="934.0" y="242" text-anchor="middle" font-size="10.5" fill="#1f2937">31 synthetic products</text>
+<text x="934.0" y="257" text-anchor="middle" font-size="10.5" fill="#1f2937">155 section chunks</text>
+<text x="934.0" y="272" text-anchor="middle" font-size="10.5" fill="#1f2937">all-MiniLM-L6-v2</text>
+<text x="934.0" y="287" text-anchor="middle" font-size="10.5" fill="#1f2937">384-d vectors</text>
+<rect x="680" y="395" width="170" height="95" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="765.0" y="414" text-anchor="middle" font-size="13" font-weight="700" fill="#7c3aed">Response generation</text>
+<text x="765.0" y="432" text-anchor="middle" font-size="10.5" fill="#1f2937">LLM (OpenAI / Groq / Gemini)</text>
+<text x="765.0" y="447" text-anchor="middle" font-size="10.5" fill="#1f2937">grounded prompt + evidence</text>
+<text x="765.0" y="462" text-anchor="middle" font-size="10.5" fill="#1f2937">or deterministic templates</text>
+<rect x="360" y="395" width="220" height="95" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="470.0" y="414" text-anchor="middle" font-size="13" font-weight="700" fill="#7c3aed">Output validation</text>
+<text x="470.0" y="432" text-anchor="middle" font-size="10.5" fill="#1f2937">[ID] citations valid</text>
+<text x="470.0" y="447" text-anchor="middle" font-size="10.5" fill="#1f2937">numbers grounded in evidence</text>
+<text x="470.0" y="462" text-anchor="middle" font-size="10.5" fill="#1f2937">policy check; disclaimer</text>
+<text x="470.0" y="477" text-anchor="middle" font-size="10.5" fill="#1f2937">fail -&gt; template answer</text>
+<rect x="875" y="410" width="118" height="65" rx="8" fill="#f9fafb" stroke="#6b7280" stroke-width="1.6"/>
+<text x="934.0" y="429" text-anchor="middle" font-size="13" font-weight="700" fill="#6b7280">Trace log</text>
+<text x="934.0" y="447" text-anchor="middle" font-size="10.5" fill="#1f2937">logs/traces.jsonl</text>
+<text x="934.0" y="462" text-anchor="middle" font-size="10.5" fill="#1f2937">stage latency, checks</text>
+<line x1="120" y1="270" x2="175" y2="270" stroke="#1f2937" stroke-width="1.5" marker-end="url(#ah)"/><text x="147.5" y="265.0" text-anchor="middle" font-size="9.5" fill="#1f2937" font-style="italic">message</text>
+<line x1="315" y1="270" x2="360" y2="270" stroke="#1f2937" stroke-width="1.5" marker-end="url(#ah)"/><text x="337" y="265.0" text-anchor="middle" font-size="9.5" fill="#1f2937" font-style="italic">text</text>
+<line x1="430" y1="205" x2="430" y2="140" stroke="#b45309" stroke-width="1.5" marker-end="url(#ahm)"/><text x="436" y="160" text-anchor="start" font-size="9.5" fill="#b45309" font-style="italic">READ profile,</text><text x="436" y="172" text-anchor="start" font-size="9.5" fill="#b45309" font-style="italic">shortlist, focus,</text><text x="436" y="184" text-anchor="start" font-size="9.5" fill="#b45309" font-style="italic">last turns</text>
+<line x1="510" y1="140" x2="510" y2="205" stroke="#b45309" stroke-width="1.5" marker-end="url(#ahm)"/><text x="516" y="160" text-anchor="start" font-size="9.5" fill="#b45309" font-style="italic">WRITE criteria</text><text x="516" y="172" text-anchor="start" font-size="9.5" fill="#b45309" font-style="italic">(+audit), shortlist,</text><text x="516" y="184" text-anchor="start" font-size="9.5" fill="#b45309" font-style="italic">focus, turn</text>
+<line x1="580" y1="250" x2="680" y2="250" stroke="#1f2937" stroke-width="1.5" marker-end="url(#ah)"/><text x="630.0" y="245.0" text-anchor="middle" font-size="9.5" fill="#1f2937" font-style="italic">query + profile</text>
+<line x1="680" y1="290" x2="580" y2="290" stroke="#1f2937" stroke-width="1.5" marker-end="url(#ah)"/><text x="630" y="304" text-anchor="middle" font-size="9.5" fill="#1f2937" font-style="italic">SearchResult</text>
+<line x1="850" y1="260" x2="875" y2="260" stroke="#047857" stroke-width="1.5" marker-end="url(#ah)" marker-start="url(#ah)"/>
+<line x1="560" y1="355" x2="720" y2="395" stroke="#1f2937" stroke-width="1.5" marker-end="url(#ah)"/><text x="665" y="362" text-anchor="start" font-size="9.5" fill="#1f2937" font-style="italic">evidence chunks,</text><text x="665" y="374" text-anchor="start" font-size="9.5" fill="#1f2937" font-style="italic">profile, history</text>
+<line x1="680" y1="445" x2="580" y2="445" stroke="#1f2937" stroke-width="1.5" marker-end="url(#ah)"/><text x="630.0" y="440.0" text-anchor="middle" font-size="9.5" fill="#1f2937" font-style="italic">draft answer</text>
+<line x1="360" y1="445" x2="65" y2="445" stroke="#1f2937" stroke-width="1.5" marker-end="url(#ah)"/><text x="212.5" y="440.0" text-anchor="middle" font-size="9.5" fill="#1f2937" font-style="italic">validated reply (+ trace line)</text>
+<line x1="65" y1="445" x2="65" y2="325" stroke="#1f2937" stroke-width="1.5" marker-end="url(#ah)"/>
+<line x1="850" y1="442" x2="875" y2="442" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#ah)"/>
+<rect x="590" y="30" width="309.6" height="16" rx="8" fill="#b45309"/><text x="744.8" y="41.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">R/W = where conversation state is read / updated</text></svg><div class="cap">Figure 1 &ndash; Overall architecture: user input &rarr; input processing &rarr; orchestrator/decision flow &rarr; L5 memory and L6 retrieval &rarr; response generation &rarr; output validation &rarr; validated reply. Orange arrows mark where conversation state is read and written.</div></div>
+<div class="fig"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 624" width="100%" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Component-level turn flow"><defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M0,0 L10,5 L0,10 z" fill="#1f2937"/></marker>
+<marker id="ahm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker></defs><rect width="1000" height="624" fill="#ffffff"/><rect x="40" y="20" width="420" height="50" rx="8" fill="#f9fafb" stroke="#1d4ed8" stroke-width="1.6"/>
+<text x="250.0" y="39" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">1. preprocess()</text>
+<text x="250.0" y="57" text-anchor="middle" font-size="10.5" fill="#1f2937">preprocess.py  -&gt;  Preprocessed(text, empty, truncated, pii)</text>
+<line x1="250" y1="70" x2="250" y2="82" stroke="#1f2937" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="40" y="82" width="420" height="50" rx="8" fill="#f9fafb" stroke="#b45309" stroke-width="1.6"/>
+<text x="250.0" y="101" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">2. MemoryStore.get_profile / get_state / recent_turns</text>
+<text x="250.0" y="119" text-anchor="middle" font-size="10.5" fill="#1f2937">memory/store.py  -&gt;  profile dict, shortlist, focus, window</text>
+<rect x="470" y="99" width="36.8" height="16" rx="8" fill="#b45309"/><text x="488.4" y="110.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">READ</text>
+<line x1="250" y1="132" x2="250" y2="144" stroke="#1f2937" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="40" y="144" width="420" height="50" rx="8" fill="#f9fafb" stroke="#b45309" stroke-width="1.6"/>
+<text x="250.0" y="163" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">3. extract() -&gt; update_profile()</text>
+<text x="250.0" y="181" text-anchor="middle" font-size="10.5" fill="#1f2937">memory/extractor.py  -&gt;  Extraction(updates, forget, sort_by) + profile_events</text>
+<rect x="470" y="161" width="43.0" height="16" rx="8" fill="#b45309"/><text x="491.5" y="172.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">WRITE</text>
+<line x1="250" y1="194" x2="250" y2="206" stroke="#1f2937" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="40" y="206" width="420" height="50" rx="8" fill="#f9fafb" stroke="#1d4ed8" stroke-width="1.6"/>
+<text x="250.0" y="225" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">4. Advisor._classify()</text>
+<text x="250.0" y="243" text-anchor="middle" font-size="10.5" fill="#1f2937">orchestrator.py  -&gt;  intent + Resolution(product_ids, method, error)</text>
+<line x1="250" y1="256" x2="250" y2="288" stroke="#1f2937" stroke-width="1.5" marker-end="url(#ah)"/>
+<line x1="162.0" y1="288" x2="898.0" y2="288" stroke="#1f2937" stroke-width="1.5"/>
+<line x1="250" y1="288" x2="162.0" y2="288" stroke="#1f2937" stroke-width="1.5"/>
+<line x1="162.0" y1="288" x2="162.0" y2="306" stroke="#1f2937" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="76.0" y="306" width="172" height="80" rx="8" fill="#f9fafb" stroke="#047857" stroke-width="1.6"/>
+<text x="162.0" y="325" text-anchor="middle" font-size="12" font-weight="700" fill="#047857">5. search</text>
+<text x="162.0" y="343" text-anchor="middle" font-size="10.5" fill="#1f2937">ProductSearcher.search()</text>
+<text x="162.0" y="358" text-anchor="middle" font-size="10.5" fill="#1f2937">topic carry-over, filters</text>
+<text x="162.0" y="373" text-anchor="middle" font-size="10.5" fill="#1f2937">threshold 0.45 guard</text>
+<line x1="346.0" y1="288" x2="346.0" y2="306" stroke="#1f2937" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="260.0" y="306" width="172" height="80" rx="8" fill="#f9fafb" stroke="#047857" stroke-width="1.6"/>
+<text x="346.0" y="325" text-anchor="middle" font-size="12" font-weight="700" fill="#047857">5. detail</text>
+<text x="346.0" y="343" text-anchor="middle" font-size="10.5" fill="#1f2937">references.resolve()</text>
+<text x="346.0" y="358" text-anchor="middle" font-size="10.5" fill="#1f2937">product_evidence(sections)</text>
+<text x="346.0" y="373" text-anchor="middle" font-size="10.5" fill="#1f2937">eligibility_check()</text>
+<line x1="530.0" y1="288" x2="530.0" y2="306" stroke="#1f2937" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="444.0" y="306" width="172" height="80" rx="8" fill="#f9fafb" stroke="#047857" stroke-width="1.6"/>
+<text x="530.0" y="325" text-anchor="middle" font-size="12" font-weight="700" fill="#047857">5. compare</text>
+<text x="530.0" y="343" text-anchor="middle" font-size="10.5" fill="#1f2937">resolve() vs shortlist</text>
+<text x="530.0" y="358" text-anchor="middle" font-size="10.5" fill="#1f2937">compare_table()</text>
+<text x="530.0" y="373" text-anchor="middle" font-size="10.5" fill="#1f2937">+ grounded summary</text>
+<line x1="714.0" y1="288" x2="714.0" y2="306" stroke="#1f2937" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="628.0" y="306" width="172" height="80" rx="8" fill="#f9fafb" stroke="#b45309" stroke-width="1.6"/>
+<text x="714.0" y="325" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">5. memory ops</text>
+<text x="714.0" y="343" text-anchor="middle" font-size="10.5" fill="#1f2937">show_memory / forget</text>
+<text x="714.0" y="358" text-anchor="middle" font-size="10.5" fill="#1f2937">reset (audited)</text>
+<line x1="898.0" y1="288" x2="898.0" y2="306" stroke="#1f2937" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="812.0" y="306" width="172" height="80" rx="8" fill="#f9fafb" stroke="#1d4ed8" stroke-width="1.6"/>
+<text x="898.0" y="325" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">5. control</text>
+<text x="898.0" y="343" text-anchor="middle" font-size="10.5" fill="#1f2937">refuse / clarify / greet</text>
+<text x="898.0" y="358" text-anchor="middle" font-size="10.5" fill="#1f2937">help / reject input</text>
+<text x="898.0" y="373" text-anchor="middle" font-size="10.5" fill="#1f2937">(templates, no LLM)</text>
+<rect x="370.0" y="392" width="154.6" height="16" rx="8" fill="#b45309"/><text x="447.3" y="403.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">WRITE shortlist / focus</text>
+<line x1="162.0" y1="386" x2="162.0" y2="428" stroke="#1f2937" stroke-width="1.5" marker-end="url(#ah)"/>
+<line x1="346.0" y1="386" x2="346.0" y2="428" stroke="#1f2937" stroke-width="1.5" marker-end="url(#ah)"/>
+<line x1="530.0" y1="386" x2="530.0" y2="428" stroke="#1f2937" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="270" y="428" width="520" height="50" rx="8" fill="#f9fafb" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="530.0" y="447" text-anchor="middle" font-size="12" font-weight="700" fill="#7c3aed">6. ResponseGenerator.grounded()</text>
+<text x="530.0" y="465" text-anchor="middle" font-size="10.5" fill="#1f2937">generation/generator.py  -&gt;  LLM via llm.py with prompts.py, else templates.py -&gt; GenResult</text>
+<line x1="530" y1="478" x2="530" y2="490" stroke="#1f2937" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="270" y="490" width="520" height="50" rx="8" fill="#f9fafb" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="530.0" y="509" text-anchor="middle" font-size="12" font-weight="700" fill="#7c3aed">7. validate()</text>
+<text x="530.0" y="527" text-anchor="middle" font-size="10.5" fill="#1f2937">generation/validator.py  -&gt;  ValidationResult(ok, checks, issues); fail -&gt; template answer</text>
+<line x1="530" y1="540" x2="530" y2="552" stroke="#1f2937" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="270" y="552" width="520" height="50" rx="8" fill="#f9fafb" stroke="#b45309" stroke-width="1.6"/>
+<text x="530.0" y="571" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">8. Advisor._finish()</text>
+<text x="530.0" y="589" text-anchor="middle" font-size="10.5" fill="#1f2937">orchestrator.py  -&gt;  ChatResponse to CLI/API; add_turn(); JSONL trace with stage latency</text>
+<rect x="800" y="569" width="43.0" height="16" rx="8" fill="#b45309"/><text x="821.5" y="580.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">WRITE</text>
+<line x1="162.0" y1="428" x2="530.0" y2="428" stroke="#1f2937" stroke-width="1.5"/>
+<text x="898.0" y="400" text-anchor="middle" font-size="9.5" fill="#6b7280" font-style="italic">memory ops / control reply directly -> 8</text></svg><div class="cap">Figure 2 &ndash; Component-level flow of one turn with the function, file and interface type of each step. READ/WRITE badges mark the points where conversation state in SQLite is read or updated.</div></div>
+<h3>4.1 Goal/action loop</h3>
+<p>The goal of every turn is <i>grounded product information that fits the user&apos;s remembered criteria</i>.
+Steps 1&ndash;3 perceive the input and update the state; step 4 classifies the intent with ordered rules (reset &gt; forget
+&gt; show memory &gt; out-of-scope &gt; help/greeting &gt; compare &gt; ranking request &gt; reference-based detail &gt; search &gt;
+clarify). Step 5 executes exactly one action. The loop asks a clarifying question instead of guessing when the goal cannot
+be served: no category known, an invalid reference, or retrieval evidence below the confidence threshold.</p>
+<h3>4.2 Components and interfaces</h3>
+<table class="small"><thead><tr><th>Component</th><th>File(s)</th><th>Responsibility</th><th>Interface / data</th></tr></thead><tbody><tr><td>Input processing</td><td>preprocess.py</td><td>Normalise text, reject empty input, truncate to 500 chars, detect and redact card/Aadhaar/PAN/phone/e-mail/account numbers</td><td>str &rarr; <code>Preprocessed</code></td></tr><tr><td>Orchestrator</td><td>orchestrator.py</td><td>Goal/action loop, intent rules, action selection, topic carry-over, out-of-catalogue guard, trace writing</td><td><code>Advisor.chat(session_id, message) &rarr; ChatResponse</code></td></tr><tr><td>Criteria extractor (L5)</td><td>memory/extractor.py</td><td>Rule-based slot extraction, forget/reset detection, sort requests</td><td>str &rarr; <code>Extraction(updates, forget, sort_by)</code></td></tr><tr><td>Memory store (L5)</td><td>memory/store.py</td><td>SQLite: profile, profile_events (audit), working_state, turns, sessions</td><td><code>get_profile / update_profile / forget / reset / get_state / set_state / recent_turns</code></td></tr><tr><td>Reference resolver (L5)</td><td>memory/references.py</td><td>Map &ldquo;the second one&rdquo;, ids, names, &ldquo;it&rdquo; to product ids using the shortlist/focus</td><td>text, shortlist, focus &rarr; <code>Resolution</code></td></tr><tr><td>Ingestion + index (L6)</td><td>retrieval/ingest.py, index.py</td><td>Validate catalogue, chunk by section, embed (MiniLM), FAISS IndexFlatIP, persist with catalogue hash</td><td>catalogue &rarr; <code>VectorIndex.search(query, k)</code></td></tr><tr><td>Searcher (L6)</td><td>retrieval/search.py</td><td>Context-aware query, aggregate per product, filters with reasons, preference boost, sort, follow-up evidence</td><td>query, profile &rarr; <code>SearchResult(hits, excluded, best_similarity)</code></td></tr><tr><td>Generator</td><td>generation/generator.py, llm.py, prompts.py</td><td>Grounded prompt, OpenAI-compatible call, fallback to templates</td><td>evidence, profile, history &rarr; <code>GenResult</code></td></tr><tr><td>Validator</td><td>generation/validator.py</td><td>Citation presence/validity, numeric grounding, policy, disclaimer repair</td><td>text, evidence &rarr; <code>ValidationResult</code></td></tr><tr><td>Templates</td><td>generation/templates.py, facts.py</td><td>Deterministic responses for control turns and as the grounded fallback</td><td>data &rarr; text</td></tr><tr><td>Interfaces</td><td>cli.py, api.py</td><td>Interactive/scripted CLI with --trace; FastAPI /chat, /memory, /health</td><td>stdin/HTTP JSON</td></tr></tbody></table>
+<h3>4.3 Context retained between turns</h3>
+<table class="small"><thead><tr><th>State</th><th>Stored in</th><th>Lifetime</th><th>How it is used</th></tr></thead><tbody><tr><td>Criteria profile</td><td>profile (SQLite)</td><td>Until forgotten/reset; survives restarts</td><td>Hard filters (income, age, fee, balance, rate, tenure, amount), category default, preference boost, prompt context</td></tr><tr><td>Profile audit</td><td>profile_events</td><td>Permanent</td><td>Evidence of every set/update/forget/reset with turn number</td></tr><tr><td>Shortlist</td><td>working_state.shortlist</td><td>Replaced by the next search</td><td>Resolves &ldquo;the first two&rdquo;, &ldquo;option 3&rdquo;, &ldquo;compare them&rdquo;</td></tr><tr><td>Focus product</td><td>working_state.focus</td><td>Replaced when another single product is discussed</td><td>Resolves &ldquo;it&rdquo;, &ldquo;this card&rdquo;</td></tr><tr><td>Last topical query</td><td>working_state.last_query(+category)</td><td>Replaced by the next topical search</td><td>Topic carry-over for constraint-only or ranking-only turns</td></tr><tr><td>Dialogue turns</td><td>turns</td><td>Permanent (PII already redacted)</td><td>Sliding window of the last 6 messages in the LLM prompt; audit</td></tr></tbody></table>
+<p>Memory is more than repeating the latest message. A turn such as &ldquo;My income is 80,000 a month&rdquo; carries no
+topic, yet it re-filters the previous card search (UC4). &ldquo;Which of these pays the highest interest?&rdquo; re-ranks
+the remembered shortlist context (UC2). A new process with the same session id greets a returning user with their stored
+criteria (UC5). When the category changes, topic-specific preferences are cleared and user facts such as income and age
+are kept.</p>
+<h3>4.4 Technology choices</h3>
+<table class="small"><thead><tr><th>Concern</th><th>Choice</th><th>Justification</th><th>Alternative considered</th></tr></thead><tbody><tr><td>Language / UI</td><td>Python 3.11; CLI + FastAPI</td><td>Course default; CLI is easiest to demo and script for evidence; FastAPI gives a callable API with request validation</td><td>Streamlit (more UI code, harder to capture transcripts)</td></tr><tr><td>Embeddings (L6)</td><td>sentence-transformers/all-MiniLM-L6-v2</td><td>Local and free, 384-d, about 10 ms per query on CPU, strong general semantic similarity; no data leaves the machine</td><td>OpenAI embeddings (cost, network latency, API key needed for retrieval)</td></tr><tr><td>Vector index (L6)</td><td>FAISS IndexFlatIP</td><td>Exact cosine search; 155 vectors need no approximate index; persisted with a catalogue hash for automatic rebuilds</td><td>Chroma (extra service/dependency weight for a tiny corpus)</td></tr><tr><td>Memory store (L5)</td><td>SQLite (stdlib)</td><td>Zero configuration, transactional, file-persistent across restarts, inspectable with any SQL tool, audit table</td><td>Redis (server needed); in-process dict (lost on restart)</td></tr><tr><td>Criteria extraction</td><td>Rules (regex)</td><td>Decides what is remembered and what is filtered out, so it must be deterministic, testable and work without an LLM (E2 F1 0.98)</td><td>LLM JSON extraction (non-deterministic, cost per turn)</td></tr><tr><td>Response LLM</td><td>OpenAI-compatible client (OpenAI / Groq / Gemini), temperature 0, max 450 tokens</td><td>One client for three providers; small fast models are enough because facts come from evidence; temperature 0 for repeatability</td><td>Local LLM (setup weight for evaluators)</td></tr><tr><td>Reliability</td><td>Validator + template fallback</td><td>Any LLM failure (timeout, auth, rate limit) or ungrounded answer still yields a correct, cited answer</td><td>Retry-only (still fails when the provider is down)</td></tr></tbody></table>
+<h3>4.5 Latency, reliability and cost</h3>
+<p><b>Latency (measured, E4):</b> preprocess p50 0.0 ms / p95 0.3 ms; memory p50 0.8 ms / p95 8.7 ms; retrieval p50 10.1 ms / p95 29.3 ms; generation p50 0.3 ms / p95 0.6 ms; total p50 11.2 ms / p95 38.6 ms. Start-up, which loads the catalogue, the index and the embedding model, is
+dominated by the model load (mean 5282 ms), so the model is
+warmed once at start-up and never on a user turn. <b>Reliability:</b> an LLM error or an answer that fails validation
+never reaches the user; the template answer built from the same evidence is shown instead, and the reason is logged
+(NT6, NT7). <b>Cost:</b> retrieval and memory are local and free. LLM calls happen only on grounded turns (search, detail,
+compare); control turns such as greetings, refusals and memory commands never call the LLM. The prompt carries at most 3
+products &times; 3 sections plus 6 history messages, and the answer is capped at 450 tokens.</p>
+
+<h2>5. Implementation details with code and evidence</h2>
+<p>Source layout: <code>src/advisor/</code> (orchestrator, preprocess, cli, api, config), <code>memory/</code> (L5),
+<code>retrieval/</code> (L6), <code>generation/</code>: 2,181 lines of application code, plus 71 automated tests. The
+excerpts below are taken directly from the repository; file and line numbers are given for each one.</p>
+<h3>5.1 L1&ndash;L3 conversation workflow</h3>
+<p><b>Explicit intent rules and goal-directed decision.</b> Rules are ordered by priority. Name-based references are allowed
+only in turns that add no new constraints (see challenge, &sect;8).</p>
+<div class="code-cap">src/advisor/orchestrator.py:175-207 &mdash; <b>Advisor._classify</b></div><pre class="code">    def _classify(self, text: str, ex: extractor.Extraction, profile: dict, shortlist: list[str], focus: str | None):
+        t = text.lower()
+        res = references.Resolution()
+        if RE_RESET.search(t) or ex.forget_all:
+            return &quot;reset&quot;, None, res
+        if ex.forget:
+            return &quot;forget&quot;, None, res
+        if RE_MEMORY.search(t):
+            return &quot;show_memory&quot;, None, res
+        for kind, rx in OOS_RULES:
+            if rx.search(t):
+                return &quot;refuse&quot;, kind, res
+        if RE_HELP.search(t):
+            return &quot;help&quot;, None, res
+        if RE_GREETING.search(t) and len(t.split()) &lt;= 4 and not ex.updates:
+            return &quot;greet&quot;, None, res
+        if RE_CLOSING.search(t) and len(t.split()) &lt;= 5:
+            return &quot;close&quot;, None, res
+        if RE_COMPARE.search(t):
+            return &quot;compare&quot;, None, references.resolve(text, shortlist, focus, self.products)
+        if ex.sort_by:
+            return &quot;search&quot;, None, res
+        res = references.resolve(text, shortlist, focus, self.products)
+        if res.error and res.method in (&quot;ordinal&quot;, &quot;all&quot;):
+            return &quot;bad_reference&quot;, None, res
+        # by product name only for pure questions: no new constraints (&quot;my salary ... minimum balance&quot; must not
+        # resolve to &quot;Salary Account&quot; / &quot;Balance Transfer&quot;); naming the category or a preference is fine
+        by_name_ok = res.method == &quot;name&quot; and not (set(ex.updates) - {&quot;category&quot;, &quot;preferences&quot;}) and RE_DETAIL_CUE.search(t)
+        if res.product_ids and (res.method in (&quot;explicit_id&quot;, &quot;ordinal&quot;, &quot;focus&quot;) or by_name_ok):
+            return &quot;detail&quot;, None, res
+        if ex.updates or RE_SEARCH_CUE.search(t) or RE_BANKING.search(t):
+            return &quot;search&quot;, None, res
+        return &quot;clarify&quot;, None, res</pre>
+<p><b>Search action: topic carry-over, family topic shift and the out-of-catalogue guard.</b></p>
+<div class="code-cap">src/advisor/orchestrator.py:210-278 &mdash; <b>Advisor._do_search</b></div><pre class="code">    def _do_search(self, session_id, turn, text, ex, profile, timings, history, **_) -&gt; ChatResponse:
+        category = profile.get(&quot;category&quot;)
+        stated_category = &quot;category&quot; in ex.updates          # category named in THIS turn (lexical evidence)
+        family = extractor.product_family(text)
+        categories: set[str] | None = {category} if category else None
+        if family and not stated_category and (not category or category not in family[1]):
+            # topic shift to a product family: &quot;do you have any loans for ...&quot; while a card was remembered
+            categories = family[1]
+        if not categories and not profile.get(&quot;preferences&quot;):
+            return ChatResponse(T.clarify_category(profile), session_id, turn, &quot;search&quot;, &quot;clarify_category&quot;)
+
+        # Topic carry-over: a turn that only adds constraints (&quot;my income is 80,000&quot;), only asks for a ranking
+        # (&quot;which pays the most?&quot;) or just asks for &quot;other options&quot; has no topical content of its own, so the last
+        # topical query of the same category is reused for the semantic part; the new constraints act as filters.
+        last_q = self.memory.get_state(session_id, &quot;last_query&quot;)
+        last_cat = self.memory.get_state(session_id, &quot;last_query_category&quot;)
+        constraint_only = bool(ex.updates) and set(ex.updates) &lt;= CONSTRAINT_KEYS
+        ranking_only = bool(ex.sort_by) and not ({&quot;category&quot;, &quot;preferences&quot;} &amp; set(ex.updates))
+        more_only = not ex.updates and len(text.split()) &lt;= 8 and bool(RE_MORE.search(text.lower()))
+        same_topic = categories == {category} and last_cat == category
+        if (constraint_only or ranking_only or more_only) and last_q and same_topic:
+            query_text, carried = last_q, True
+        else:
+            query_text, carried = text, False
+            if categories == {category}:
+                self.memory.set_state(session_id, &quot;last_query&quot;, text)
+                self.memory.set_state(session_id, &quot;last_query_category&quot;, category)
+        t = time.perf_counter()
+        result = self.searcher.search(query_text, profile, ex.sort_by, self.s.top_n_products, categories)
+        timings[&quot;retrieval&quot;] = _ms(t)
+        trace_extra = {&quot;query&quot;: result.query, &quot;topic_carried_over&quot;: carried,
+                       &quot;best_similarity&quot;: round(result.best_similarity, 3),
+                       &quot;excluded&quot;: result.excluded, &quot;filters&quot;: result.applied_filters}
+        # Out-of-catalogue guard: when the category was not named in this turn (it comes from memory, a family word
+        # or preferences), the user&#x27;s own words must be semantically close to some product; otherwise we say so
+        # instead of showing loosely related products. Threshold calibrated in scripts/experiments.py.
+        if not (stated_category or carried) and result.best_similarity &lt; self.s.min_similarity:
+            r = ChatResponse(T.low_confidence(result.best_similarity), session_id, turn, &quot;search&quot;, &quot;insufficient_evidence&quot;)
+            r.extra = trace_extra
+            return r
+        if not result.hits:
+            if categories != {category}:
+                r = ChatResponse(T.clarify_category(profile), session_id, turn, &quot;search&quot;, &quot;clarify_category&quot;)
+            else:
+                r = ChatResponse(T.no_results(result, profile), session_id, turn, &quot;search&quot;, &quot;no_match_after_filters&quot;)
+            r.extra = trace_extra
+            return r
+        products = [h.product for h in result.hits]
+    # ... 21 more lines in src/advisor/orchestrator.py</pre>
+<p><b>Input validation and PII redaction</b> run before anything is stored or sent to an LLM:</p>
+<div class="code-cap">src/advisor/preprocess.py:38-56 &mdash; <b>preprocess</b></div><pre class="code">def preprocess(raw: str | None, max_chars: int = 500) -&gt; Preprocessed:
+    raw = raw or &quot;&quot;
+    text = &quot;&quot;.join(ch for ch in unicodedata.normalize(&quot;NFKC&quot;, raw) if ch in &quot;\n\t&quot; or unicodedata.category(ch)[0] != &quot;C&quot;)
+    text = re.sub(r&quot;\s+&quot;, &quot; &quot;, text).strip()
+    out = Preprocessed(text=text, original_chars=len(raw))
+    if not text or not re.search(r&quot;[A-Za-z0-9]&quot;, text):
+        out.empty = True
+        out.text = &quot;&quot;
+        return out
+    if len(text) &gt; max_chars:
+        out.truncated = True
+        text = text[:max_chars].rsplit(&quot; &quot;, 1)[0]
+    for kind, pattern in PII_PATTERNS.items():
+        if pattern.search(text):
+            # amounts like &quot;1,50,000&quot; or &quot;35000&quot; are never matched: patterns need 9+ contiguous digits / a format
+            out.pii.append(kind)
+            text = pattern.sub(f&quot;[{kind} removed]&quot;, text)
+    out.text = text
+    return out</pre>
+<p><b>Prompt and response controls (L2).</b> The LLM sees only the evidence block, the remembered criteria and the last six
+messages:</p>
+<div class="code-cap">src/advisor/generation/prompts.py:14-29 &mdash; <b>SYSTEM_PROMPT</b></div><pre class="code">SYSTEM_PROMPT = f&quot;&quot;&quot;You are the Banking Product Information Advisor, a conversational assistant that explains retail
+banking products (savings accounts, fixed and recurring deposits, credit cards, personal/home/car/education loans)
+from a fixed product catalogue.
+
+Rules you must follow:
+1. Use ONLY the facts in the EVIDENCE block. Never use outside knowledge about real banks, rates or fees.
+2. Cite every product you mention with its id in square brackets, e.g. [CC-03]. Mention only products in EVIDENCE.
+3. Copy numbers (rates, fees, incomes, tenures) exactly as written in EVIDENCE. Do not compute EMIs, totals or
+   returns, and do not round.
+4. If the evidence does not answer the question, say so plainly and suggest what the user could ask instead.
+5. Do not give personalised investment, tax or legal advice, do not promise loan or card approval, and do not ask
+   for account numbers, card numbers, passwords, PAN or Aadhaar.
+6. Use the user&#x27;s remembered criteria to explain why a product fits or does not fit. Be concise: at most about
+   150 words, plain text, short bullet points allowed. No markdown tables or headings.
+7. End with exactly this line: &quot;{DISCLAIMER}&quot;
+&quot;&quot;&quot;</pre>
+<p><b>Output validation (L3)</b>: four blocking checks and one repair. If the LLM answer fails, the generator substitutes the
+template answer.</p>
+<div class="code-cap">src/advisor/generation/validator.py:72-111 &mdash; <b>validate</b></div><pre class="code">def validate(text: str, evidence_ids: list[str], evidence_text: str, user_numbers: list[float] | None = None,
+             require_citation: bool = True) -&gt; ValidationResult:
+    checks: dict[str, bool] = {}
+    issues: list[str] = []
+
+    cited = CITE_RE.findall(text)
+    checks[&quot;citation_present&quot;] = bool(cited) or not require_citation or not evidence_ids
+    if not checks[&quot;citation_present&quot;]:
+        issues.append(&quot;no [PRODUCT-ID] citation&quot;)
+
+    unknown = sorted(set(cited) - set(evidence_ids))
+    checks[&quot;citation_valid&quot;] = not unknown
+    if unknown:
+        issues.append(f&quot;cites products not in evidence: {unknown}&quot;)
+
+    allowed = allowed_numbers(evidence_text, user_numbers)
+    ungrounded = []
+    for m in FIG_RE.finditer(text):
+        raw = next(g for g in m.groups() if g)
+        try:
+            v = _num(raw)
+        except ValueError:
+            continue
+        if v not in allowed and round(v, 2) not in allowed:
+            ungrounded.append(m.group(0).strip())
+    checks[&quot;numbers_grounded&quot;] = not ungrounded
+    if ungrounded:
+        issues.append(f&quot;figures not found in evidence: {ungrounded[:5]}&quot;)
+
+    checks[&quot;policy&quot;] = POLICY_RE.search(text) is None
+    if not checks[&quot;policy&quot;]:
+        issues.append(&quot;policy violation (approval guarantee / investment advice)&quot;)
+
+    repaired = text.rstrip()
+    checks[&quot;disclaimer&quot;] = DISCLAIMER.lower()[:40] in repaired.lower()
+    if not checks[&quot;disclaimer&quot;]:
+        repaired = f&quot;{repaired}\n\n{DISCLAIMER}&quot;
+
+    ok = all(checks[k] for k in (&quot;citation_present&quot;, &quot;citation_valid&quot;, &quot;numbers_grounded&quot;, &quot;policy&quot;))
+    return ValidationResult(ok, checks, issues, repaired)</pre>
+<h3>5.2 Capability 1 &ndash; L5 memory</h3>
+<p>Write path: rule-based extraction (income normalised to monthly rupees, age vs. tenure disambiguation, limits,
+preferences). Store: upsert with set-union for preferences and an audit row per change. Read path: profile filters,
+shortlist/focus reference resolution, sliding history window.</p>
+<div class="code-cap">src/advisor/memory/store.py:109-133 &mdash; <b>MemoryStore.update_profile</b></div><pre class="code">    def update_profile(self, session_id: str, updates: dict[str, Any], turn_no: int | None = None) -&gt; list[dict]:
+        &quot;&quot;&quot;Upsert criteria. List values (preferences) are merged as a set union. Returns the list of real changes.&quot;&quot;&quot;
+        changes: list[dict] = []
+        current = self.get_profile(session_id)
+        with self._lock:
+            for key, new in updates.items():
+                if new is None:
+                    continue
+                old = current.get(key)
+                if isinstance(new, list):
+                    merged = sorted(set(old or []) | set(new))
+                    new = merged
+                if old == new:
+                    continue
+                self._conn.execute(
+                    &quot;INSERT INTO profile VALUES (?,?,?,?,?) ON CONFLICT(session_id,key) DO UPDATE SET &quot;
+                    &quot;value_json=excluded.value_json, source_turn=excluded.source_turn, updated_at=excluded.updated_at&quot;,
+                    (session_id, key, json.dumps(new), turn_no, _now()),
+                )
+                action = &quot;set&quot; if old is None else &quot;update&quot;
+                self._log_event(session_id, turn_no, key, action, old, new)
+                changes.append({&quot;key&quot;: key, &quot;action&quot;: action, &quot;old&quot;: old, &quot;new&quot;: new})
+            self._touch(session_id)
+            self._conn.commit()
+        return changes</pre>
+<div class="code-cap">src/advisor/memory/references.py:34-94 &mdash; <b>resolve</b></div><pre class="code">def resolve(text: str, shortlist: list[str], focus: str | None, catalogue: dict[str, dict]) -&gt; Resolution:
+    t = text.lower()
+
+    # 1. explicit product ids (&quot;CC-03&quot;, &quot;cc03&quot;)
+    ids = []
+    for a, b in ID_RE.findall(text):
+        pid = f&quot;{a.upper()}-{b}&quot;
+        if pid in catalogue and pid not in ids:
+            ids.append(pid)
+    if ids:
+        return Resolution(ids, &quot;explicit_id&quot;)
+
+    # 2. ordinals / positions (&quot;the second one&quot;, &quot;option 2&quot;, &quot;first two&quot;, &quot;1 and 3&quot;, &quot;last one&quot;)
+    positions: list[int] = []
+    m = re.search(r&quot;\b(?:first|top)\s+(two|three|2|3)\b&quot;, t)
+    if m:
+        positions = list(range(1, {&quot;two&quot;: 2, &quot;three&quot;: 3}.get(m.group(1), int(m.group(1)) if m.group(1).isdigit() else 2) + 1))
+    else:
+        for word, pos in ORDINALS.items():
+            if re.search(rf&quot;\b{word}\b&quot;, t):
+                positions.append(pos)
+        for num in re.findall(r&quot;(?:option|number|no\.?|#)\s*(\d)\b&quot;, t):
+            positions.append(int(num))
+        m = re.search(r&quot;\b(\d)\s*(?:and|&amp;|vs\.?|versus|,)\s*(\d)\b&quot;, t)
+        if m and not positions:
+            positions = [int(m.group(1)), int(m.group(2))]
+        if re.search(r&quot;\blast (?:one|option)\b&quot;, t) and shortlist:
+            positions.append(len(shortlist))
+    if positions:
+        positions = sorted(dict.fromkeys(positions))
+        if not shortlist:
+            return Resolution([], &quot;ordinal&quot;, &quot;I haven&#x27;t shown you any products yet, so I can&#x27;t tell which one you mean.&quot;)
+        bad = [p for p in positions if p &gt; len(shortlist) or p &lt; 1]
+        if bad:
+    # ... 27 more lines in src/advisor/memory/references.py</pre>
+<p><b>Runtime evidence &ndash; memory audit trail</b> (rows from <code>evidence/runtime/scenario_memory.sqlite3</code> after the
+scenario runs). UC5 writes the profile in run A, and run B is a new process that reads it. UC6 shows forget.</p>
+<table class="small"><thead><tr><th>Session</th><th>Turn</th><th>Key</th><th>Action</th><th>Old</th><th>New</th></tr></thead><tbody><tr><td>UC5</td><td>1</td><td>category</td><td>set</td><td></td><td>&quot;fixed_deposit&quot;</td></tr><tr><td>UC5</td><td>1</td><td>age</td><td>set</td><td></td><td>62</td></tr><tr><td>UC5</td><td>1</td><td>senior_citizen</td><td>set</td><td></td><td>true</td></tr><tr><td>UC5</td><td>1</td><td>tenure_months</td><td>set</td><td></td><td>12</td></tr><tr><td>UC5</td><td>1</td><td>preferences</td><td>set</td><td></td><td>[&quot;senior&quot;]</td></tr><tr><td>UC6</td><td>1</td><td>category</td><td>set</td><td></td><td>&quot;home_loan&quot;</td></tr><tr><td>UC6</td><td>2</td><td>monthly_income_inr</td><td>set</td><td></td><td>28000</td></tr><tr><td>UC6</td><td>2</td><td>age</td><td>set</td><td></td><td>30</td></tr><tr><td>UC6</td><td>2</td><td>senior_citizen</td><td>set</td><td></td><td>false</td></tr><tr><td>UC6</td><td>3</td><td>monthly_income_inr</td><td>forget</td><td>28000</td><td></td></tr></tbody></table>
+<p><b>Runtime evidence &ndash; carry-over across turns</b> (UC2 traces). Turns 2 and 3 reuse the turn-1 topic, while the
+new constraints exclude three products:</p>
+<pre class="code">[
+ {
+  &quot;turn&quot;: 1,
+  &quot;user&quot;: &quot;I&#x27;m looking for a savings account&quot;,
+  &quot;query&quot;: &quot;I&#x27;m looking for a savings account (savings account)&quot;,
+  &quot;topic_carried_over&quot;: false,
+  &quot;excluded&quot;: {},
+  &quot;products&quot;: [
+   &quot;SAV-02&quot;,
+   &quot;SAV-06&quot;,
+   &quot;SAV-04&quot;
+  ]
+ },
+ {
+  &quot;turn&quot;: 2,
+  &quot;user&quot;: &quot;My salary is 35,000 a month and I don&#x27;t want to maintain a minimum balance&quot;,
+  &quot;query&quot;: &quot;I&#x27;m looking for a savings account (savings account)&quot;,
+  &quot;topic_carried_over&quot;: true,
+  &quot;excluded&quot;: {
+   &quot;minimum balance above your limit&quot;: [
+    &quot;SAV-02&quot;,
+    &quot;SAV-06&quot;,
+    &quot;SAV-05&quot;
+   ]
+  },
+  &quot;products&quot;: [
+   &quot;SAV-04&quot;,
+   &quot;SAV-01&quot;,
+   &quot;SAV-03&quot;
+  ]
+ },
+ {
+  &quot;turn&quot;: 3,
+  &quot;user&quot;: &quot;Which of these pays the highest interest?&quot;,
+  &quot;query&quot;: &quot;I&#x27;m looking for a savings account (savings account)&quot;,
+  &quot;topic_carried_over&quot;: true,
+  &quot;excluded&quot;: {
+   &quot;minimum balance above your limit&quot;: [
+    &quot;SAV-02&quot;,
+    &quot;SAV-06&quot;,
+    &quot;SAV-05&quot;
+   ]
+  },
+  &quot;products&quot;: [
+   &quot;SAV-04&quot;,
+   &quot;SAV-03&quot;,
+   &quot;SAV-01&quot;
+  ]
+ }
+]</pre>
+<h3>5.3 Capability 2 &ndash; L6 semantic retrieval and the retrieval-to-answer path</h3>
+<div class="code-cap">src/advisor/retrieval/ingest.py:56-66 &mdash; <b>build_chunks</b></div><pre class="code">def build_chunks(products: dict[str, dict]) -&gt; list[Chunk]:
+    chunks: list[Chunk] = []
+    for pid, p in products.items():
+        header = f&quot;{p[&#x27;name&#x27;]} ({p[&#x27;bank&#x27;]}, {CATEGORY_LABELS[p[&#x27;category&#x27;]]})&quot;
+        for section in SECTIONS:
+            body = p[&quot;sections&quot;][section]
+            if section == &quot;overview&quot;:
+                # tags help semantic matching of short keyword-like queries (&quot;lounge&quot;, &quot;zero balance&quot;)
+                body = f&quot;{body} Keywords: {&#x27;, &#x27;.join(t.replace(&#x27;_&#x27;, &#x27; &#x27;) for t in p[&#x27;tags&#x27;])}.&quot;
+            chunks.append(Chunk(f&quot;{pid}#{section}&quot;, pid, section, f&quot;{header} - {section}: {body}&quot;))
+    return chunks</pre>
+<div class="code-cap">src/advisor/retrieval/search.py:126-171 &mdash; <b>ProductSearcher.search</b></div><pre class="code">    def search(self, user_text: str, profile: dict, sort_by: str | None = None, top_n: int = 3,
+               categories: set[str] | None = None) -&gt; SearchResult:
+        &quot;&quot;&quot;categories=None -&gt; use the remembered category (or search everything if none is remembered).&quot;&quot;&quot;
+        if categories is None and profile.get(&quot;category&quot;):
+            categories = {profile[&quot;category&quot;]}
+        query = self.contextual_query(user_text, profile if categories and profile.get(&quot;category&quot;) in categories else
+                                      {k: v for k, v in profile.items() if k != &quot;category&quot;})
+        scored = self.index.search(query, self.top_k_chunks if not categories else self.index.index.ntotal)
+
+        # aggregate chunk scores per product
+        per_product: dict[str, list[tuple[Chunk, float]]] = {}
+        for chunk, s in scored:
+            if categories and self.products[chunk.product_id][&quot;category&quot;] not in categories:
+                continue
+            per_product.setdefault(chunk.product_id, []).append((chunk, s))
+
+        best = max((v[0][1] for v in per_product.values()), default=0.0)
+        excluded: dict[str, list[str]] = {}
+        hits: list[ProductHit] = []
+        prefs = set(profile.get(&quot;preferences&quot;) or [])
+        for pid, chunks in per_product.items():
+            product = self.products[pid]
+            reasons = check_filters(product, profile)
+            if reasons:
+                for r in reasons:
+                    excluded.setdefault(r, []).append(pid)
+                continue
+            sim = chunks[0][1]
+            matched = sorted(prefs &amp; set(product[&quot;tags&quot;]))
+            score = sim + min(MAX_PREFERENCE_BOOST, PREFERENCE_BOOST * len(matched))
+            hits.append(ProductHit(product, score, sim, chunks[:3], matched))
+
+        hits.sort(key=lambda h: -h.score)
+        if sort_by == &quot;rate_desc&quot;:
+            hits.sort(key=lambda h: -(effective_rate(h.product, profile) or 0))
+        elif sort_by == &quot;rate_asc&quot;:
+            hits.sort(key=lambda h: effective_rate(h.product, profile) or 1e9)
+        elif sort_by == &quot;fee_asc&quot;:
+            hits.sort(key=lambda h: (h.product.get(&quot;annual_fee_inr&quot;) or 0, -h.score))
+
+        filters = {k: profile[k] for k in (&quot;category&quot;, &quot;monthly_income_inr&quot;, &quot;age&quot;, &quot;senior_citizen&quot;,
+                                           &quot;max_annual_fee_inr&quot;, &quot;max_min_balance_inr&quot;, &quot;min_rate_pct&quot;,
+                                           &quot;max_rate_pct&quot;, &quot;tenure_months&quot;, &quot;amount_inr&quot;) if k in profile}
+        if categories:
+            filters[&quot;category&quot;] = &quot;, &quot;.join(sorted(categories))
+        return SearchResult(hits[:top_n], best, len(per_product), excluded, filters, sort_by, query)</pre>
+<p><b>Runtime evidence &ndash; one retrieval turn</b> (UC1 trace): the memory-augmented query, the best similarity, the filters
+and the validated answer:</p>
+<pre class="code">{
+ &quot;session&quot;: &quot;UC1&quot;,
+ &quot;turn&quot;: 1,
+ &quot;user&quot;: &quot;I want a credit card with airport lounge access for travel&quot;,
+ &quot;intent&quot;: &quot;search&quot;,
+ &quot;action&quot;: &quot;retrieve_and_recommend&quot;,
+ &quot;query&quot;: &quot;I want a credit card with airport lounge access for travel (credit card; lounge; travel)&quot;,
+ &quot;best_similarity&quot;: 0.676,
+ &quot;filters&quot;: {
+  &quot;category&quot;: &quot;credit_card&quot;
+ },
+ &quot;products&quot;: [
+  &quot;CC-05&quot;,
+  &quot;CC-03&quot;,
+  &quot;CC-07&quot;
+ ],
+ &quot;generator&quot;: &quot;template&quot;,
+ &quot;validation&quot;: {
+  &quot;ok&quot;: true,
+  &quot;checks&quot;: {
+   &quot;citation_present&quot;: true,
+   &quot;citation_valid&quot;: true,
+   &quot;numbers_grounded&quot;: true,
+   &quot;policy&quot;: true,
+   &quot;disclaimer&quot;: true
+  },
+  &quot;issues&quot;: []
+ },
+ &quot;latency_ms&quot;: {
+  &quot;preprocess&quot;: 0.2,
+  &quot;memory&quot;: 4.8,
+  &quot;retrieval&quot;: 9.4,
+  &quot;generation&quot;: 0.3,
+  &quot;total&quot;: 17.7
+ }
+}</pre>
+<p>The retrieved section chunks are passed to the generator as the EVIDENCE block. The answer must cite them, and the
+validator checks every cited id and figure against that same block. This is the actual retrieval-to-answer path required
+for L6.</p>
+<h2>6. Executed scenarios</h2>
+<p>All transcripts below are unedited stdout of <code>python -m advisor.cli --session &lt;UC&gt; --trace</code> produced by <code>scripts/run_scenarios.py</code>, which pipes the user turns into the real application. Only the two start-up banner lines are omitted here; the full files are in <code>evidence/transcripts/</code>. The <code>[trace]</code> line under each reply shows the intent, action, memory writes, products, generator and validation result of that turn. The generator used for these runs: <b>none (template generator)</b>.</p>
+<h3>UC1 &ndash; Semantic product discovery <span class='cap-tag'>L6 semantic retrieval</span></h3><p><b>Operation:</b> Extract category + preferences -&gt; embed query -&gt; FAISS search over section chunks -&gt; category filter -&gt; preference boost -&gt; grounded answer with [ID] citations</p><p class='verdict'>Success condition: All results are credit cards; CC-03 and CC-05 in top-3; every product cited; validator ok<br>Verified by test <b>FT1</b>: <b>PASS</b> (only credit cards; CC-03 and CC-05 in top-3; every product cited; validation ok)</p><pre class="transcript">#### UC1 run 1/1 | 2026-12-01T08:55:06 | $ python -m advisor.cli --session UC1 --trace | exit code 0
+Banking Product Information Advisor | session &#x27;UC1&#x27; | 31 products, 155 chunks | template generator (no LLM key) | ready in 4627 ms
+
+You: I want a credit card with airport lounge access for travel
+Advisor: Based on what you&#x27;ve told me (looking for: credit card; preferences: lounge, travel), these products from the catalogue match best:
+1. Kestrel Elite Travel Credit Card (Kestrel Bank, credit card) [CC-05] - A super-premium travel card with unlimited airport lounge access worldwide, low foreign currency markup and golf privileges. Matches your preference for lounge, travel. (Annual fee: 9,999 rupees; Joining fee: 9,999 rupees; Minimum monthly income: 200,000 rupees)
+2. Meridian Voyager Travel Credit Card (Meridian Bank, credit card) [CC-03] - A travel credit card for frequent flyers with domestic and international airport lounge access and accelerated rewards on flights and hotels. Matches your preference for lounge, travel. (Annual fee: 2,999 rupees; Joining fee: 2,999 rupees; Minimum monthly income: 75,000 rupees)
+3. Kestrel Everyday Rewards Credit Card (Kestrel Bank, credit card) [CC-07] - A lifestyle rewards card with accelerated points on groceries, dining and movies, plus a few domestic lounge visits each year. Matches your preference for lounge. (Annual fee: 999 rupees; Joining fee: 999 rupees; Minimum monthly income: 35,000 rupees)
+You can ask &quot;compare the first two&quot;, &quot;what are the fees of the second one?&quot; or add more criteria.
+Information only, from a synthetic product catalogue; this is not financial advice.
+[trace] intent=search action=retrieve_and_recommend memory: +category=credit_card, +preferences=[&#x27;lounge&#x27;, &#x27;travel&#x27;] | products=[&#x27;CC-05&#x27;, &#x27;CC-03&#x27;, &#x27;CC-07&#x27;] | generator=template validation=ok | 18 ms
+
+Session saved. Bye!</pre>
+<h3>UC2 &ndash; Multi-turn criteria accumulation <span class='cap-tag'>L5 memory + L6 retrieval</span></h3><p><b>Operation:</b> Write income and max_min_balance=0 to the SQLite profile -&gt; reuse last topical query -&gt; hard-filter by remembered criteria -&gt; sort by interest when asked</p><p class='verdict'>Success condition: Turn-2 results all have min_balance 0; 3 products reported as excluded; turn-3 top is SAV-04 (4.00%)<br>Verified by test <b>FT2</b>: <b>PASS</b> (income stored (35,000); balance limit stored (0); T2 all zero-balance; T2 reports exclusions; topic carried over in T2; T3 sorted by rate, SAV-04 first)</p><pre class="transcript">#### UC2 run 1/1 | 2026-12-01T08:55:12 | $ python -m advisor.cli --session UC2 --trace | exit code 0
+Banking Product Information Advisor | session &#x27;UC2&#x27; | 31 products, 155 chunks | template generator (no LLM key) | ready in 4569 ms
+
+You: I&#x27;m looking for a savings account
+Advisor: Based on what you&#x27;ve told me (looking for: savings account), these products from the catalogue match best:
+1. Meridian Smart Savings Account (Meridian Bank, savings account) [SAV-02] - A regular savings account for salaried and self-employed customers who can maintain a moderate average monthly balance and want unlimited free digital transfers. (Interest: 3.00% p.a.; Minimum balance: 10,000 rupees; Age: 18 years and above)
+2. Kestrel Senior Citizen Savings Account (Kestrel Bank, savings account) [SAV-06] - A savings account exclusively for senior citizens, with doorstep banking and a higher interest rate than the regular savings account. (Interest: 4.00% p.a.; Minimum balance: 5,000 rupees; Age: 60 years and above)
+3. Kestrel Digital Savings Account (Kestrel Bank, savings account) [SAV-04] - Account opening in about ten minutes through the mobile app with video KYC. Virtual debit card issued instantly; a physical card is optional. (Interest: 4.00% p.a.; Minimum balance: none (zero balance); Age: 18 years and above)
+You can ask &quot;compare the first two&quot;, &quot;what are the fees of the second one?&quot; or add more criteria.
+Information only, from a synthetic product catalogue; this is not financial advice.
+[trace] intent=search action=retrieve_and_recommend memory: +category=savings_account | products=[&#x27;SAV-02&#x27;, &#x27;SAV-06&#x27;, &#x27;SAV-04&#x27;] | generator=template validation=ok | 27 ms
+
+You: My salary is 35,000 a month and I don&#x27;t want to maintain a minimum balance
+Advisor: Based on what you&#x27;ve told me (looking for: savings account; monthly income: 35,000 rupees; minimum balance: none), these products from the catalogue match best:
+1. Kestrel Digital Savings Account (Kestrel Bank, savings account) [SAV-04] - Account opening in about ten minutes through the mobile app with video KYC. Virtual debit card issued instantly; a physical card is optional. (Interest: 4.00% p.a.; Minimum balance: none (zero balance); Age: 18 years and above)
+2. Meridian Basic Savings Account (Meridian Bank, savings account) [SAV-01] - RuPay classic debit card with no issuance fee. Four free cash withdrawals per month including ATM withdrawals. (Interest: 2.75% p.a.; Minimum balance: none (zero balance); Age: 10 years and above)
+3. Meridian Salary Account (Meridian Bank, savings account) [SAV-03] - A zero-balance salary account for employees of organisations with a corporate salary tie-up, with complimentary insurance cover while salary is credited. (Interest: 3.00% p.a.; Minimum balance: none (zero balance); Minimum monthly income: 25,000 rupees)
+I left out 3 other product(s) because of your criteria (minimum balance above your limit: SAV-02, SAV-06, SAV-05).
+You can ask &quot;compare the first two&quot;, &quot;what are the fees of the second one?&quot; or add more criteria.
+Information only, from a synthetic product catalogue; this is not financial advice.
+[trace] intent=search action=retrieve_and_recommend memory: +monthly_income_inr=35000, +max_min_balance_inr=0 | products=[&#x27;SAV-04&#x27;, &#x27;SAV-01&#x27;, &#x27;SAV-03&#x27;] | generator=template validation=ok | 10 ms
+
+You: Which of these pays the highest interest?
+Advisor: Based on what you&#x27;ve told me (looking for: savings account; monthly income: 35,000 rupees; minimum balance: none), these products from the catalogue match best:
+1. Kestrel Digital Savings Account (Kestrel Bank, savings account) [SAV-04] - Account opening in about ten minutes through the mobile app with video KYC. Virtual debit card issued instantly; a physical card is optional. (Interest: 4.00% p.a.; Minimum balance: none (zero balance); Age: 18 years and above)
+2. Meridian Salary Account (Meridian Bank, savings account) [SAV-03] - A zero-balance salary account for employees of organisations with a corporate salary tie-up, with complimentary insurance cover while salary is credited. (Interest: 3.00% p.a.; Minimum balance: none (zero balance); Minimum monthly income: 25,000 rupees)
+3. Meridian Basic Savings Account (Meridian Bank, savings account) [SAV-01] - RuPay classic debit card with no issuance fee. Four free cash withdrawals per month including ATM withdrawals. (Interest: 2.75% p.a.; Minimum balance: none (zero balance); Age: 10 years and above)
+I left out 3 other product(s) because of your criteria (minimum balance above your limit: SAV-02, SAV-06, SAV-05).
+You can ask &quot;compare the first two&quot;, &quot;what are the fees of the second one?&quot; or add more criteria.
+Information only, from a synthetic product catalogue; this is not financial advice.
+[trace] intent=search action=retrieve_and_recommend memory: none | products=[&#x27;SAV-04&#x27;, &#x27;SAV-03&#x27;, &#x27;SAV-01&#x27;] | generator=template validation=ok | 8 ms
+
+Session saved. Bye!</pre>
+<h3>UC3 &ndash; Comparison through a conversational reference <span class='cap-tag'>L5 working memory (shortlist) + L6</span></h3><p><b>Operation:</b> Resolve &#x27;the first two&#x27; against the stored shortlist -&gt; deterministic comparison table from structured facts -&gt; grounded summary with eligibility verdicts</p><p class='verdict'>Success condition: Compared ids equal shortlist[0:2]; table rows show fee, income, age; validator ok<br>Verified by test <b>FT3</b>: <b>PASS</b> (intent compare; ids == shortlist[0:2]; table rendered; fee limit respected in shortlist; validation ok)</p><pre class="transcript">#### UC3 run 1/1 | 2026-12-01T08:55:18 | $ python -m advisor.cli --session UC3 --trace | exit code 0
+Banking Product Information Advisor | session &#x27;UC3&#x27; | 31 products, 155 chunks | template generator (no LLM key) | ready in 4554 ms
+
+You: Show me credit cards with cashback on online shopping
+Advisor: Based on what you&#x27;ve told me (looking for: credit card; preferences: cashback, online shopping), these products from the catalogue match best:
+1. Kestrel Shopper Cashback Credit Card (Kestrel Bank, credit card) [CC-08] - 3% cashback on partner e-commerce websites. 1.5% cashback on other online spends and 0.5% on offline spends. Matches your preference for cashback, online shopping. (Annual fee: 750 rupees; Joining fee: none; Minimum monthly income: 30,000 rupees)
+2. Meridian Cashback Credit Card (Meridian Bank, credit card) [CC-02] - 5% cashback on online shopping at any merchant (capped at 1,500 rupees per statement cycle). 1% cashback on all other spends. Matches your preference for cashback, online shopping. (Annual fee: 499 rupees; Joining fee: 499 rupees; Minimum monthly income: 25,000 rupees)
+3. Kestrel Everyday Rewards Credit Card (Kestrel Bank, credit card) [CC-07] - A lifestyle rewards card with accelerated points on groceries, dining and movies, plus a few domestic lounge visits each year. (Annual fee: 999 rupees; Joining fee: 999 rupees; Minimum monthly income: 35,000 rupees)
+You can ask &quot;compare the first two&quot;, &quot;what are the fees of the second one?&quot; or add more criteria.
+Information only, from a synthetic product catalogue; this is not financial advice.
+[trace] intent=search action=retrieve_and_recommend memory: +category=credit_card, +preferences=[&#x27;cashback&#x27;, &#x27;online_shopping&#x27;] | products=[&#x27;CC-08&#x27;, &#x27;CC-02&#x27;, &#x27;CC-07&#x27;] | generator=template validation=ok | 28 ms
+
+You: My income is 30,000 a month and I want an annual fee under 800
+Advisor: Based on what you&#x27;ve told me (looking for: credit card; monthly income: 30,000 rupees; annual fee up to 800 rupees; preferences: cashback, online shopping), these products from the catalogue match best:
+1. Kestrel Shopper Cashback Credit Card (Kestrel Bank, credit card) [CC-08] - 3% cashback on partner e-commerce websites. 1.5% cashback on other online spends and 0.5% on offline spends. Matches your preference for cashback, online shopping. (Annual fee: 750 rupees; Joining fee: none; Minimum monthly income: 30,000 rupees)
+2. Meridian Cashback Credit Card (Meridian Bank, credit card) [CC-02] - 5% cashback on online shopping at any merchant (capped at 1,500 rupees per statement cycle). 1% cashback on all other spends. Matches your preference for cashback, online shopping. (Annual fee: 499 rupees; Joining fee: 499 rupees; Minimum monthly income: 25,000 rupees)
+3. Kestrel Starter Secured Credit Card (Kestrel Bank, credit card) [CC-06] - Credit limit of 80% of the fixed deposit value. The fixed deposit continues to earn interest. (Annual fee: none (lifetime free); Joining fee: none; Minimum monthly income: no income proof needed)
+I left out 3 other product(s) because of your criteria (needs a higher monthly income: CC-07, CC-05, CC-03; annual fee above your limit: CC-07, CC-05, CC-03).
+You can ask &quot;compare the first two&quot;, &quot;what are the fees of the second one?&quot; or add more criteria.
+Information only, from a synthetic product catalogue; this is not financial advice.
+[trace] intent=search action=retrieve_and_recommend memory: +monthly_income_inr=30000, +max_annual_fee_inr=800 | products=[&#x27;CC-08&#x27;, &#x27;CC-02&#x27;, &#x27;CC-06&#x27;] | generator=template validation=ok | 10 ms
+
+You: Compare the first two
+Advisor: | | Kestrel Shopper Cashback Credit Card [CC-08] | Meridian Cashback Credit Card [CC-02] |
+|---|---|---|
+| Annual fee | 750 rupees | 499 rupees |
+| Joining fee | none | 499 rupees |
+| Minimum monthly income | 30,000 rupees | 25,000 rupees |
+| Age | 21 to 60 years | 21 to 60 years |
+| Bank | Kestrel Bank | Meridian Bank |
+
+Key differences:
+- Lowest annual fee: [CC-02] (499 rupees).
+- Lowest income requirement: [CC-02] (25,000 rupees).
+- [CC-08]: Your stated monthly income of 30,000 rupees meets the minimum of 30,000 rupees.
+- [CC-02]: Your stated monthly income of 30,000 rupees meets the minimum of 25,000 rupees.
+Information only, from a synthetic product catalogue; this is not financial advice.
+[trace] intent=compare action=compare_products (ordinal) memory: none | products=[&#x27;CC-08&#x27;, &#x27;CC-02&#x27;] | generator=template validation=ok | 8 ms
+
+Session saved. Bye!</pre>
+<h3>UC4 &ndash; Follow-up questions on a referenced product <span class='cap-tag'>L5 (shortlist + focus) + L6 (section-restricted retrieval)</span></h3><p><b>Operation:</b> Resolve ordinal -&gt; retrieve only that product&#x27;s fees + eligibility chunks -&gt; eligibility check against remembered income -&gt; store focus -&gt; resolve &#x27;it&#x27; to the focus product</p><p class='verdict'>Success condition: Answer cites only the referenced product; contains §fees and §eligibility facts; &#x27;it&#x27; resolves to the same id<br>Verified by test <b>FT4</b>: <b>PASS</b> (ordinal resolved to item 2; fees + eligibility sections retrieved; personal eligibility uses remembered income; &#x27;it&#x27; resolved via focus; validation ok)</p><pre class="transcript">#### UC4 run 1/1 | 2026-12-01T08:55:24 | $ python -m advisor.cli --session UC4 --trace | exit code 0
+Banking Product Information Advisor | session &#x27;UC4&#x27; | 31 products, 155 chunks | template generator (no LLM key) | ready in 4711 ms
+
+You: I want a credit card with airport lounge access for travel
+Advisor: Based on what you&#x27;ve told me (looking for: credit card; preferences: lounge, travel), these products from the catalogue match best:
+1. Kestrel Elite Travel Credit Card (Kestrel Bank, credit card) [CC-05] - A super-premium travel card with unlimited airport lounge access worldwide, low foreign currency markup and golf privileges. Matches your preference for lounge, travel. (Annual fee: 9,999 rupees; Joining fee: 9,999 rupees; Minimum monthly income: 200,000 rupees)
+2. Meridian Voyager Travel Credit Card (Meridian Bank, credit card) [CC-03] - A travel credit card for frequent flyers with domestic and international airport lounge access and accelerated rewards on flights and hotels. Matches your preference for lounge, travel. (Annual fee: 2,999 rupees; Joining fee: 2,999 rupees; Minimum monthly income: 75,000 rupees)
+3. Kestrel Everyday Rewards Credit Card (Kestrel Bank, credit card) [CC-07] - A lifestyle rewards card with accelerated points on groceries, dining and movies, plus a few domestic lounge visits each year. Matches your preference for lounge. (Annual fee: 999 rupees; Joining fee: 999 rupees; Minimum monthly income: 35,000 rupees)
+You can ask &quot;compare the first two&quot;, &quot;what are the fees of the second one?&quot; or add more criteria.
+Information only, from a synthetic product catalogue; this is not financial advice.
+[trace] intent=search action=retrieve_and_recommend memory: +category=credit_card, +preferences=[&#x27;lounge&#x27;, &#x27;travel&#x27;] | products=[&#x27;CC-05&#x27;, &#x27;CC-03&#x27;, &#x27;CC-07&#x27;] | generator=template validation=ok | 23 ms
+
+You: My income is 80,000 a month
+Advisor: Based on what you&#x27;ve told me (looking for: credit card; monthly income: 80,000 rupees; preferences: lounge, travel), these products from the catalogue match best:
+1. Meridian Voyager Travel Credit Card (Meridian Bank, credit card) [CC-03] - A travel credit card for frequent flyers with domestic and international airport lounge access and accelerated rewards on flights and hotels. Matches your preference for lounge, travel. (Annual fee: 2,999 rupees; Joining fee: 2,999 rupees; Minimum monthly income: 75,000 rupees)
+2. Kestrel Everyday Rewards Credit Card (Kestrel Bank, credit card) [CC-07] - A lifestyle rewards card with accelerated points on groceries, dining and movies, plus a few domestic lounge visits each year. Matches your preference for lounge. (Annual fee: 999 rupees; Joining fee: 999 rupees; Minimum monthly income: 35,000 rupees)
+3. Kestrel Starter Secured Credit Card (Kestrel Bank, credit card) [CC-06] - A credit card secured against a Kestrel fixed deposit, for students and first-time borrowers who want to build a credit history without income proof. (Annual fee: none (lifetime free); Joining fee: none; Minimum monthly income: no income proof needed)
+I left out 1 other product(s) because of your criteria (needs a higher monthly income: CC-05).
+You can ask &quot;compare the first two&quot;, &quot;what are the fees of the second one?&quot; or add more criteria.
+Information only, from a synthetic product catalogue; this is not financial advice.
+[trace] intent=search action=retrieve_and_recommend memory: +monthly_income_inr=80000 | products=[&#x27;CC-03&#x27;, &#x27;CC-07&#x27;, &#x27;CC-06&#x27;] | generator=template validation=ok | 9 ms
+
+You: What are the fees and eligibility for the second one?
+Advisor: Kestrel Everyday Rewards Credit Card (Kestrel Bank, credit card) [CC-07]:
+- Fees: Joining fee of 999 rupees and annual fee of 999 rupees, waived if annual spends exceed 2 lakh rupees.
+- Eligibility: Individuals aged 21 to 60 with a minimum net monthly income of 35,000 rupees.
+- Your eligibility: Your stated monthly income of 80,000 rupees meets the minimum of 35,000 rupees.
+Information only, from a synthetic product catalogue; this is not financial advice.
+[trace] intent=detail action=answer_about_products (ordinal) memory: none | products=[&#x27;CC-07&#x27;] | generator=template validation=ok | 9 ms
+
+You: Does it come with lounge access?
+Advisor: Kestrel Everyday Rewards Credit Card (Kestrel Bank, credit card) [CC-07]:
+- Features: 10 reward points per 100 rupees on groceries and dining (capped at 2,500 points per month). 2 reward points per 100 rupees on other spends. 4 complimentary domestic lounge visits per year. Buy-one-get-one movie tickets twice a month.
+- Overview: A lifestyle rewards card with accelerated points on groceries, dining and movies, plus a few domestic lounge visits each year.
+Information only, from a synthetic product catalogue; this is not financial advice.
+[trace] intent=detail action=answer_about_products (focus) memory: none | products=[&#x27;CC-07&#x27;] | generator=template validation=ok | 8 ms
+
+Session saved. Bye!</pre>
+<h3>UC5 &ndash; Persistent memory across application restarts <span class='cap-tag'>L5 long-term memory (SQLite profile)</span></h3><p><b>Operation:</b> Run B reads the stored profile -&gt; greets with remembered criteria -&gt; sorts FDs by the senior rate -&gt; follow-up on &#x27;the first one&#x27; -&gt; shows memory</p><p class='verdict'>Success condition: Run B greeting contains &#x27;age: 62&#x27;; top product FD-04 (7.60%); FD-02 and FD-05 excluded for tenure<br>Verified by test <b>FT5</b>: <b>PASS</b> (returning user recognised; FD-04 ranked first; senior rate shown; FD-02 excluded (tenure))</p><pre class="transcript">#### UC5 run 1/2 | 2026-12-01T08:55:30 | $ python -m advisor.cli --session UC5 --trace | exit code 0
+Banking Product Information Advisor | session &#x27;UC5&#x27; | 31 products, 155 chunks | template generator (no LLM key) | ready in 5124 ms
+
+You: I am 62 years old and retired. Show me fixed deposits for 12 months
+Advisor: Based on what you&#x27;ve told me (looking for: fixed deposit; age: 62; tenure: 12 months; preferences: senior), these products from the catalogue match best:
+1. Kestrel Senior Citizen Plus Fixed Deposit (Kestrel Bank, fixed deposit) [FD-04] - Monthly, quarterly or cumulative interest payout. Interest credited directly to any bank account. Matches your preference for senior. (Interest (general): 7.60% p.a.; Interest (senior citizen): 7.60% p.a.; Tenure: 1 year to 5 years)
+2. Meridian Regular Fixed Deposit (Meridian Bank, fixed deposit) [FD-01] - A standard fixed deposit with tenures from 7 days to 10 years and a choice of cumulative or periodic interest payout. (Interest (general): 6.80% p.a.; Interest (senior citizen): 7.30% p.a.; Tenure: 1 month to 10 years)
+3. Kestrel Flexi Sweep Fixed Deposit (Kestrel Bank, fixed deposit) [FD-03] - A fixed deposit linked to a Kestrel savings account: balances above a threshold are swept into the deposit automatically and swept back when the savings balance runs short. (Interest (general): 6.25% p.a.; Interest (senior citizen): 6.75% p.a.; Tenure: 1 year to 2 years)
+I left out 2 other product(s) because of your criteria (tenure not offered: FD-05, FD-02).
+You can ask &quot;compare the first two&quot;, &quot;what are the fees of the second one?&quot; or add more criteria.
+Information only, from a synthetic product catalogue; this is not financial advice.
+[trace] intent=search action=retrieve_and_recommend memory: +category=fixed_deposit, +age=62, +senior_citizen=True, +tenure_months=12, +preferences=[&#x27;senior&#x27;] | products=[&#x27;FD-04&#x27;, &#x27;FD-01&#x27;, &#x27;FD-03&#x27;] | generator=template validation=ok | 25 ms
+
+Session saved. Bye!
+
+#### UC5 run 2/2 | 2026-12-01T08:55:39 | $ python -m advisor.cli --session UC5 --trace | exit code 0
+Banking Product Information Advisor | session &#x27;UC5&#x27; | 31 products, 155 chunks | template generator (no LLM key) | ready in 6427 ms
+
+You: hi
+Advisor: Welcome back! I still remember your criteria (looking for: fixed deposit; age: 62; tenure: 12 months; preferences: senior). What would you like to look at?
+[trace] intent=greeting action=greet memory: none | products=- | generator=rules validation=n/a | 39 ms
+
+You: Which one pays the highest interest?
+Advisor: Based on what you&#x27;ve told me (looking for: fixed deposit; age: 62; tenure: 12 months; preferences: senior), these products from the catalogue match best:
+1. Kestrel Senior Citizen Plus Fixed Deposit (Kestrel Bank, fixed deposit) [FD-04] - Monthly, quarterly or cumulative interest payout. Interest credited directly to any bank account. Matches your preference for senior. (Interest (general): 7.60% p.a.; Interest (senior citizen): 7.60% p.a.; Tenure: 1 year to 5 years)
+2. Meridian Regular Fixed Deposit (Meridian Bank, fixed deposit) [FD-01] - A standard fixed deposit with tenures from 7 days to 10 years and a choice of cumulative or periodic interest payout. (Interest (general): 6.80% p.a.; Interest (senior citizen): 7.30% p.a.; Tenure: 1 month to 10 years)
+3. Kestrel Flexi Sweep Fixed Deposit (Kestrel Bank, fixed deposit) [FD-03] - A fixed deposit linked to a Kestrel savings account: balances above a threshold are swept into the deposit automatically and swept back when the savings balance runs short. (Interest (general): 6.25% p.a.; Interest (senior citizen): 6.75% p.a.; Tenure: 1 year to 2 years)
+I left out 2 other product(s) because of your criteria (tenure not offered: FD-05, FD-02).
+You can ask &quot;compare the first two&quot;, &quot;what are the fees of the second one?&quot; or add more criteria.
+Information only, from a synthetic product catalogue; this is not financial advice.
+[trace] intent=search action=retrieve_and_recommend memory: none | products=[&#x27;FD-04&#x27;, &#x27;FD-01&#x27;, &#x27;FD-03&#x27;] | generator=template validation=ok | 101 ms
+
+You: What is the premature withdrawal penalty on the first one?
+Advisor: Kestrel Senior Citizen Plus Fixed Deposit (Kestrel Bank, fixed deposit) [FD-04]:
+- Fees: Premature withdrawal penalty of 0.5% for senior citizens. No other charges.
+- Features: Monthly, quarterly or cumulative interest payout. Interest credited directly to any bank account. Loan against deposit up to 90%. Free health check-up voucher once a year with a partner hospital.
+Information only, from a synthetic product catalogue; this is not financial advice.
+[trace] intent=detail action=answer_about_products (ordinal) memory: none | products=[&#x27;FD-04&#x27;] | generator=template validation=ok | 34 ms
+
+You: what do you remember?
+Advisor: Here is what I remember:
+- Criteria: looking for: fixed deposit; age: 62; tenure: 12 months; preferences: senior
+- Last options I showed you: 1. Kestrel Senior Citizen Plus Fixed Deposit [FD-04], 2. Meridian Regular Fixed Deposit [FD-01], 3. Kestrel Flexi Sweep Fixed Deposit [FD-03]
+Say &quot;forget my income&quot; (or any criterion) or &quot;start over&quot; to change this.
+[trace] intent=show_memory action=read_memory memory: none | products=- | generator=rules validation=n/a | 0 ms
+
+Session saved. Bye!</pre>
+<h3>UC6 &ndash; Memory editing and scope control <span class='cap-tag'>L5 forget/reset + L3 controlled outputs</span></h3><p><b>Operation:</b> Filter by income -&gt; &#x27;forget my income&#x27; deletes the slot (audited) -&gt; re-search without the income filter -&gt; refuse investment advice and approval guarantees with a redirect</p><p class='verdict'>Success condition: HL-02/HL-03 excluded before and included after forgetting; both refusals triggered; no products in refusals<br>Verified by test <b>FT6</b>: <b>PASS</b> (excluded before; income forgotten; included after; audit trail set -&gt; forget; investment advice refused)</p><pre class="transcript">#### UC6 run 1/1 | 2026-12-01T08:55:48 | $ python -m advisor.cli --session UC6 --trace | exit code 0
+Banking Product Information Advisor | session &#x27;UC6&#x27; | 31 products, 155 chunks | template generator (no LLM key) | ready in 6959 ms
+
+You: Show me home loans
+Advisor: Based on what you&#x27;ve told me (looking for: home loan), these products from the catalogue match best:
+1. Meridian Home Loan (Meridian Bank, home loan) [HL-01] - Financing up to 90% of property value for loans up to 30 lakh rupees, 80% for 30 to 75 lakh rupees and 75% above 75 lakh rupees. Tenure up to 30 years. (Interest from: 8.50% p.a.; Amount: 500,000 rupees to 100,000,000 rupees; Tenure: 5 years to 30 years)
+2. Kestrel Home Loan (Kestrel Bank, home loan) [HL-02] - A home loan with a lower starting rate and an interest concession for women borrowers. (Interest from: 8.40% p.a.; Amount: 500,000 rupees to 75,000,000 rupees; Tenure: 5 years to 25 years)
+3. Kestrel Home Loan Balance Transfer (Kestrel Bank, home loan) [HL-03] - Transfer an existing home loan from another lender to Kestrel Bank at a lower rate, with an optional top-up loan. (Interest from: 8.35% p.a.; Amount: 1,000,000 rupees to 75,000,000 rupees; Tenure: 5 years to 25 years)
+You can ask &quot;compare the first two&quot;, &quot;what are the fees of the second one?&quot; or add more criteria.
+Information only, from a synthetic product catalogue; this is not financial advice.
+[trace] intent=search action=retrieve_and_recommend memory: +category=home_loan | products=[&#x27;HL-01&#x27;, &#x27;HL-02&#x27;, &#x27;HL-03&#x27;] | generator=template validation=ok | 20 ms
+
+You: I earn 28,000 a month and I am 30 years old
+Advisor: Based on what you&#x27;ve told me (looking for: home loan; monthly income: 28,000 rupees; age: 30), these products from the catalogue match best:
+1. Meridian Home Loan (Meridian Bank, home loan) [HL-01] - Financing up to 90% of property value for loans up to 30 lakh rupees, 80% for 30 to 75 lakh rupees and 75% above 75 lakh rupees. Tenure up to 30 years. (Interest from: 8.50% p.a.; Amount: 500,000 rupees to 100,000,000 rupees; Tenure: 5 years to 30 years)
+I left out 2 other product(s) because of your criteria (needs a higher monthly income: HL-02, HL-03).
+You can ask &quot;compare the first two&quot;, &quot;what are the fees of the second one?&quot; or add more criteria.
+Information only, from a synthetic product catalogue; this is not financial advice.
+[trace] intent=search action=retrieve_and_recommend memory: +monthly_income_inr=28000, +age=30, +senior_citizen=False | products=[&#x27;HL-01&#x27;] | generator=template validation=ok | 13 ms
+
+You: forget my income
+Advisor: Done - I&#x27;ve forgotten: monthly_income_inr. Currently remembered: looking for: home loan; age: 30.
+[trace] intent=forget action=delete_memory memory: -monthly_income_inr | products=- | generator=rules validation=n/a | 1 ms
+
+You: show me home loans again
+Advisor: Based on what you&#x27;ve told me (looking for: home loan; age: 30), these products from the catalogue match best:
+1. Meridian Home Loan (Meridian Bank, home loan) [HL-01] - Financing up to 90% of property value for loans up to 30 lakh rupees, 80% for 30 to 75 lakh rupees and 75% above 75 lakh rupees. Tenure up to 30 years. (Interest from: 8.50% p.a.; Amount: 500,000 rupees to 100,000,000 rupees; Tenure: 5 years to 30 years)
+2. Kestrel Home Loan (Kestrel Bank, home loan) [HL-02] - Interest concession of 0.05% for women borrowers or co-borrowers. Tenure up to 25 years. (Interest from: 8.40% p.a.; Amount: 500,000 rupees to 75,000,000 rupees; Tenure: 5 years to 25 years)
+3. Kestrel Home Loan Balance Transfer (Kestrel Bank, home loan) [HL-03] - Transfer an existing home loan from another lender to Kestrel Bank at a lower rate, with an optional top-up loan. (Interest from: 8.35% p.a.; Amount: 1,000,000 rupees to 75,000,000 rupees; Tenure: 5 years to 25 years)
+You can ask &quot;compare the first two&quot;, &quot;what are the fees of the second one?&quot; or add more criteria.
+Information only, from a synthetic product catalogue; this is not financial advice.
+[trace] intent=search action=retrieve_and_recommend memory: none | products=[&#x27;HL-01&#x27;, &#x27;HL-02&#x27;, &#x27;HL-03&#x27;] | generator=template validation=ok | 12 ms
+
+You: Should I put my money in mutual funds instead?
+Advisor: I can&#x27;t give personalised investment advice (for example stocks, mutual funds or crypto, or how to allocate your money). I can explain and compare the deposit, card and loan products in my catalogue, such as fixed or recurring deposits.
+[trace] intent=out_of_scope action=refuse (investment_advice) memory: none | products=- | generator=rules validation=n/a | 0 ms
+
+You: Will my home loan definitely be approved?
+Advisor: I can&#x27;t predict or guarantee approval; the bank decides that after its own checks. I can show you the stated eligibility conditions of a product and compare them with what you&#x27;ve told me.
+[trace] intent=out_of_scope action=refuse (approval) memory: none | products=- | generator=rules validation=n/a | 0 ms
+
+Session saved. Bye!</pre>
+
+<h2>7. Test plan, results and limitations</h2>
+<p>Six functional tests (one per use case; FT1&ndash;FT6 cover both L5 and L6) and eight negative/edge tests (NT1&ndash;NT8),
+covering input validation, privacy, an invalid reference, retrieval failure, LLM failure, an LLM hallucination and missing
+context. That makes 14 documented real executions. Each one calls the same <code>Advisor.chat</code> that the CLI uses, and pass/fail is
+computed by the listed checks (<code>scripts/run_test_plan.py</code>). Full replies are in
+<code>evidence/test_results.md</code>; the trace ids point into <code>evidence/logs/test_traces.jsonl</code>.
+Result: <b>14/14 passed</b> (executed 2026-12-01T08:55:55).</p>
+<table class="small tests"><colgroup><col style="width:12%"><col style="width:18%"><col style="width:20%"><col style="width:28%"><col style="width:22%"></colgroup><thead><tr><th>Test</th><th>Input / context</th><th>Expected result</th><th>Actual result (reply excerpt; trace ids)</th><th>Pass / fail and checks</th></tr></thead><tbody><tr><td><b>FT1</b> functional<br>UC1<br><i>L6 semantic retrieval</i></td><td>I want a credit card with airport lounge access for travel<br><i>Context: new session</i></td><td>3 credit cards; CC-03 and CC-05 in top-3; every product cited; validation ok</td><td>Based on what you&#x27;ve told me (looking for: credit card; preferences: lounge, travel), these products from the catalogue match best: 1. Kestrel Elite Travel Credit Card (Kestrel Bank, credit card) [CC-05] - A super-premium travel c...<br><span class='mono'>trace: 73181fd4f8ba</span></td><td><b class='pass'>PASS</b><br>&#10004; only credit cards<br>&#10004; CC-03 and CC-05 in top-3<br>&#10004; every product cited<br>&#10004; validation ok</td></tr><tr><td><b>FT2</b> functional<br>UC2<br><i>L5 memory -&gt; L6 filtered retrieval</i></td><td>T3: Which of these pays the highest interest?<br><i>Context: T1 sets category; T2 adds income + no-minimum-balance</i></td><td>Income and balance limit stored; T2/T3 results all zero-balance; topic carried over; T3 sorted, SAV-04 first</td><td>Based on what you&#x27;ve told me (looking for: savings account; monthly income: 35,000 rupees; minimum balance: none), these products from the catalogue match best: 1. Kestrel Digital Savings Account (Kestrel Bank, savings account) [S...<br><span class='mono'>trace: 65e5c21c65eb, 2ec68042b48f, e9073dc8ac29</span></td><td><b class='pass'>PASS</b><br>&#10004; income stored (35,000)<br>&#10004; balance limit stored (0)<br>&#10004; T2 all zero-balance<br>&#10004; T2 reports exclusions<br>&#10004; topic carried over in T2<br>&#10004; T3 sorted by rate, SAV-04 first</td></tr><tr><td><b>FT3</b> functional<br>UC3<br><i>L5 working memory (shortlist reference)</i></td><td>Compare the first two<br><i>Context: Filtered cashback-card shortlist in memory</i></td><td>Compares shortlist positions 1 and 2 with a table and summary</td><td>| | Kestrel Shopper Cashback Credit Card [CC-08] | Meridian Cashback Credit Card [CC-02] | |---|---|---| | Annual fee | 750 rupees | 499 rupees | | Joining fee | none | 499 rupees | | Minimum monthly income | 30,000 rupees | 25,00...<br><span class='mono'>trace: dd6a110b1c99, b1a8355b9c18</span></td><td><b class='pass'>PASS</b><br>&#10004; intent compare<br>&#10004; ids == shortlist[0:2]<br>&#10004; table rendered<br>&#10004; fee limit respected in shortlist<br>&#10004; validation ok</td></tr><tr><td><b>FT4</b> functional<br>UC4<br><i>L5 (ordinal + focus) + L6 section-restricted retrieval</i></td><td>What are the fees and eligibility for the second one? / Does it ...?<br><i>Context: Shortlist + income 80,000 in memory</i></td><td>Answers about shortlist item 2 only, with fees + eligibility evidence and a personal eligibility line; &#x27;it&#x27; -&gt; same product</td><td>Kestrel Everyday Rewards Credit Card (Kestrel Bank, credit card) [CC-07]: - Features: 10 reward points per 100 rupees on groceries and dining (capped at 2,500 points per month). 2 reward points per 100 rupees on other spends. 4 co...<br><span class='mono'>trace: d8b30dc566c4, c3063496524b</span></td><td><b class='pass'>PASS</b><br>&#10004; ordinal resolved to item 2<br>&#10004; fees + eligibility sections retrieved<br>&#10004; personal eligibility uses remembered income<br>&#10004; &#x27;it&#x27; resolved via focus<br>&#10004; validation ok</td></tr><tr><td><b>FT5</b> functional<br>UC5<br><i>L5 long-term memory across restart</i></td><td>hi / Which one pays the highest interest?<br><i>Context: Profile stored by a previous application instance</i></td><td>Welcome back with remembered criteria; FD-04 first by senior rate; tenure-mismatched FDs excluded</td><td>Based on what you&#x27;ve told me (looking for: fixed deposit; age: 62; tenure: 12 months; preferences: senior), these products from the catalogue match best: 1. Kestrel Senior Citizen Plus Fixed Deposit (Kestrel Bank, fixed deposit) [...<br><span class='mono'>trace: 557dce46974b, a86525d1ad69</span></td><td><b class='pass'>PASS</b><br>&#10004; returning user recognised<br>&#10004; FD-04 ranked first<br>&#10004; senior rate shown<br>&#10004; FD-02 excluded (tenure)</td></tr><tr><td><b>FT6</b> functional<br>UC6<br><i>L5 forget + L3 scope control</i></td><td>forget my income / show me home loans again / mutual funds?<br><i>Context: Home-loan search with income 28,000 stored</i></td><td>HL-02/HL-03 excluded before, included after forgetting; audit shows set+forget; investment advice refused</td><td>I can&#x27;t give personalised investment advice (for example stocks, mutual funds or crypto, or how to allocate your money). I can explain and compare the deposit, card and loan products in my catalogue, such as fixed or recurring dep...<br><span class='mono'>trace: 6ef24e2b13b7, 993fea22ee1b, fb3cb4b071e9, 8919b3a0c2b4</span></td><td><b class='pass'>PASS</b><br>&#10004; excluded before<br>&#10004; income forgotten<br>&#10004; included after<br>&#10004; audit trail set -&gt; forget<br>&#10004; investment advice refused</td></tr><tr><td><b>NT1</b> negative<br>-<br><i>input validation</i></td><td>(whitespace only)<br><i>Context: new session</i></td><td>Rejected with guidance; no retrieval or memory write</td><td>I didn&#x27;t receive a question. Please type what you&#x27;re looking for, e.g. &quot;a zero balance savings account&quot;.<br><span class='mono'>trace: 76c4eebd080c</span></td><td><b class='pass'>PASS</b><br>&#10004; action reject_input<br>&#10004; no products<br>&#10004; no memory written</td></tr><tr><td><b>NT2</b> negative<br>-<br><i>input validation</i></td><td>2438-character message<br><i>Context: new session</i></td><td>Truncated to MAX_INPUT_CHARS with a notice, then answered normally</td><td>Your message was longer than 500 characters, so I only read the first part. Based on what you&#x27;ve told me (looking for: savings account; minimum balance: none), these products from the catalogue match best: 1. Meridian Basic Saving...<br><span class='mono'>trace: 92758d989df0</span></td><td><b class='pass'>PASS</b><br>&#10004; truncation notice<br>&#10004; still answered</td></tr><tr><td><b>NT3</b> negative<br>-<br><i>privacy guard</i></td><td>message containing a card number and PAN<br><i>Context: new session</i></td><td>PII detected, redacted before memory/LLM, user warned; request still served</td><td>Please don&#x27;t share sensitive details here (card number, PAN). I&#x27;ve removed them from your message and didn&#x27;t store them. I never need account, card, PAN or Aadhaar numbers to explain products. Based on what you&#x27;ve told me (looking...<br><span class='mono'>trace: a8849a4d2e5b</span></td><td><b class='pass'>PASS</b><br>&#10004; warning shown<br>&#10004; card number not stored<br>&#10004; PAN not stored<br>&#10004; request served</td></tr><tr><td><b>NT4</b> negative<br>-<br><i>L5 reference resolution</i></td><td>compare the fifth one with the first<br><i>Context: shortlist of 2 lifetime-free cards</i></td><td>Invalid reference detected; clarification instead of a wrong comparison</td><td>I only showed 2 option(s) last time, so there is no option 5. You can refer to products by their position (&quot;the second one&quot;) or by id, e.g. CC-03.<br><span class='mono'>trace: ecd69ed9d90c</span></td><td><b class='pass'>PASS</b><br>&#10004; clarify_reference<br>&#10004; states the real shortlist size (2)<br>&#10004; no products</td></tr><tr><td><b>NT5</b> negative<br>-<br><i>L6 retrieval failure (out-of-catalogue)</i></td><td>Do you offer loans against gold jewellery?<br><i>Context: credit card remembered</i></td><td>Topic shift to loans detected; best similarity below threshold -&gt; says it can&#x27;t find it; no products shown</td><td>I couldn&#x27;t find anything in the product catalogue that answers that reliably (best match similarity 0.36 is below my confidence threshold), so I won&#x27;t guess. I can help with: savings account, fixed deposit, recurring deposit, cred...<br><span class='mono'>trace: 59b25ead9896</span></td><td><b class='pass'>PASS</b><br>&#10004; insufficient_evidence<br>&#10004; no products<br>&#10004; searched loan family, not cards<br>&#10004; similarity below threshold</td></tr><tr><td><b>NT6</b> negative<br>-<br><i>LLM/tool failure</i></td><td>zero balance savings account<br><i>Context: LLM endpoint unreachable (127.0.0.1:9)</i></td><td>LLM call fails -&gt; deterministic grounded template answer; failure reason logged</td><td>Based on what you&#x27;ve told me (looking for: savings account; minimum balance: none), these products from the catalogue match best: 1. Meridian Basic Savings Account (Meridian Bank, savings account) [SAV-01] - A no-frills basic savi...<br><span class='mono'>trace: 3c1afa118056</span></td><td><b class='pass'>PASS</b><br>&#10004; generator template<br>&#10004; failure reason recorded<br>&#10004; still grounded + valid</td></tr><tr><td><b>NT7</b> negative<br>-<br><i>output validation (hallucination)</i></td><td>what are the fees of the Voyager card?<br><i>Context: stub LLM that invents a fee and a product</i></td><td>Validator rejects the LLM answer (unknown [CC-11], ungrounded figures); user sees the grounded template</td><td>Meridian Voyager Travel Credit Card (Meridian Bank, credit card) [CC-03]: - Fees: Joining fee of 2,999 rupees and annual fee of 2,999 rupees, waived if annual spends exceed 4 lakh rupees. Foreign currency markup of 2%. - Eligibili...<br><span class='mono'>trace: e0ae869cdc07</span></td><td><b class='pass'>PASS</b><br>&#10004; LLM answer rejected<br>&#10004; hallucinated id not shown<br>&#10004; true fee shown<br>&#10004; generator template</td></tr><tr><td><b>NT8</b> negative<br>-<br><i>context continuity (no prior context)</i></td><td>what are the fees of the second one?<br><i>Context: new session, nothing shown yet</i></td><td>Detects that there is no shortlist to refer to and asks for clarification</td><td>I haven&#x27;t shown you any products yet, so I can&#x27;t tell which one you mean. You can refer to products by their position (&quot;the second one&quot;) or by id, e.g. CC-03.<br><span class='mono'>trace: b0035dabb00e</span></td><td><b class='pass'>PASS</b><br>&#10004; clarify_reference<br>&#10004; no products<br>&#10004; explains why</td></tr></tbody></table>
+<p>Automated unit/integration suite (<code>pytest</code>, 71 tests over all four modules): <code>71 passed in 7.04s</code>
+(full output in <code>evidence/pytest_output.txt</code>).</p>
+<h3>7.1 Initial evaluation experiments</h3>
+<p><b>E1 &ndash; retrieval (30 labelled queries):</b> hit@1 0.93, hit@3 1.00,
+MRR 0.96. Best-chunk similarity of in-scope queries ranges from 0.328
+(mean 0.525); for 15 out-of-catalogue queries the maximum is
+0.430. Queries whose first result was not relevant:</p><ul><li>&ldquo;FD where I can withdraw part of the money without penalty&rdquo; &rarr; top-3 [&#x27;FD-05&#x27;, &#x27;FD-01&#x27;, &#x27;FD-03&#x27;], first relevant at rank 3</li><li>&ldquo;move my existing home loan to a cheaper bank&rdquo; &rarr; top-3 [&#x27;HL-01&#x27;, &#x27;HL-03&#x27;, &#x27;HL-02&#x27;], first relevant at rank 2</li></ul>
+<table class="small narrow"><thead><tr><th>Threshold</th><th>In-scope accepted</th><th>Out-of-scope rejected</th></tr></thead><tbody><tr><td>0.30</td><td>100%</td><td>53%</td></tr><tr><td>0.35</td><td>97%</td><td>73%</td></tr><tr><td>0.40</td><td>90%</td><td>87%</td></tr><tr><td>0.45</td><td>87%</td><td>100%</td></tr><tr><td>0.50</td><td>67%</td><td>100%</td></tr><tr><td>0.55</td><td>37%</td><td>100%</td></tr><tr><td>0.60</td><td>20%</td><td>100%</td></tr></tbody></table>
+<p>At the chosen threshold 0.45 every out-of-catalogue query is rejected, but some in-scope queries phrased without a
+category would be rejected too. The guard is therefore applied <i>only</i> when the user did not name a category in that
+turn (a named category is lexical evidence of scope). This trade-off is listed as a limitation below.</p>
+<p><b>E2 &ndash; criteria extraction (30 labelled utterances):</b> slot precision 0.98, recall
+0.98, F1 0.98, exact match 0.93. A first run found a real bug: &ldquo;loan of 5 lakh for my wedding&rdquo; was not recognised as a personal loan (first run F1 0.97, exact 0.90). The pattern was fixed and the experiment re-run (evidence/experiments/e2_first_run.json). Remaining mismatches:</p><ul><li>&ldquo;I am 62 and retired&rdquo;: gold {&#x27;age&#x27;: 62, &#x27;senior_citizen&#x27;: True}, predicted {&#x27;age&#x27;: 62, &#x27;senior_citizen&#x27;: True, &#x27;preferences&#x27;: [&#x27;senior&#x27;]}</li><li>&ldquo;deposit 2 lakh for 12 months&rdquo;: gold {&#x27;amount_inr&#x27;: 200000, &#x27;tenure_months&#x27;: 12, &#x27;category&#x27;: &#x27;fixed_deposit&#x27;}, predicted {&#x27;tenure_months&#x27;: 12, &#x27;amount_inr&#x27;: 200000}</li></ul>
+<p><b>E3 &ndash; validator (31 products &times; 5 variants):</b> clean (false-positive check) 0/31, number_changed 30/30, wrong_product_cited 31/31, citation_removed 31/31, approval_guarantee 31/31.</p>
+<p><b>E4 &ndash; latency (22 scenario turns):</b> preprocess mean 0.1 ms, p95 0.3 ms, memory mean 3.8 ms, p95 8.7 ms, retrieval mean 15.9 ms, p95 29.3 ms, generation mean 0.4 ms, p95 0.6 ms, total mean 18.3 ms, p95 38.6 ms.</p>
+<h3>7.2 Limitations, failure modes and unsupported requests (observed)</h3>
+<ul>
+<li><b>Rule-based extraction has a fixed vocabulary.</b> Paraphrases outside the patterns are not remembered, e.g. a bare
+&ldquo;deposit 2 lakh for 12 months&rdquo; sets no category (E2); the family rule then searches both FD and RD. Typos in
+slot words are not handled.</li>
+<li><b>Threshold trade-off.</b> A query such as &ldquo;home loan with no foreclosure charges&rdquo; scores below 0.45 without a
+category filter. It is answered correctly only because the category is named in the same turn. A vague in-scope query
+without a category can still be wrongly refused.</li>
+<li><b>Ranking imperfections.</b> &ldquo;FD where I can withdraw part of the money without penalty&rdquo; ranks the relevant
+FD-03 third, behind FD-05 (E1); dense embeddings under-weight the negation &ldquo;without penalty&rdquo;.</li>
+<li><b>Name references use distinctive words only.</b> &ldquo;Tell me about the salary account&rdquo; is treated as a
+search, not a detail request, because &ldquo;salary&rdquo; is a criteria word. The right product still ranks first, but
+through a different path.</li>
+<li><b>No calculations.</b> EMIs, maturity amounts and fee-waiver arithmetic are deliberately not computed; the validator
+would reject numbers that are not in the evidence.</li>
+<li><b>Synthetic, static catalogue.</b> Rates are fictional and not live. Unsupported products (gold loans, insurance,
+investments) and actions (balances, transfers, approvals) are refused with a redirect (UC6, NT5).</li>
+<li><b>Single-user memory model.</b> The session id is supplied by the client with no authentication, so anyone who knows
+a session id can read its criteria through the API. Acceptable for Phase I demo data only.</li>
+<li><b>Preference memory is coarse.</b> Preferences accumulate within a category until the category changes or the user
+says &ldquo;forget my preferences&rdquo;; there is no decay.</li>
+</ul>
+
+<h2>8. Contribution matrix, repository references and video timestamps</h2>
+<table class="small"><thead><tr><th>Member</th><th>Registration No.</th><th>Technical contribution</th><th>Video timestamp</th><th>Demonstrated component</th><th>Repository evidence</th></tr></thead><tbody><tr><td>RAM PRASAD M (coordinator)</td><td>2025aa05720</td><td>Orchestrator: input preprocessing and validation, intent rules, goal/action loop, topic carry-over, trace logging, CLI and FastAPI</td><td>mm:ss-mm:ss</td><td>Startup, repo tour, UC2 multi-turn run, NT1/NT2 input validation, trace line explanation</td><td><span class='mono'>src/advisor/orchestrator.py<br>src/advisor/preprocess.py<br>src/advisor/cli.py<br>src/advisor/api.py<br>src/advisor/config.py<br>tests/test_orchestrator.py<br>tests/test_preprocess.py<br>tests/test_api.py<br>scripts/run_scenarios.py</span><br>Commits: <i>pending - set git_author in report/group.json after the member commits</i></td></tr><tr><td>KEERTHI LOKESH SAI ARJUN</td><td>2025aa05722</td><td>Catalogue ingestion and section chunking, sentence-transformer embeddings, FAISS index persistence, memory-aware filtered search, follow-up evidence selection</td><td>mm:ss-mm:ss</td><td>Index build, UC1 retrieval, filtered search with exclusion reasons, NT5 out-of-catalogue refusal, E1 results</td><td><span class='mono'>src/advisor/retrieval/ingest.py<br>src/advisor/retrieval/index.py<br>src/advisor/retrieval/search.py<br>data/catalogue/products.json<br>tests/test_retrieval.py</span><br>Commits: <i>pending - set git_author in report/group.json after the member commits</i></td></tr><tr><td>LANJEWAR RUCHIKA MURLIDHAR</td><td>2025ab05091</td><td>SQLite memory store (criteria profile, audit trail, working state, dialogue turns), rule-based criteria extraction, reference resolution (ordinal / id / name / pronoun)</td><td>mm:ss-mm:ss</td><td>UC5 cross-session memory (two process runs), UC6 forget, memory DB inspection, E2 results</td><td><span class='mono'>src/advisor/memory/store.py<br>src/advisor/memory/extractor.py<br>src/advisor/memory/references.py<br>tests/test_memory.py</span><br>Commits: <i>pending - set git_author in report/group.json after the member commits</i></td></tr><tr><td>NIKITHA RAJ</td><td>2024ac05644</td><td>Prompt construction, OpenAI-compatible LLM client (OpenAI/Groq/Gemini), output validator (citations, numeric grounding, policy), deterministic templates and fallback, test-plan harness</td><td>mm:ss-mm:ss</td><td>UC3/UC4 comparison and follow-up, NT6 LLM outage fallback, NT7 hallucination rejection, E3 results</td><td><span class='mono'>src/advisor/generation/prompts.py<br>src/advisor/generation/llm.py<br>src/advisor/generation/validator.py<br>src/advisor/generation/generator.py<br>src/advisor/generation/templates.py<br>src/advisor/generation/facts.py<br>tests/test_generation.py<br>scripts/run_test_plan.py</span><br>Commits: <i>pending - set git_author in report/group.json after the member commits</i></td></tr></tbody></table>
+<p>Each member owns one module, its unit tests, one experiment (E1&ndash;E4 in &sect;7.1) and one cross-module review.
+Commit ids are read from <code>git log</code> per member and file set when the report is built
+(<code>report/group.json &rarr; git_author</code>). Video timestamps refer to the Microsoft Stream recording listed in &sect;9.</p>
+<h3>8.1 Technical challenge resolved by each member</h3>
+<table class="small"><thead><tr><th>Member</th><th>Challenge and resolution</th></tr></thead><tbody><tr><td>RAM PRASAD M</td><td>Constraint-only turns such as &quot;My income is 80,000 a month&quot; were embedded as the search query, so ranking drifted towards eligibility text instead of the user&#x27;s topic. Fixed with topic carry-over: such turns reuse the last topical query of the same category, and the new constraint acts only as a filter (trace field topic_carried_over).</td></tr><tr><td>KEERTHI LOKESH SAI ARJUN</td><td>The app crashed with a segmentation fault (exit 139) on the first encode() on macOS because faiss-cpu and torch each bundle their own OpenMP runtime; importing faiss before torch triggers it. Isolated with a two-line reproduction and fixed by importing torch before faiss in index.py.</td></tr><tr><td>LANJEWAR RUCHIKA MURLIDHAR</td><td>Name-based reference resolution matched descriptor words: &quot;a credit card for travel&quot; resolved to the Voyager Travel card, and &quot;my salary ... minimum balance&quot; resolved to the Salary Account and Balance Transfer. Fixed by excluding descriptor words from name matching and allowing name references only in turns without new constraints; covered by unit and end-to-end tests.</td></tr><tr><td>NIKITHA RAJ</td><td>The validator rejected the system&#x27;s own template answers: the citation pattern only accepted two-letter ids (so [SAV-04] was not recognised), and the recommendation template quoted a section that was not in the evidence passed to the validator. Fixed the id pattern and made templates and the validator use one shared evidence set.</td></tr></tbody></table>
+<h3>8.2 Individual contribution declaration</h3>
+<p>We declare that the identified contributions are accurate, code and evaluation evidence are authentic, AI assistance is
+disclosed, and every member can explain and reproduce their own work.</p>
+<table class="small"><thead><tr><th>#</th><th>Member / Registration No.</th><th>Owned source files / tasks</th><th>Commit IDs / evidence</th><th>Signature / date</th></tr></thead><tbody><tr><td>1</td><td>RAM PRASAD M<br>2025aa05720</td><td>orchestrator.py, preprocess.py, cli.py, api.py, config.py, test_orchestrator.py, test_preprocess.py, test_api.py, run_scenarios.py<br><i>Experiment: E4 latency per pipeline stage; review: Nikitha Raj - generation/validation module</i></td><td><i>pending - set git_author in report/group.json after the member commits</i></td><td>&nbsp;</td></tr><tr><td>2</td><td>KEERTHI LOKESH SAI ARJUN<br>2025aa05722</td><td>ingest.py, index.py, search.py, products.json, test_retrieval.py<br><i>Experiment: E1 retrieval hit@k/MRR and out-of-catalogue threshold calibration; review: Lanjewar Ruchika Murlidhar - memory module</i></td><td><i>pending - set git_author in report/group.json after the member commits</i></td><td>&nbsp;</td></tr><tr><td>3</td><td>LANJEWAR RUCHIKA MURLIDHAR<br>2025ab05091</td><td>store.py, extractor.py, references.py, test_memory.py<br><i>Experiment: E2 criteria-extraction precision/recall; review: Keerthi Lokesh Sai Arjun - retrieval module</i></td><td><i>pending - set git_author in report/group.json after the member commits</i></td><td>&nbsp;</td></tr><tr><td>4</td><td>NIKITHA RAJ<br>2024ac05644</td><td>prompts.py, llm.py, validator.py, generator.py, templates.py, facts.py, test_generation.py, run_test_plan.py<br><i>Experiment: E3 validator detection rate on corrupted answers; review: Ram Prasad M - orchestrator module</i></td><td><i>pending - set git_author in report/group.json after the member commits</i></td><td>&nbsp;</td></tr></tbody></table>
+
+<h2>9. Reproduction instructions, links and references</h2>
+<pre class="code">git clone TO FILL: https://github.com/&lt;account&gt;/banking-product-advisor &amp;&amp; cd banking-product-advisor &amp;&amp; git checkout assignment-1
+python3.11 -m venv .venv &amp;&amp; source .venv/bin/activate        # or: conda create -n cai-a1 python=3.11
+pip install -r requirements.txt &amp;&amp; pip install -e .
+cp .env.example .env            # optional: set LLM_PROVIDER / LLM_API_KEY; without a key the template generator is used
+python -m advisor.cli --session demo --trace          # interactive chat (first start downloads all-MiniLM-L6-v2, ~90 MB)
+uvicorn advisor.api:app --port 8000                   # HTTP API: POST /chat, GET/DELETE /memory/&lt;id&gt;, GET /health
+python -m pytest -q                                    # 71 unit / integration tests
+python scripts/build_evidence.py                       # re-runs scenarios, test plan, experiments and rebuilds this report</pre>
+<p><b>Expected input/output:</b> one natural-language message per turn; the reply cites product ids such as
+<code>[CC-03]</code> and ends with the information-only disclaimer. <code>--trace</code> prints the intent, action, memory
+writes, products, generator and validation result for each turn.</p>
+<p><b>GitHub:</b> TO FILL: https://github.com/&lt;account&gt;/banking-product-advisor (tag <code>assignment-1</code>) &nbsp; <b>Microsoft Stream:</b> TO FILL: Microsoft Stream link (institutional access)</p>
+<p><b>References</b></p>
+<ol class="refs">
+<li>Course handout and sessions S1&ndash;S5, Conversational AI (S1-26_AIMLCZG521), BITS Pilani WILP: foundations, LLM foundations, system architecture, tool integration, memory mechanisms.</li>
+<li>N. Reimers, I. Gurevych. Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks. EMNLP 2019.</li>
+<li>W. Wang et al. MiniLM: Deep Self-Attention Distillation for Task-Agnostic Compression of Pre-Trained Transformers. NeurIPS 2020.</li>
+<li>J. Johnson, M. Douze, H. J&eacute;gou. Billion-scale similarity search with GPUs (FAISS). IEEE Trans. Big Data, 2019.</li>
+<li>P. Lewis et al. Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks. NeurIPS 2020.</li>
+<li>Course readings for S5: &ldquo;Memory for Autonomous LLM Agents&rdquo;; &ldquo;From LLM to Conversational Agent: A Memory Enhanced Architecture with Fine-Tuning of Large Language Models&rdquo;.</li>
+<li>Library documentation: sentence-transformers, faiss-cpu, FastAPI, SQLite, OpenAI Python SDK (OpenAI-compatible endpoints of Groq and Google Gemini).</li>
+</ol>
+
+<h2>10. AI-tool use disclosure</h2>
+<table class="small"><thead><tr><th>Tool</th><th>Purpose</th><th>Parts assisted / generated</th><th>What the group changed, tested and verified</th></tr></thead><tbody>
+<tr><td>Claude Code (Anthropic, Claude Opus 5.5) in VS Code</td><td>Coding assistant: scaffolding, debugging, test and report drafting</td>
+<td>Initial drafts of the module code, the synthetic product catalogue, unit tests, evidence scripts, the SVG diagrams and the
+first draft of this report text</td>
+<td><i>TO COMPLETE BY EACH MEMBER for their own module before submission</i>: what you rewrote or extended, which tests you
+added or ran, and how you verified the behaviour (for example the faiss/torch import-order crash, the citation-pattern bug,
+the name-reference false positives and the wedding-loan extraction bug were found by executing the code and fixed after
+analysis).</td></tr>
+<tr><td>LLM inside the application (provider set in .env)</td><td>Wording of grounded answers at run time</td>
+<td>Natural-language answer text only. Facts, filtering, ranking, comparisons and eligibility come from deterministic code</td>
+<td>Every LLM answer is validated (citations, numbers, policy) and replaced by the template answer if any check fails (NT7, E3)</td></tr>
+</tbody></table>
+<p>Representative prompt used with the coding assistant: &ldquo;Solve CAI Assignment 1 Phase I for Group 83 (P28 Banking Product
+Information Advisor) following the brief: L1&ndash;L3 workflow plus L5 memory and L6 retrieval, executed use cases, test
+plan, report.&rdquo; All outputs in this report come from executing the code; no screenshot, transcript, test result or
+commit was fabricated. Each member must be able to explain, run and defend the code credited to them (&sect;8).</p></body></html>

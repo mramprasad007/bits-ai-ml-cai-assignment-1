@@ -1,0 +1,35 @@
+#### UC2 run 1/1 | 2026-12-01T08:55:12 | $ python -m advisor.cli --session UC2 --trace | exit code 0
+Loading catalogue, embedding model and memory ...
+Banking Product Information Advisor | session 'UC2' | 31 products, 155 chunks | template generator (no LLM key) | ready in 4569 ms
+Type /help for examples, /quit to exit.
+
+You: I'm looking for a savings account
+Advisor: Based on what you've told me (looking for: savings account), these products from the catalogue match best:
+1. Meridian Smart Savings Account (Meridian Bank, savings account) [SAV-02] - A regular savings account for salaried and self-employed customers who can maintain a moderate average monthly balance and want unlimited free digital transfers. (Interest: 3.00% p.a.; Minimum balance: 10,000 rupees; Age: 18 years and above)
+2. Kestrel Senior Citizen Savings Account (Kestrel Bank, savings account) [SAV-06] - A savings account exclusively for senior citizens, with doorstep banking and a higher interest rate than the regular savings account. (Interest: 4.00% p.a.; Minimum balance: 5,000 rupees; Age: 60 years and above)
+3. Kestrel Digital Savings Account (Kestrel Bank, savings account) [SAV-04] - Account opening in about ten minutes through the mobile app with video KYC. Virtual debit card issued instantly; a physical card is optional. (Interest: 4.00% p.a.; Minimum balance: none (zero balance); Age: 18 years and above)
+You can ask "compare the first two", "what are the fees of the second one?" or add more criteria.
+Information only, from a synthetic product catalogue; this is not financial advice.
+[trace] intent=search action=retrieve_and_recommend memory: +category=savings_account | products=['SAV-02', 'SAV-06', 'SAV-04'] | generator=template validation=ok | 27 ms
+
+You: My salary is 35,000 a month and I don't want to maintain a minimum balance
+Advisor: Based on what you've told me (looking for: savings account; monthly income: 35,000 rupees; minimum balance: none), these products from the catalogue match best:
+1. Kestrel Digital Savings Account (Kestrel Bank, savings account) [SAV-04] - Account opening in about ten minutes through the mobile app with video KYC. Virtual debit card issued instantly; a physical card is optional. (Interest: 4.00% p.a.; Minimum balance: none (zero balance); Age: 18 years and above)
+2. Meridian Basic Savings Account (Meridian Bank, savings account) [SAV-01] - RuPay classic debit card with no issuance fee. Four free cash withdrawals per month including ATM withdrawals. (Interest: 2.75% p.a.; Minimum balance: none (zero balance); Age: 10 years and above)
+3. Meridian Salary Account (Meridian Bank, savings account) [SAV-03] - A zero-balance salary account for employees of organisations with a corporate salary tie-up, with complimentary insurance cover while salary is credited. (Interest: 3.00% p.a.; Minimum balance: none (zero balance); Minimum monthly income: 25,000 rupees)
+I left out 3 other product(s) because of your criteria (minimum balance above your limit: SAV-02, SAV-06, SAV-05).
+You can ask "compare the first two", "what are the fees of the second one?" or add more criteria.
+Information only, from a synthetic product catalogue; this is not financial advice.
+[trace] intent=search action=retrieve_and_recommend memory: +monthly_income_inr=35000, +max_min_balance_inr=0 | products=['SAV-04', 'SAV-01', 'SAV-03'] | generator=template validation=ok | 10 ms
+
+You: Which of these pays the highest interest?
+Advisor: Based on what you've told me (looking for: savings account; monthly income: 35,000 rupees; minimum balance: none), these products from the catalogue match best:
+1. Kestrel Digital Savings Account (Kestrel Bank, savings account) [SAV-04] - Account opening in about ten minutes through the mobile app with video KYC. Virtual debit card issued instantly; a physical card is optional. (Interest: 4.00% p.a.; Minimum balance: none (zero balance); Age: 18 years and above)
+2. Meridian Salary Account (Meridian Bank, savings account) [SAV-03] - A zero-balance salary account for employees of organisations with a corporate salary tie-up, with complimentary insurance cover while salary is credited. (Interest: 3.00% p.a.; Minimum balance: none (zero balance); Minimum monthly income: 25,000 rupees)
+3. Meridian Basic Savings Account (Meridian Bank, savings account) [SAV-01] - RuPay classic debit card with no issuance fee. Four free cash withdrawals per month including ATM withdrawals. (Interest: 2.75% p.a.; Minimum balance: none (zero balance); Age: 10 years and above)
+I left out 3 other product(s) because of your criteria (minimum balance above your limit: SAV-02, SAV-06, SAV-05).
+You can ask "compare the first two", "what are the fees of the second one?" or add more criteria.
+Information only, from a synthetic product catalogue; this is not financial advice.
+[trace] intent=search action=retrieve_and_recommend memory: none | products=['SAV-04', 'SAV-03', 'SAV-01'] | generator=template validation=ok | 8 ms
+
+Session saved. Bye!

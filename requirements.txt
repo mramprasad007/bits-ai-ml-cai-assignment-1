@@ -1,0 +1,13 @@
+# Python 3.10-3.12. Pinned versions that were used to produce the evidence in evidence/.
+sentence-transformers==3.4.1
+transformers==4.48.3
+torch==2.6.0
+faiss-cpu==1.9.0.post1
+numpy==1.26.4
+openai==1.61.1
+fastapi==0.115.8
+uvicorn==0.34.0
+httpx==0.28.1
+pydantic==2.10.6
+python-dotenv==1.0.1
+pytest==8.3.4

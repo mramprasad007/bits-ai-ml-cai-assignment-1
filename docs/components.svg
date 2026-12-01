@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 624" width="100%" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Component-level turn flow"><defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M0,0 L10,5 L0,10 z" fill="#1f2937"/></marker>
+<marker id="ahm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker></defs><rect width="1000" height="624" fill="#ffffff"/><rect x="40" y="20" width="420" height="50" rx="8" fill="#f9fafb" stroke="#1d4ed8" stroke-width="1.6"/>
+<text x="250.0" y="39" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">1. preprocess()</text>
+<text x="250.0" y="57" text-anchor="middle" font-size="10.5" fill="#1f2937">preprocess.py  -&gt;  Preprocessed(text, empty, truncated, pii)</text>
+<line x1="250" y1="70" x2="250" y2="82" stroke="#1f2937" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="40" y="82" width="420" height="50" rx="8" fill="#f9fafb" stroke="#b45309" stroke-width="1.6"/>
+<text x="250.0" y="101" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">2. MemoryStore.get_profile / get_state / recent_turns</text>
+<text x="250.0" y="119" text-anchor="middle" font-size="10.5" fill="#1f2937">memory/store.py  -&gt;  profile dict, shortlist, focus, window</text>
+<rect x="470" y="99" width="36.8" height="16" rx="8" fill="#b45309"/><text x="488.4" y="110.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">READ</text>
+<line x1="250" y1="132" x2="250" y2="144" stroke="#1f2937" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="40" y="144" width="420" height="50" rx="8" fill="#f9fafb" stroke="#b45309" stroke-width="1.6"/>
+<text x="250.0" y="163" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">3. extract() -&gt; update_profile()</text>
+<text x="250.0" y="181" text-anchor="middle" font-size="10.5" fill="#1f2937">memory/extractor.py  -&gt;  Extraction(updates, forget, sort_by) + profile_events</text>
+<rect x="470" y="161" width="43.0" height="16" rx="8" fill="#b45309"/><text x="491.5" y="172.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">WRITE</text>
+<line x1="250" y1="194" x2="250" y2="206" stroke="#1f2937" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="40" y="206" width="420" height="50" rx="8" fill="#f9fafb" stroke="#1d4ed8" stroke-width="1.6"/>
+<text x="250.0" y="225" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">4. Advisor._classify()</text>
+<text x="250.0" y="243" text-anchor="middle" font-size="10.5" fill="#1f2937">orchestrator.py  -&gt;  intent + Resolution(product_ids, method, error)</text>
+<line x1="250" y1="256" x2="250" y2="288" stroke="#1f2937" stroke-width="1.5" marker-end="url(#ah)"/>
+<line x1="162.0" y1="288" x2="898.0" y2="288" stroke="#1f2937" stroke-width="1.5"/>
+<line x1="250" y1="288" x2="162.0" y2="288" stroke="#1f2937" stroke-width="1.5"/>
+<line x1="162.0" y1="288" x2="162.0" y2="306" stroke="#1f2937" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="76.0" y="306" width="172" height="80" rx="8" fill="#f9fafb" stroke="#047857" stroke-width="1.6"/>
+<text x="162.0" y="325" text-anchor="middle" font-size="12" font-weight="700" fill="#047857">5. search</text>
+<text x="162.0" y="343" text-anchor="middle" font-size="10.5" fill="#1f2937">ProductSearcher.search()</text>
+<text x="162.0" y="358" text-anchor="middle" font-size="10.5" fill="#1f2937">topic carry-over, filters</text>
+<text x="162.0" y="373" text-anchor="middle" font-size="10.5" fill="#1f2937">threshold 0.45 guard</text>
+<line x1="346.0" y1="288" x2="346.0" y2="306" stroke="#1f2937" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="260.0" y="306" width="172" height="80" rx="8" fill="#f9fafb" stroke="#047857" stroke-width="1.6"/>
+<text x="346.0" y="325" text-anchor="middle" font-size="12" font-weight="700" fill="#047857">5. detail</text>
+<text x="346.0" y="343" text-anchor="middle" font-size="10.5" fill="#1f2937">references.resolve()</text>
+<text x="346.0" y="358" text-anchor="middle" font-size="10.5" fill="#1f2937">product_evidence(sections)</text>
+<text x="346.0" y="373" text-anchor="middle" font-size="10.5" fill="#1f2937">eligibility_check()</text>
+<line x1="530.0" y1="288" x2="530.0" y2="306" stroke="#1f2937" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="444.0" y="306" width="172" height="80" rx="8" fill="#f9fafb" stroke="#047857" stroke-width="1.6"/>
+<text x="530.0" y="325" text-anchor="middle" font-size="12" font-weight="700" fill="#047857">5. compare</text>
+<text x="530.0" y="343" text-anchor="middle" font-size="10.5" fill="#1f2937">resolve() vs shortlist</text>
+<text x="530.0" y="358" text-anchor="middle" font-size="10.5" fill="#1f2937">compare_table()</text>
+<text x="530.0" y="373" text-anchor="middle" font-size="10.5" fill="#1f2937">+ grounded summary</text>
+<line x1="714.0" y1="288" x2="714.0" y2="306" stroke="#1f2937" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="628.0" y="306" width="172" height="80" rx="8" fill="#f9fafb" stroke="#b45309" stroke-width="1.6"/>
+<text x="714.0" y="325" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">5. memory ops</text>
+<text x="714.0" y="343" text-anchor="middle" font-size="10.5" fill="#1f2937">show_memory / forget</text>
+<text x="714.0" y="358" text-anchor="middle" font-size="10.5" fill="#1f2937">reset (audited)</text>
+<line x1="898.0" y1="288" x2="898.0" y2="306" stroke="#1f2937" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="812.0" y="306" width="172" height="80" rx="8" fill="#f9fafb" stroke="#1d4ed8" stroke-width="1.6"/>
+<text x="898.0" y="325" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">5. control</text>
+<text x="898.0" y="343" text-anchor="middle" font-size="10.5" fill="#1f2937">refuse / clarify / greet</text>
+<text x="898.0" y="358" text-anchor="middle" font-size="10.5" fill="#1f2937">help / reject input</text>
+<text x="898.0" y="373" text-anchor="middle" font-size="10.5" fill="#1f2937">(templates, no LLM)</text>
+<rect x="370.0" y="392" width="154.6" height="16" rx="8" fill="#b45309"/><text x="447.3" y="403.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">WRITE shortlist / focus</text>
+<line x1="162.0" y1="386" x2="162.0" y2="428" stroke="#1f2937" stroke-width="1.5" marker-end="url(#ah)"/>
+<line x1="346.0" y1="386" x2="346.0" y2="428" stroke="#1f2937" stroke-width="1.5" marker-end="url(#ah)"/>
+<line x1="530.0" y1="386" x2="530.0" y2="428" stroke="#1f2937" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="270" y="428" width="520" height="50" rx="8" fill="#f9fafb" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="530.0" y="447" text-anchor="middle" font-size="12" font-weight="700" fill="#7c3aed">6. ResponseGenerator.grounded()</text>
+<text x="530.0" y="465" text-anchor="middle" font-size="10.5" fill="#1f2937">generation/generator.py  -&gt;  LLM via llm.py with prompts.py, else templates.py -&gt; GenResult</text>
+<line x1="530" y1="478" x2="530" y2="490" stroke="#1f2937" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="270" y="490" width="520" height="50" rx="8" fill="#f9fafb" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="530.0" y="509" text-anchor="middle" font-size="12" font-weight="700" fill="#7c3aed">7. validate()</text>
+<text x="530.0" y="527" text-anchor="middle" font-size="10.5" fill="#1f2937">generation/validator.py  -&gt;  ValidationResult(ok, checks, issues); fail -&gt; template answer</text>
+<line x1="530" y1="540" x2="530" y2="552" stroke="#1f2937" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="270" y="552" width="520" height="50" rx="8" fill="#f9fafb" stroke="#b45309" stroke-width="1.6"/>
+<text x="530.0" y="571" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">8. Advisor._finish()</text>
+<text x="530.0" y="589" text-anchor="middle" font-size="10.5" fill="#1f2937">orchestrator.py  -&gt;  ChatResponse to CLI/API; add_turn(); JSONL trace with stage latency</text>
+<rect x="800" y="569" width="43.0" height="16" rx="8" fill="#b45309"/><text x="821.5" y="580.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">WRITE</text>
+<line x1="162.0" y1="428" x2="530.0" y2="428" stroke="#1f2937" stroke-width="1.5"/>
+<text x="898.0" y="400" text-anchor="middle" font-size="9.5" fill="#6b7280" font-style="italic">memory ops / control reply directly -> 8</text></svg>

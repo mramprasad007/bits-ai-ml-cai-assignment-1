@@ -1,0 +1,1111 @@
+{
+  "E1_retrieval": {
+    "n_queries": 30,
+    "hit@1": 0.9333333333333333,
+    "hit@3": 1.0,
+    "mrr": 0.961111111111111,
+    "hit@1_without_category_filter": 0.9333333333333333,
+    "in_scope_similarity": {
+      "min": 0.3276745676994324,
+      "mean": 0.5251023521025976
+    },
+    "out_of_scope_similarity": {
+      "max": 0.4304334819316864,
+      "mean": 0.28483661164840063
+    },
+    "threshold_sweep": [
+      {
+        "threshold": 0.3,
+        "in_scope_accepted": 1.0,
+        "out_of_scope_rejected": 0.5333333333333333
+      },
+      {
+        "threshold": 0.35,
+        "in_scope_accepted": 0.9666666666666667,
+        "out_of_scope_rejected": 0.7333333333333333
+      },
+      {
+        "threshold": 0.4,
+        "in_scope_accepted": 0.9,
+        "out_of_scope_rejected": 0.8666666666666667
+      },
+      {
+        "threshold": 0.45,
+        "in_scope_accepted": 0.8666666666666667,
+        "out_of_scope_rejected": 1.0
+      },
+      {
+        "threshold": 0.5,
+        "in_scope_accepted": 0.6666666666666666,
+        "out_of_scope_rejected": 1.0
+      },
+      {
+        "threshold": 0.55,
+        "in_scope_accepted": 0.36666666666666664,
+        "out_of_scope_rejected": 1.0
+      },
+      {
+        "threshold": 0.6,
+        "in_scope_accepted": 0.2,
+        "out_of_scope_rejected": 1.0
+      }
+    ],
+    "rows": [
+      {
+        "query": "card with unlimited lounge access worldwide",
+        "category": "credit_card",
+        "relevant": [
+          "CC-05"
+        ],
+        "top3": [
+          "CC-05",
+          "CC-03",
+          "CC-01"
+        ],
+        "rank": 1,
+        "top1_without_category": "CC-05"
+      },
+      {
+        "query": "travel card for frequent flyers with lounge visits",
+        "category": "credit_card",
+        "relevant": [
+          "CC-03",
+          "CC-05"
+        ],
+        "top3": [
+          "CC-05",
+          "CC-03",
+          "CC-07"
+        ],
+        "rank": 1,
+        "top1_without_category": "CC-05"
+      },
+      {
+        "query": "lifetime free credit card for a first job",
+        "category": "credit_card",
+        "relevant": [
+          "CC-01",
+          "CC-06"
+        ],
+        "top3": [
+          "CC-01",
+          "CC-07",
+          "CC-06"
+        ],
+        "rank": 1,
+        "top1_without_category": "CC-01"
+      },
+      {
+        "query": "cashback on online shopping",
+        "category": "credit_card",
+        "relevant": [
+          "CC-02",
+          "CC-08"
+        ],
+        "top3": [
+          "CC-02",
+          "CC-08",
+          "CC-07"
+        ],
+        "rank": 1,
+        "top1_without_category": "CC-08"
+      },
+      {
+        "query": "card that saves money on petrol",
+        "category": "credit_card",
+        "relevant": [
+          "CC-04"
+        ],
+        "top3": [
+          "CC-04",
+          "CC-07",
+          "CC-08"
+        ],
+        "rank": 1,
+        "top1_without_category": "CC-04"
+      },
+      {
+        "query": "credit card for students without income proof",
+        "category": "credit_card",
+        "relevant": [
+          "CC-06"
+        ],
+        "top3": [
+          "CC-06",
+          "CC-07",
+          "CC-05"
+        ],
+        "rank": 1,
+        "top1_without_category": "CC-06"
+      },
+      {
+        "query": "rewards on groceries and dining",
+        "category": "credit_card",
+        "relevant": [
+          "CC-07"
+        ],
+        "top3": [
+          "CC-07",
+          "CC-06",
+          "CC-05"
+        ],
+        "rank": 1,
+        "top1_without_category": "CC-07"
+      },
+      {
+        "query": "low forex markup for international spends",
+        "category": "credit_card",
+        "relevant": [
+          "CC-03",
+          "CC-05"
+        ],
+        "top3": [
+          "CC-05",
+          "CC-01",
+          "CC-04"
+        ],
+        "rank": 1,
+        "top1_without_category": "CC-05"
+      },
+      {
+        "query": "account with no minimum balance",
+        "category": "savings_account",
+        "relevant": [
+          "SAV-01",
+          "SAV-03",
+          "SAV-04"
+        ],
+        "top3": [
+          "SAV-01",
+          "SAV-06",
+          "SAV-03"
+        ],
+        "rank": 1,
+        "top1_without_category": "SAV-01"
+      },
+      {
+        "query": "open an account online with video KYC",
+        "category": "savings_account",
+        "relevant": [
+          "SAV-04"
+        ],
+        "top3": [
+          "SAV-04",
+          "SAV-05",
+          "SAV-02"
+        ],
+        "rank": 1,
+        "top1_without_category": "SAV-04"
+      },
+      {
+        "query": "savings account for retired people",
+        "category": "savings_account",
+        "relevant": [
+          "SAV-06"
+        ],
+        "top3": [
+          "SAV-06",
+          "SAV-01",
+          "SAV-02"
+        ],
+        "rank": 1,
+        "top1_without_category": "SAV-06"
+      },
+      {
+        "query": "account where my employer credits salary",
+        "category": "savings_account",
+        "relevant": [
+          "SAV-03"
+        ],
+        "top3": [
+          "SAV-03",
+          "SAV-02",
+          "SAV-05"
+        ],
+        "rank": 1,
+        "top1_without_category": "SAV-03"
+      },
+      {
+        "query": "savings account with relationship manager",
+        "category": "savings_account",
+        "relevant": [
+          "SAV-05"
+        ],
+        "top3": [
+          "SAV-05",
+          "SAV-06",
+          "SAV-02"
+        ],
+        "rank": 1,
+        "top1_without_category": "SAV-05"
+      },
+      {
+        "query": "deposit that saves income tax",
+        "category": "fixed_deposit",
+        "relevant": [
+          "FD-02"
+        ],
+        "top3": [
+          "FD-02",
+          "FD-01",
+          "FD-04"
+        ],
+        "rank": 1,
+        "top1_without_category": "FD-02"
+      },
+      {
+        "query": "fixed deposit with monthly interest for pensioners",
+        "category": "fixed_deposit",
+        "relevant": [
+          "FD-01",
+          "FD-04"
+        ],
+        "top3": [
+          "FD-01",
+          "FD-04",
+          "FD-02"
+        ],
+        "rank": 1,
+        "top1_without_category": "FD-01"
+      },
+      {
+        "query": "park money for a few weeks",
+        "category": "fixed_deposit",
+        "relevant": [
+          "FD-05"
+        ],
+        "top3": [
+          "FD-05",
+          "FD-01",
+          "FD-02"
+        ],
+        "rank": 1,
+        "top1_without_category": "FD-05"
+      },
+      {
+        "query": "FD where I can withdraw part of the money without penalty",
+        "category": "fixed_deposit",
+        "relevant": [
+          "FD-03"
+        ],
+        "top3": [
+          "FD-05",
+          "FD-01",
+          "FD-03"
+        ],
+        "rank": 3,
+        "top1_without_category": "FD-03"
+      },
+      {
+        "query": "save a fixed amount every month for a goal",
+        "category": "recurring_deposit",
+        "relevant": [
+          "RD-01",
+          "RD-02"
+        ],
+        "top3": [
+          "RD-01",
+          "RD-02"
+        ],
+        "rank": 1,
+        "top1_without_category": "RD-02"
+      },
+      {
+        "query": "small monthly instalment of 500 rupees",
+        "category": "recurring_deposit",
+        "relevant": [
+          "RD-01"
+        ],
+        "top3": [
+          "RD-01",
+          "RD-02"
+        ],
+        "rank": 1,
+        "top1_without_category": "SAV-05"
+      },
+      {
+        "query": "loan for my wedding expenses",
+        "category": "personal_loan",
+        "relevant": [
+          "PL-01",
+          "PL-02",
+          "PL-03"
+        ],
+        "top3": [
+          "PL-03",
+          "PL-01",
+          "PL-02"
+        ],
+        "rank": 1,
+        "top1_without_category": "PL-03"
+      },
+      {
+        "query": "instant loan disbursed in the app",
+        "category": "personal_loan",
+        "relevant": [
+          "PL-02"
+        ],
+        "top3": [
+          "PL-02",
+          "PL-03",
+          "PL-01"
+        ],
+        "rank": 1,
+        "top1_without_category": "PL-02"
+      },
+      {
+        "query": "lowest rate personal loan for high salary",
+        "category": "personal_loan",
+        "relevant": [
+          "PL-03"
+        ],
+        "top3": [
+          "PL-03",
+          "PL-01",
+          "PL-02"
+        ],
+        "rank": 1,
+        "top1_without_category": "PL-03"
+      },
+      {
+        "query": "home loan without prepayment charges",
+        "category": "home_loan",
+        "relevant": [
+          "HL-01",
+          "HL-02",
+          "HL-03"
+        ],
+        "top3": [
+          "HL-02",
+          "HL-01",
+          "HL-03"
+        ],
+        "rank": 1,
+        "top1_without_category": "HL-02"
+      },
+      {
+        "query": "home loan concession for women",
+        "category": "home_loan",
+        "relevant": [
+          "HL-02"
+        ],
+        "top3": [
+          "HL-02",
+          "HL-01",
+          "HL-03"
+        ],
+        "rank": 1,
+        "top1_without_category": "HL-02"
+      },
+      {
+        "query": "move my existing home loan to a cheaper bank",
+        "category": "home_loan",
+        "relevant": [
+          "HL-03"
+        ],
+        "top3": [
+          "HL-01",
+          "HL-03",
+          "HL-02"
+        ],
+        "rank": 2,
+        "top1_without_category": "HL-01"
+      },
+      {
+        "query": "buy a second-hand car",
+        "category": "car_loan",
+        "relevant": [
+          "CL-02"
+        ],
+        "top3": [
+          "CL-02",
+          "CL-01"
+        ],
+        "rank": 1,
+        "top1_without_category": "CL-02"
+      },
+      {
+        "query": "full on-road funding for a new car",
+        "category": "car_loan",
+        "relevant": [
+          "CL-01"
+        ],
+        "top3": [
+          "CL-01",
+          "CL-02"
+        ],
+        "rank": 1,
+        "top1_without_category": "CL-01"
+      },
+      {
+        "query": "study abroad loan with moratorium",
+        "category": "education_loan",
+        "relevant": [
+          "EL-01"
+        ],
+        "top3": [
+          "EL-01",
+          "EL-02"
+        ],
+        "rank": 1,
+        "top1_without_category": "EL-01"
+      },
+      {
+        "query": "loan for a coding bootcamp",
+        "category": "education_loan",
+        "relevant": [
+          "EL-02"
+        ],
+        "top3": [
+          "EL-02",
+          "EL-01"
+        ],
+        "rank": 1,
+        "top1_without_category": "EL-02"
+      },
+      {
+        "query": "tax benefit on education loan interest",
+        "category": "education_loan",
+        "relevant": [
+          "EL-01"
+        ],
+        "top3": [
+          "EL-01",
+          "EL-02"
+        ],
+        "rank": 1,
+        "top1_without_category": "EL-01"
+      }
+    ],
+    "out_of_scope_rows": [
+      {
+        "query": "loans against gold jewellery",
+        "best_similarity": 0.324
+      },
+      {
+        "query": "mutual fund SIP returns",
+        "best_similarity": 0.374
+      },
+      {
+        "query": "bitcoin wallet",
+        "best_similarity": 0.293
+      },
+      {
+        "query": "travel insurance for europe",
+        "best_similarity": 0.274
+      },
+      {
+        "query": "demat account for trading",
+        "best_similarity": 0.403
+      },
+      {
+        "query": "health insurance policy",
+        "best_similarity": 0.24
+      },
+      {
+        "query": "what is the weather today",
+        "best_similarity": 0.092
+      },
+      {
+        "query": "pension scheme NPS",
+        "best_similarity": 0.43
+      },
+      {
+        "query": "locker facility charges",
+        "best_similarity": 0.182
+      },
+      {
+        "query": "two wheeler insurance renewal",
+        "best_similarity": 0.197
+      },
+      {
+        "query": "how to file income tax returns",
+        "best_similarity": 0.3
+      },
+      {
+        "query": "best stocks to buy",
+        "best_similarity": 0.214
+      },
+      {
+        "query": "currency exchange rates today",
+        "best_similarity": 0.319
+      },
+      {
+        "query": "public provident fund PPF",
+        "best_similarity": 0.351
+      },
+      {
+        "query": "life insurance term plan",
+        "best_similarity": 0.281
+      }
+    ]
+  },
+  "E2_extraction": {
+    "n_utterances": 30,
+    "slot_precision": 0.9814814814814815,
+    "slot_recall": 0.9814814814814815,
+    "slot_f1": 0.9814814814814815,
+    "exact_match": 0.9333333333333333,
+    "per_slot": {
+      "preferences": {
+        "tp": 10,
+        "fp": 1,
+        "fn": 0
+      },
+      "category": {
+        "tp": 19,
+        "fp": 0,
+        "fn": 1
+      },
+      "monthly_income_inr": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 0
+      },
+      "age": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 0
+      },
+      "senior_citizen": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 0
+      },
+      "tenure_months": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 0
+      },
+      "max_annual_fee_inr": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 0
+      },
+      "max_min_balance_inr": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0
+      },
+      "min_rate_pct": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      },
+      "max_rate_pct": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      },
+      "amount_inr": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    "rows": [
+      {
+        "text": "I want a credit card with airport lounge access",
+        "gold": {
+          "category": "credit_card",
+          "preferences": [
+            "lounge"
+          ]
+        },
+        "predicted": {
+          "category": "credit_card",
+          "preferences": [
+            "lounge"
+          ]
+        },
+        "exact": true
+      },
+      {
+        "text": "my salary is 35,000 a month",
+        "gold": {
+          "monthly_income_inr": 35000
+        },
+        "predicted": {
+          "monthly_income_inr": 35000
+        },
+        "exact": true
+      },
+      {
+        "text": "I earn 60k per month",
+        "gold": {
+          "monthly_income_inr": 60000
+        },
+        "predicted": {
+          "monthly_income_inr": 60000
+        },
+        "exact": true
+      },
+      {
+        "text": "income 12 lakh per annum",
+        "gold": {
+          "monthly_income_inr": 100000
+        },
+        "predicted": {
+          "monthly_income_inr": 100000
+        },
+        "exact": true
+      },
+      {
+        "text": "I make 9 LPA and want a home loan",
+        "gold": {
+          "monthly_income_inr": 75000,
+          "category": "home_loan"
+        },
+        "predicted": {
+          "category": "home_loan",
+          "monthly_income_inr": 75000
+        },
+        "exact": true
+      },
+      {
+        "text": "I'm 24 years old",
+        "gold": {
+          "age": 24,
+          "senior_citizen": false
+        },
+        "predicted": {
+          "age": 24,
+          "senior_citizen": false
+        },
+        "exact": true
+      },
+      {
+        "text": "I am 62 and retired",
+        "gold": {
+          "age": 62,
+          "senior_citizen": true
+        },
+        "predicted": {
+          "age": 62,
+          "senior_citizen": true,
+          "preferences": [
+            "senior"
+          ]
+        },
+        "exact": false
+      },
+      {
+        "text": "senior citizen looking for FD",
+        "gold": {
+          "senior_citizen": true,
+          "category": "fixed_deposit",
+          "preferences": [
+            "senior"
+          ]
+        },
+        "predicted": {
+          "category": "fixed_deposit",
+          "senior_citizen": true,
+          "preferences": [
+            "senior"
+          ]
+        },
+        "exact": true
+      },
+      {
+        "text": "fixed deposit for 18 months",
+        "gold": {
+          "category": "fixed_deposit",
+          "tenure_months": 18
+        },
+        "predicted": {
+          "category": "fixed_deposit",
+          "tenure_months": 18
+        },
+        "exact": true
+      },
+      {
+        "text": "RD for 2 years",
+        "gold": {
+          "category": "recurring_deposit",
+          "tenure_months": 24
+        },
+        "predicted": {
+          "category": "recurring_deposit",
+          "tenure_months": 24
+        },
+        "exact": true
+      },
+      {
+        "text": "no annual fee please",
+        "gold": {
+          "max_annual_fee_inr": 0
+        },
+        "predicted": {
+          "max_annual_fee_inr": 0
+        },
+        "exact": true
+      },
+      {
+        "text": "annual fee under 1,000",
+        "gold": {
+          "max_annual_fee_inr": 1000
+        },
+        "predicted": {
+          "max_annual_fee_inr": 1000
+        },
+        "exact": true
+      },
+      {
+        "text": "lifetime free card",
+        "gold": {
+          "category": "credit_card",
+          "max_annual_fee_inr": 0
+        },
+        "predicted": {
+          "category": "credit_card",
+          "max_annual_fee_inr": 0
+        },
+        "exact": true
+      },
+      {
+        "text": "I can't maintain a minimum balance",
+        "gold": {
+          "max_min_balance_inr": 0
+        },
+        "predicted": {
+          "max_min_balance_inr": 0
+        },
+        "exact": true
+      },
+      {
+        "text": "zero balance savings account",
+        "gold": {
+          "category": "savings_account",
+          "max_min_balance_inr": 0
+        },
+        "predicted": {
+          "category": "savings_account",
+          "max_min_balance_inr": 0
+        },
+        "exact": true
+      },
+      {
+        "text": "deposits paying at least 7%",
+        "gold": {
+          "min_rate_pct": 7.0
+        },
+        "predicted": {
+          "min_rate_pct": 7.0
+        },
+        "exact": true
+      },
+      {
+        "text": "personal loan below 11%",
+        "gold": {
+          "category": "personal_loan",
+          "max_rate_pct": 11.0
+        },
+        "predicted": {
+          "category": "personal_loan",
+          "max_rate_pct": 11.0
+        },
+        "exact": true
+      },
+      {
+        "text": "loan of 5 lakh for my wedding",
+        "gold": {
+          "category": "personal_loan",
+          "amount_inr": 500000
+        },
+        "predicted": {
+          "category": "personal_loan",
+          "amount_inr": 500000
+        },
+        "exact": true
+      },
+      {
+        "text": "I want to buy a used car",
+        "gold": {
+          "category": "car_loan",
+          "preferences": [
+            "used_car"
+          ]
+        },
+        "predicted": {
+          "category": "car_loan",
+          "preferences": [
+            "used_car"
+          ]
+        },
+        "exact": true
+      },
+      {
+        "text": "education loan to study abroad",
+        "gold": {
+          "category": "education_loan",
+          "preferences": [
+            "study_abroad"
+          ]
+        },
+        "predicted": {
+          "category": "education_loan",
+          "preferences": [
+            "study_abroad"
+          ]
+        },
+        "exact": true
+      },
+      {
+        "text": "cashback card for online shopping",
+        "gold": {
+          "category": "credit_card",
+          "preferences": [
+            "cashback",
+            "online_shopping"
+          ]
+        },
+        "predicted": {
+          "category": "credit_card",
+          "preferences": [
+            "cashback",
+            "online_shopping"
+          ]
+        },
+        "exact": true
+      },
+      {
+        "text": "fuel card",
+        "gold": {
+          "category": "credit_card",
+          "preferences": [
+            "fuel"
+          ]
+        },
+        "predicted": {
+          "category": "credit_card",
+          "preferences": [
+            "fuel"
+          ]
+        },
+        "exact": true
+      },
+      {
+        "text": "tax saving fixed deposit",
+        "gold": {
+          "category": "fixed_deposit",
+          "preferences": [
+            "tax_saving"
+          ]
+        },
+        "predicted": {
+          "category": "fixed_deposit",
+          "preferences": [
+            "tax_saving"
+          ]
+        },
+        "exact": true
+      },
+      {
+        "text": "savings account I can open on my phone with video kyc",
+        "gold": {
+          "category": "savings_account",
+          "preferences": [
+            "digital"
+          ]
+        },
+        "predicted": {
+          "category": "savings_account",
+          "preferences": [
+            "digital"
+          ]
+        },
+        "exact": true
+      },
+      {
+        "text": "home loan for my wife",
+        "gold": {
+          "category": "home_loan",
+          "preferences": [
+            "women_concession"
+          ]
+        },
+        "predicted": {
+          "category": "home_loan",
+          "preferences": [
+            "women_concession"
+          ]
+        },
+        "exact": true
+      },
+      {
+        "text": "transfer my existing home loan",
+        "gold": {
+          "category": "home_loan",
+          "preferences": [
+            "balance_transfer"
+          ]
+        },
+        "predicted": {
+          "category": "home_loan",
+          "preferences": [
+            "balance_transfer"
+          ]
+        },
+        "exact": true
+      },
+      {
+        "text": "a savings account with a good debit card",
+        "gold": {
+          "category": "savings_account"
+        },
+        "predicted": {
+          "category": "savings_account"
+        },
+        "exact": true
+      },
+      {
+        "text": "I am 30 and earn 45,000 monthly",
+        "gold": {
+          "age": 30,
+          "senior_citizen": false,
+          "monthly_income_inr": 45000
+        },
+        "predicted": {
+          "monthly_income_inr": 45000,
+          "age": 30,
+          "senior_citizen": false
+        },
+        "exact": true
+      },
+      {
+        "text": "deposit 2 lakh for 12 months",
+        "gold": {
+          "amount_inr": 200000,
+          "tenure_months": 12,
+          "category": "fixed_deposit"
+        },
+        "predicted": {
+          "tenure_months": 12,
+          "amount_inr": 200000
+        },
+        "exact": false
+      },
+      {
+        "text": "I have 5 years of work experience and want a credit card",
+        "gold": {
+          "category": "credit_card"
+        },
+        "predicted": {
+          "category": "credit_card"
+        },
+        "exact": true
+      }
+    ]
+  },
+  "E3_validator": {
+    "clean (false-positive check)": {
+      "n": 31,
+      "detected": 0,
+      "rate": 0.0
+    },
+    "number_changed": {
+      "n": 30,
+      "detected": 30,
+      "rate": 1.0
+    },
+    "wrong_product_cited": {
+      "n": 31,
+      "detected": 31,
+      "rate": 1.0
+    },
+    "citation_removed": {
+      "n": 31,
+      "detected": 31,
+      "rate": 1.0
+    },
+    "approval_guarantee": {
+      "n": 31,
+      "detected": 31,
+      "rate": 1.0
+    }
+  },
+  "E4_latency": {
+    "n_turns": 22,
+    "by_stage": {
+      "preprocess": {
+        "n": 22,
+        "mean": 0.09545454545454546,
+        "p50": 0.0,
+        "p95": 0.3,
+        "max": 0.3
+      },
+      "memory": {
+        "n": 22,
+        "mean": 3.7636363636363637,
+        "p50": 0.75,
+        "p95": 8.7,
+        "max": 36.6
+      },
+      "retrieval": {
+        "n": 17,
+        "mean": 15.91764705882353,
+        "p50": 10.1,
+        "p95": 29.3,
+        "max": 93.0
+      },
+      "generation": {
+        "n": 17,
+        "mean": 0.36470588235294116,
+        "p50": 0.3,
+        "p95": 0.6,
+        "max": 1.4
+      },
+      "total": {
+        "n": 22,
+        "mean": 18.322727272727274,
+        "p50": 11.2,
+        "p95": 38.6,
+        "max": 100.6
+      }
+    },
+    "by_action": {
+      "retrieve_and_recommend": {
+        "n": 13,
+        "mean_total_ms": 23.338461538461537
+      },
+      "compare_products": {
+        "n": 1,
+        "mean_total_ms": 8.0
+      },
+      "answer_about_products": {
+        "n": 3,
+        "mean_total_ms": 17.1
+      },
+      "greet": {
+        "n": 1,
+        "mean_total_ms": 38.6
+      },
+      "read_memory": {
+        "n": 1,
+        "mean_total_ms": 0.4
+      },
+      "delete_memory": {
+        "n": 1,
+        "mean_total_ms": 0.8
+      },
+      "refuse": {
+        "n": 2,
+        "mean_total_ms": 0.30000000000000004
+      }
+    },
+    "generators": {
+      "rules": 5,
+      "template": 17
+    },
+    "startup_ms": {
+      "n": 7,
+      "mean": 5281.571428571428,
+      "max": 6959.0
+    }
+  },
+  "config": {
+    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "min_similarity": 0.45
+  }
+}

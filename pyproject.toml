@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "banking-product-advisor"
+version = "1.0.0"
+description = "Context-aware banking product information assistant (CAI A1 Phase I, Group 83, P28)"
+requires-python = ">=3.10"
+
+[project.scripts]
+advisor = "advisor.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

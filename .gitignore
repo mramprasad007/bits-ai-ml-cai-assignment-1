@@ -1,0 +1,10 @@
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+data/memory.sqlite3
+data/index/
+logs/
+evidence/runtime/
+*.egg-info/
+.DS_Store

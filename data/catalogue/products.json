@@ -1,0 +1,442 @@
+{
+  "catalogue": "Synthetic retail banking product catalogue",
+  "version": "1.0",
+  "as_of": "2026-11-30",
+  "notice": "All banks, product names, rates and fees in this file are FICTIONAL. They are modelled on the structure of publicly published product pages, but describe no real bank or product. Do not use them for real financial decisions.",
+  "products": [
+    {
+      "id": "SAV-01", "bank": "Meridian Bank", "name": "Meridian Basic Savings Account", "category": "savings_account",
+      "rate_pct": 2.75, "senior_rate_pct": null, "annual_fee_inr": 0, "joining_fee_inr": 0, "min_balance_inr": 0,
+      "min_monthly_income_inr": 0, "min_age": 10, "max_age": null, "tenure_min_months": null, "tenure_max_months": null,
+      "min_amount_inr": 0, "max_amount_inr": null,
+      "tags": ["zero_balance", "basic", "no_fee"],
+      "sections": {
+        "overview": "A no-frills basic savings account with zero minimum balance, designed for first-time account holders and anyone who wants a simple account without balance requirements.",
+        "features": "RuPay classic debit card with no issuance fee. Four free cash withdrawals per month including ATM withdrawals. Free UPI, NEFT and IMPS transfers. Passbook and e-statements.",
+        "interest": "Interest of 2.75% per annum on all balances, calculated on the daily closing balance and credited quarterly.",
+        "fees": "No minimum balance and no non-maintenance charge. No annual debit card fee. Cash withdrawals beyond four per month are not permitted; additional withdrawal requests are declined rather than charged.",
+        "eligibility": "Resident individuals aged 10 years and above. Minors aged 10 to 18 may operate the account independently with a guardian's consent. Only one basic savings account per customer across the bank."
+      }
+    },
+    {
+      "id": "SAV-02", "bank": "Meridian Bank", "name": "Meridian Smart Savings Account", "category": "savings_account",
+      "rate_pct": 3.0, "senior_rate_pct": null, "annual_fee_inr": 250, "joining_fee_inr": 0, "min_balance_inr": 10000,
+      "min_monthly_income_inr": 0, "min_age": 18, "max_age": null, "tenure_min_months": null, "tenure_max_months": null,
+      "min_amount_inr": 10000, "max_amount_inr": null,
+      "tags": ["regular", "debit_card", "free_transfers"],
+      "sections": {
+        "overview": "A regular savings account for salaried and self-employed customers who can maintain a moderate average monthly balance and want unlimited free digital transfers.",
+        "features": "Platinum debit card with a daily ATM withdrawal limit of 50,000 rupees. Unlimited free NEFT, RTGS, IMPS and UPI transfers. Five free ATM withdrawals per month at other banks' ATMs. Auto-sweep into fixed deposit above 50,000 rupees on request.",
+        "interest": "Interest of 3.00% per annum on the daily balance, credited quarterly.",
+        "fees": "Average monthly balance requirement of 10,000 rupees. Non-maintenance charge of 400 rupees per quarter if the average balance falls short. Debit card annual fee of 250 rupees.",
+        "eligibility": "Resident individuals aged 18 years and above with valid KYC documents (identity and address proof)."
+      }
+    },
+    {
+      "id": "SAV-03", "bank": "Meridian Bank", "name": "Meridian Salary Account", "category": "savings_account",
+      "rate_pct": 3.0, "senior_rate_pct": null, "annual_fee_inr": 0, "joining_fee_inr": 0, "min_balance_inr": 0,
+      "min_monthly_income_inr": 25000, "min_age": 18, "max_age": 60, "tenure_min_months": null, "tenure_max_months": null,
+      "min_amount_inr": 0, "max_amount_inr": null,
+      "tags": ["salary", "zero_balance", "insurance", "no_fee"],
+      "sections": {
+        "overview": "A zero-balance salary account for employees of organisations with a corporate salary tie-up, with complimentary insurance cover while salary is credited.",
+        "features": "Zero balance while monthly salary is credited. Complimentary personal accident cover of 10 lakh rupees. Platinum debit card with no annual fee. Preferential pricing on personal loans for account holders.",
+        "interest": "Interest of 3.00% per annum on the daily balance, credited quarterly.",
+        "fees": "No minimum balance while salary is credited. If no salary is credited for three consecutive months the account converts to a Smart Savings Account with an average monthly balance requirement of 10,000 rupees.",
+        "eligibility": "Salaried employees aged 18 to 60 years whose employer has a salary tie-up with the bank. Minimum net monthly salary credit of 25,000 rupees."
+      }
+    },
+    {
+      "id": "SAV-04", "bank": "Kestrel Bank", "name": "Kestrel Digital Savings Account", "category": "savings_account",
+      "rate_pct": 4.0, "senior_rate_pct": null, "annual_fee_inr": 0, "joining_fee_inr": 0, "min_balance_inr": 0,
+      "min_monthly_income_inr": 0, "min_age": 18, "max_age": null, "tenure_min_months": null, "tenure_max_months": null,
+      "min_amount_inr": 0, "max_amount_inr": null,
+      "tags": ["digital", "zero_balance", "high_interest", "video_kyc", "no_fee"],
+      "sections": {
+        "overview": "A mobile-only savings account opened through video KYC, with zero minimum balance and tiered interest that rewards higher balances.",
+        "features": "Account opening in about ten minutes through the mobile app with video KYC. Virtual debit card issued instantly; a physical card is optional. Free UPI, IMPS and NEFT transfers. Spend analytics and goal-based savings pockets in the app.",
+        "interest": "Tiered interest: 3.50% per annum on balances up to 1 lakh rupees and 4.00% per annum on the portion above 1 lakh rupees. Interest is credited monthly.",
+        "fees": "Zero minimum balance and no non-maintenance charge. Physical debit card is optional and carries an annual fee of 199 rupees only if requested.",
+        "eligibility": "Resident individuals aged 18 years and above with an Aadhaar-linked mobile number and PAN, able to complete video KYC."
+      }
+    },
+    {
+      "id": "SAV-05", "bank": "Kestrel Bank", "name": "Kestrel Premium Savings Account", "category": "savings_account",
+      "rate_pct": 3.75, "senior_rate_pct": null, "annual_fee_inr": 0, "joining_fee_inr": 0, "min_balance_inr": 50000,
+      "min_monthly_income_inr": 0, "min_age": 18, "max_age": null, "tenure_min_months": null, "tenure_max_months": null,
+      "min_amount_inr": 50000, "max_amount_inr": null,
+      "tags": ["premium", "lounge", "relationship_manager"],
+      "sections": {
+        "overview": "A premium savings account with a dedicated relationship manager and a debit card that includes airport lounge access, for customers who keep a high average balance.",
+        "features": "Dedicated relationship manager. World debit card with two complimentary domestic airport lounge visits per quarter. Free demand drafts and cheque books. Higher daily ATM withdrawal limit of 1 lakh rupees.",
+        "interest": "Interest of 3.75% per annum on the daily balance, credited quarterly.",
+        "fees": "Average monthly balance requirement of 50,000 rupees. Non-maintenance charge of 600 rupees per quarter if the average balance falls short. No debit card annual fee.",
+        "eligibility": "Resident individuals aged 18 years and above with valid KYC documents."
+      }
+    },
+    {
+      "id": "SAV-06", "bank": "Kestrel Bank", "name": "Kestrel Senior Citizen Savings Account", "category": "savings_account",
+      "rate_pct": 4.0, "senior_rate_pct": 4.0, "annual_fee_inr": 0, "joining_fee_inr": 0, "min_balance_inr": 5000,
+      "min_monthly_income_inr": 0, "min_age": 60, "max_age": null, "tenure_min_months": null, "tenure_max_months": null,
+      "min_amount_inr": 5000, "max_amount_inr": null,
+      "tags": ["senior", "doorstep_banking"],
+      "sections": {
+        "overview": "A savings account exclusively for senior citizens, with doorstep banking and a higher interest rate than the regular savings account.",
+        "features": "Free doorstep cash pickup and delivery twice a month. Priority service at branches. Free cheque book and demand drafts. Health insurance discounts with partner insurers.",
+        "interest": "Interest of 4.00% per annum on the daily balance, credited quarterly.",
+        "fees": "Average monthly balance requirement of 5,000 rupees. Non-maintenance charge of 150 rupees per quarter if the balance falls short.",
+        "eligibility": "Resident individuals aged 60 years and above. Proof of age is required at account opening."
+      }
+    },
+    {
+      "id": "FD-01", "bank": "Meridian Bank", "name": "Meridian Regular Fixed Deposit", "category": "fixed_deposit",
+      "rate_pct": 6.8, "senior_rate_pct": 7.3, "annual_fee_inr": 0, "joining_fee_inr": 0, "min_balance_inr": null,
+      "min_monthly_income_inr": 0, "min_age": 10, "max_age": null, "tenure_min_months": 1, "tenure_max_months": 120,
+      "min_amount_inr": 5000, "max_amount_inr": 20000000,
+      "tags": ["fixed_deposit", "flexible_tenure", "senior_bonus"],
+      "sections": {
+        "overview": "A standard fixed deposit with tenures from 7 days to 10 years and a choice of cumulative or periodic interest payout.",
+        "features": "Choice of cumulative (reinvestment) or monthly/quarterly interest payout. Loan or overdraft against the deposit up to 90% of the deposit value. Auto-renewal on maturity. Nomination facility.",
+        "interest": "Interest of 6.80% per annum for a 12-month tenure for the general public; senior citizens aged 60 and above receive 7.30% per annum for 12 months (an additional 0.50%). Rates for other tenures range from 3.50% (7 to 45 days) to 7.00% (2 to 3 years).",
+        "fees": "No account opening fee. Premature withdrawal attracts a penalty of 1% on the rate applicable for the period the deposit was held.",
+        "eligibility": "Resident individuals aged 10 and above, HUFs and sole proprietors. Minimum deposit of 5,000 rupees."
+      }
+    },
+    {
+      "id": "FD-02", "bank": "Meridian Bank", "name": "Meridian Tax Saver Fixed Deposit", "category": "fixed_deposit",
+      "rate_pct": 6.5, "senior_rate_pct": 7.0, "annual_fee_inr": 0, "joining_fee_inr": 0, "min_balance_inr": null,
+      "min_monthly_income_inr": 0, "min_age": 18, "max_age": null, "tenure_min_months": 60, "tenure_max_months": 60,
+      "min_amount_inr": 1000, "max_amount_inr": 150000,
+      "tags": ["tax_saving", "lock_in", "section_80c", "senior_bonus"],
+      "sections": {
+        "overview": "A five-year tax-saving fixed deposit whose principal qualifies for a deduction under Section 80C of the Income Tax Act, up to 1.5 lakh rupees per financial year.",
+        "features": "Deduction under Section 80C on deposits up to 1.5 lakh rupees per financial year. Quarterly interest payout or cumulative option. Nomination facility.",
+        "interest": "Interest of 6.50% per annum for the general public and 7.00% per annum for senior citizens, fixed for the five-year term.",
+        "fees": "Mandatory lock-in of five years; premature withdrawal, loans and overdrafts against the deposit are not permitted.",
+        "eligibility": "Resident individuals aged 18 and above holding a PAN. Minimum deposit of 1,000 rupees and maximum of 1.5 lakh rupees per financial year."
+      }
+    },
+    {
+      "id": "FD-03", "bank": "Kestrel Bank", "name": "Kestrel Flexi Sweep Fixed Deposit", "category": "fixed_deposit",
+      "rate_pct": 6.25, "senior_rate_pct": 6.75, "annual_fee_inr": 0, "joining_fee_inr": 0, "min_balance_inr": null,
+      "min_monthly_income_inr": 0, "min_age": 18, "max_age": null, "tenure_min_months": 12, "tenure_max_months": 24,
+      "min_amount_inr": 25000, "max_amount_inr": null,
+      "tags": ["fixed_deposit", "liquidity", "sweep", "partial_withdrawal", "senior_bonus"],
+      "sections": {
+        "overview": "A fixed deposit linked to a Kestrel savings account: balances above a threshold are swept into the deposit automatically and swept back when the savings balance runs short.",
+        "features": "Automatic sweep-in of savings balances above 25,000 rupees in multiples of 5,000 rupees. Reverse sweep breaks only the units needed, so the rest keeps earning deposit interest. Partial withdrawal without penalty.",
+        "interest": "Interest of 6.25% per annum for 12 months for the general public and 6.75% per annum for senior citizens. Interest is earned at the deposit rate on swept units.",
+        "fees": "No penalty on partial withdrawals through reverse sweep. Full premature closure before 12 months attracts a 0.5% penalty.",
+        "eligibility": "Customers aged 18 and above holding any Kestrel savings account. Sweep threshold of 25,000 rupees."
+      }
+    },
+    {
+      "id": "FD-04", "bank": "Kestrel Bank", "name": "Kestrel Senior Citizen Plus Fixed Deposit", "category": "fixed_deposit",
+      "rate_pct": 7.6, "senior_rate_pct": 7.6, "annual_fee_inr": 0, "joining_fee_inr": 0, "min_balance_inr": null,
+      "min_monthly_income_inr": 0, "min_age": 60, "max_age": null, "tenure_min_months": 12, "tenure_max_months": 60,
+      "min_amount_inr": 10000, "max_amount_inr": 30000000,
+      "tags": ["senior", "monthly_payout", "fixed_deposit"],
+      "sections": {
+        "overview": "A fixed deposit exclusively for senior citizens with the highest card rate in the Kestrel deposit range and a monthly interest payout option for regular income.",
+        "features": "Monthly, quarterly or cumulative interest payout. Interest credited directly to any bank account. Loan against deposit up to 90%. Free health check-up voucher once a year with a partner hospital.",
+        "interest": "Interest of 7.60% per annum for 12 months and 7.75% per annum for tenures of 3 to 5 years.",
+        "fees": "Premature withdrawal penalty of 0.5% for senior citizens. No other charges.",
+        "eligibility": "Resident individuals aged 60 years and above. Minimum deposit of 10,000 rupees."
+      }
+    },
+    {
+      "id": "FD-05", "bank": "Kestrel Bank", "name": "Kestrel Short-Term Deposit", "category": "fixed_deposit",
+      "rate_pct": 6.0, "senior_rate_pct": 6.5, "annual_fee_inr": 0, "joining_fee_inr": 0, "min_balance_inr": null,
+      "min_monthly_income_inr": 0, "min_age": 18, "max_age": null, "tenure_min_months": 1, "tenure_max_months": 6,
+      "min_amount_inr": 10000, "max_amount_inr": null,
+      "tags": ["short_term", "fixed_deposit", "liquidity"],
+      "sections": {
+        "overview": "A short-term deposit for parking surplus funds for 7 days to 6 months.",
+        "features": "Tenures from 7 days to 180 days. Interest paid on maturity. Online booking and closure through net banking.",
+        "interest": "Interest from 4.50% per annum (7 to 29 days) up to 6.00% per annum (91 to 180 days); senior citizens receive an additional 0.50%.",
+        "fees": "No interest is paid if the deposit is closed within 7 days. Premature withdrawal after 7 days attracts a 1% penalty.",
+        "eligibility": "Resident individuals aged 18 and above. Minimum deposit of 10,000 rupees."
+      }
+    },
+    {
+      "id": "RD-01", "bank": "Meridian Bank", "name": "Meridian Recurring Deposit", "category": "recurring_deposit",
+      "rate_pct": 6.6, "senior_rate_pct": 7.1, "annual_fee_inr": 0, "joining_fee_inr": 0, "min_balance_inr": null,
+      "min_monthly_income_inr": 0, "min_age": 10, "max_age": null, "tenure_min_months": 6, "tenure_max_months": 120,
+      "min_amount_inr": 500, "max_amount_inr": null,
+      "tags": ["recurring_deposit", "monthly_saving", "senior_bonus"],
+      "sections": {
+        "overview": "A recurring deposit that builds savings through fixed monthly instalments with fixed-deposit-like returns.",
+        "features": "Monthly instalment auto-debited from a Meridian savings account. Tenures from 6 months to 10 years in multiples of 3 months. Loan against RD up to 90% of the balance.",
+        "interest": "Interest of 6.60% per annum for a 12-month tenure; senior citizens receive 7.10% per annum.",
+        "fees": "Penalty of 1.50 rupees per 100 rupees per month for a delayed instalment. Six consecutive missed instalments lead to premature closure.",
+        "eligibility": "Resident individuals aged 10 and above. Minimum monthly instalment of 500 rupees."
+      }
+    },
+    {
+      "id": "RD-02", "bank": "Kestrel Bank", "name": "Kestrel Goal Recurring Deposit", "category": "recurring_deposit",
+      "rate_pct": 6.9, "senior_rate_pct": 7.4, "annual_fee_inr": 0, "joining_fee_inr": 0, "min_balance_inr": null,
+      "min_monthly_income_inr": 0, "min_age": 18, "max_age": null, "tenure_min_months": 12, "tenure_max_months": 60,
+      "min_amount_inr": 1000, "max_amount_inr": null,
+      "tags": ["recurring_deposit", "goal_based", "flexible_instalment", "senior_bonus"],
+      "sections": {
+        "overview": "A goal-based recurring deposit where the customer names a goal (travel, education, gadget) and the app suggests a monthly instalment to reach it.",
+        "features": "Goal tracker in the mobile app. Option to top up instalments up to twice the base amount in any month. Skip up to two instalments per year without penalty.",
+        "interest": "Interest of 6.90% per annum for 12 to 60 months; senior citizens receive 7.40% per annum.",
+        "fees": "Missed instalments beyond the two free skips attract a penalty of 1.50 rupees per 100 rupees per month.",
+        "eligibility": "Resident individuals aged 18 and above with a Kestrel savings account. Minimum monthly instalment of 1,000 rupees."
+      }
+    },
+    {
+      "id": "CC-01", "bank": "Meridian Bank", "name": "Meridian Freedom Credit Card", "category": "credit_card",
+      "rate_pct": 42.0, "senior_rate_pct": null, "annual_fee_inr": 0, "joining_fee_inr": 0, "min_balance_inr": null,
+      "min_monthly_income_inr": 15000, "min_age": 21, "max_age": 60, "tenure_min_months": null, "tenure_max_months": null,
+      "min_amount_inr": null, "max_amount_inr": null,
+      "tags": ["lifetime_free", "no_fee", "entry_level", "fuel_waiver", "rewards"],
+      "sections": {
+        "overview": "A lifetime-free entry-level credit card with simple rewards on every spend, suited to first-time card users.",
+        "features": "1 reward point per 100 rupees spent; 1 point is worth 0.25 rupees against statement credit. 1% fuel surcharge waiver on transactions between 400 and 4,000 rupees. Contactless payments and UPI on RuPay.",
+        "interest": "Finance charge of 3.5% per month (42% per annum) on revolving balances. Interest-free period of up to 50 days on purchases when the full balance is paid.",
+        "fees": "Lifetime free: no joining fee and no annual fee. Late payment fee from 100 rupees to 1,000 rupees depending on the outstanding amount. Cash withdrawal fee of 2.5% (minimum 300 rupees).",
+        "eligibility": "Salaried or self-employed individuals aged 21 to 60 with a minimum net monthly income of 15,000 rupees and a satisfactory credit history."
+      }
+    },
+    {
+      "id": "CC-02", "bank": "Meridian Bank", "name": "Meridian Cashback Credit Card", "category": "credit_card",
+      "rate_pct": 42.0, "senior_rate_pct": null, "annual_fee_inr": 499, "joining_fee_inr": 499, "min_balance_inr": null,
+      "min_monthly_income_inr": 25000, "min_age": 21, "max_age": 60, "tenure_min_months": null, "tenure_max_months": null,
+      "min_amount_inr": null, "max_amount_inr": null,
+      "tags": ["cashback", "online_shopping", "fee_waiver"],
+      "sections": {
+        "overview": "A cashback credit card that pays a flat percentage back on online shopping and everyday spends, with no reward-point conversion needed.",
+        "features": "5% cashback on online shopping at any merchant (capped at 1,500 rupees per statement cycle). 1% cashback on all other spends. Cashback credited automatically to the card statement.",
+        "interest": "Finance charge of 3.5% per month (42% per annum) on revolving balances.",
+        "fees": "Joining fee of 499 rupees and annual fee of 499 rupees. Annual fee waived if annual spends exceed 1.5 lakh rupees. Late payment fee up to 1,000 rupees.",
+        "eligibility": "Individuals aged 21 to 60 with a minimum net monthly income of 25,000 rupees."
+      }
+    },
+    {
+      "id": "CC-03", "bank": "Meridian Bank", "name": "Meridian Voyager Travel Credit Card", "category": "credit_card",
+      "rate_pct": 39.0, "senior_rate_pct": null, "annual_fee_inr": 2999, "joining_fee_inr": 2999, "min_balance_inr": null,
+      "min_monthly_income_inr": 75000, "min_age": 21, "max_age": 65, "tenure_min_months": null, "tenure_max_months": null,
+      "min_amount_inr": null, "max_amount_inr": null,
+      "tags": ["travel", "lounge", "air_miles", "low_forex", "rewards"],
+      "sections": {
+        "overview": "A travel credit card for frequent flyers with domestic and international airport lounge access and accelerated rewards on flights and hotels.",
+        "features": "8 complimentary domestic lounge visits and 4 international lounge visits per year. 4 reward points per 100 rupees on travel bookings and 2 points per 100 rupees on other spends. Points transferable to partner airline programmes at 1:1. Complimentary travel insurance cover of 50 lakh rupees for air accidents.",
+        "interest": "Finance charge of 3.25% per month (39% per annum) on revolving balances.",
+        "fees": "Joining fee of 2,999 rupees and annual fee of 2,999 rupees, waived if annual spends exceed 4 lakh rupees. Foreign currency markup of 2%.",
+        "eligibility": "Individuals aged 21 to 65 with a minimum net monthly income of 75,000 rupees."
+      }
+    },
+    {
+      "id": "CC-04", "bank": "Meridian Bank", "name": "Meridian Fuel Saver Credit Card", "category": "credit_card",
+      "rate_pct": 42.0, "senior_rate_pct": null, "annual_fee_inr": 499, "joining_fee_inr": 0, "min_balance_inr": null,
+      "min_monthly_income_inr": 20000, "min_age": 21, "max_age": 60, "tenure_min_months": null, "tenure_max_months": null,
+      "min_amount_inr": null, "max_amount_inr": null,
+      "tags": ["fuel", "fuel_waiver", "rewards", "commute"],
+      "sections": {
+        "overview": "A co-branded fuel credit card that returns value on fuel purchases at partner fuel stations, for daily commuters.",
+        "features": "4% value back as fuel points at partner fuel stations. 1% fuel surcharge waiver at all fuel stations on transactions between 400 and 5,000 rupees. 1 reward point per 150 rupees on other spends.",
+        "interest": "Finance charge of 3.5% per month (42% per annum) on revolving balances.",
+        "fees": "No joining fee. Annual fee of 499 rupees, waived if annual spends exceed 50,000 rupees.",
+        "eligibility": "Individuals aged 21 to 60 with a minimum net monthly income of 20,000 rupees."
+      }
+    },
+    {
+      "id": "CC-05", "bank": "Kestrel Bank", "name": "Kestrel Elite Travel Credit Card", "category": "credit_card",
+      "rate_pct": 36.0, "senior_rate_pct": null, "annual_fee_inr": 9999, "joining_fee_inr": 9999, "min_balance_inr": null,
+      "min_monthly_income_inr": 200000, "min_age": 25, "max_age": 70, "tenure_min_months": null, "tenure_max_months": null,
+      "min_amount_inr": null, "max_amount_inr": null,
+      "tags": ["travel", "lounge", "unlimited_lounge", "air_miles", "low_forex", "premium", "golf"],
+      "sections": {
+        "overview": "A super-premium travel card with unlimited airport lounge access worldwide, low foreign currency markup and golf privileges.",
+        "features": "Unlimited domestic and international lounge access for the primary and add-on cardholders. 5 air miles per 100 rupees on all spends. Complimentary golf games every month. Concierge service available 24x7.",
+        "interest": "Finance charge of 3.0% per month (36% per annum) on revolving balances.",
+        "fees": "Joining fee of 9,999 rupees and annual fee of 9,999 rupees, waived if annual spends exceed 10 lakh rupees. Foreign currency markup of 0.99%.",
+        "eligibility": "Individuals aged 25 to 70 with a minimum net monthly income of 2 lakh rupees (2,00,000 rupees)."
+      }
+    },
+    {
+      "id": "CC-06", "bank": "Kestrel Bank", "name": "Kestrel Starter Secured Credit Card", "category": "credit_card",
+      "rate_pct": 30.0, "senior_rate_pct": null, "annual_fee_inr": 0, "joining_fee_inr": 0, "min_balance_inr": null,
+      "min_monthly_income_inr": 0, "min_age": 18, "max_age": null, "tenure_min_months": null, "tenure_max_months": null,
+      "min_amount_inr": 10000, "max_amount_inr": null,
+      "tags": ["secured", "student", "no_income_proof", "credit_builder", "no_fee", "lifetime_free"],
+      "sections": {
+        "overview": "A credit card secured against a Kestrel fixed deposit, for students and first-time borrowers who want to build a credit history without income proof.",
+        "features": "Credit limit of 80% of the fixed deposit value. The fixed deposit continues to earn interest. Card usage and repayments are reported to credit bureaus, helping build a credit score. 1 reward point per 200 rupees spent.",
+        "interest": "Finance charge of 2.5% per month (30% per annum) on revolving balances.",
+        "fees": "No joining fee and no annual fee. Requires a Kestrel fixed deposit of at least 10,000 rupees.",
+        "eligibility": "Individuals aged 18 and above. No income proof required. A Kestrel fixed deposit of at least 10,000 rupees is placed under lien."
+      }
+    },
+    {
+      "id": "CC-07", "bank": "Kestrel Bank", "name": "Kestrel Everyday Rewards Credit Card", "category": "credit_card",
+      "rate_pct": 40.8, "senior_rate_pct": null, "annual_fee_inr": 999, "joining_fee_inr": 999, "min_balance_inr": null,
+      "min_monthly_income_inr": 35000, "min_age": 21, "max_age": 60, "tenure_min_months": null, "tenure_max_months": null,
+      "min_amount_inr": null, "max_amount_inr": null,
+      "tags": ["rewards", "dining", "groceries", "lounge", "movies"],
+      "sections": {
+        "overview": "A lifestyle rewards card with accelerated points on groceries, dining and movies, plus a few domestic lounge visits each year.",
+        "features": "10 reward points per 100 rupees on groceries and dining (capped at 2,500 points per month). 2 reward points per 100 rupees on other spends. 4 complimentary domestic lounge visits per year. Buy-one-get-one movie tickets twice a month.",
+        "interest": "Finance charge of 3.4% per month (40.8% per annum) on revolving balances.",
+        "fees": "Joining fee of 999 rupees and annual fee of 999 rupees, waived if annual spends exceed 2 lakh rupees.",
+        "eligibility": "Individuals aged 21 to 60 with a minimum net monthly income of 35,000 rupees."
+      }
+    },
+    {
+      "id": "CC-08", "bank": "Kestrel Bank", "name": "Kestrel Shopper Cashback Credit Card", "category": "credit_card",
+      "rate_pct": 42.0, "senior_rate_pct": null, "annual_fee_inr": 750, "joining_fee_inr": 0, "min_balance_inr": null,
+      "min_monthly_income_inr": 30000, "min_age": 21, "max_age": 60, "tenure_min_months": null, "tenure_max_months": null,
+      "min_amount_inr": null, "max_amount_inr": null,
+      "tags": ["cashback", "online_shopping", "first_year_free"],
+      "sections": {
+        "overview": "A shopping cashback card with higher cashback on partner e-commerce sites and no annual fee in the first year.",
+        "features": "3% cashback on partner e-commerce websites. 1.5% cashback on other online spends and 0.5% on offline spends. No cap on cashback.",
+        "interest": "Finance charge of 3.5% per month (42% per annum) on revolving balances.",
+        "fees": "No joining fee and no annual fee in the first year. Annual fee of 750 rupees from the second year, waived if the previous year's spends exceed 1 lakh rupees.",
+        "eligibility": "Individuals aged 21 to 60 with a minimum net monthly income of 30,000 rupees."
+      }
+    },
+    {
+      "id": "PL-01", "bank": "Meridian Bank", "name": "Meridian Personal Loan", "category": "personal_loan",
+      "rate_pct": 10.75, "senior_rate_pct": null, "annual_fee_inr": 0, "joining_fee_inr": 0, "min_balance_inr": null,
+      "min_monthly_income_inr": 25000, "min_age": 21, "max_age": 60, "tenure_min_months": 12, "tenure_max_months": 72,
+      "min_amount_inr": 50000, "max_amount_inr": 4000000,
+      "tags": ["unsecured", "personal_loan", "long_tenure"],
+      "sections": {
+        "overview": "An unsecured personal loan for any personal need such as weddings, travel or medical expenses, with tenures up to six years.",
+        "features": "Loan amounts from 50,000 rupees to 40 lakh rupees. Tenure from 12 to 72 months. No collateral or guarantor required. Part-prepayment allowed after 12 EMIs.",
+        "interest": "Interest from 10.75% to 18.00% per annum, fixed for the tenure, depending on credit profile and income.",
+        "fees": "Processing fee up to 2% of the loan amount plus applicable taxes. Foreclosure charge of 4% of principal outstanding if closed within 24 months, nil thereafter.",
+        "eligibility": "Salaried individuals aged 21 to 60 with a minimum net monthly income of 25,000 rupees and at least one year of continuous employment."
+      }
+    },
+    {
+      "id": "PL-02", "bank": "Kestrel Bank", "name": "Kestrel Instant Personal Loan", "category": "personal_loan",
+      "rate_pct": 11.5, "senior_rate_pct": null, "annual_fee_inr": 0, "joining_fee_inr": 0, "min_balance_inr": null,
+      "min_monthly_income_inr": 20000, "min_age": 21, "max_age": 58, "tenure_min_months": 6, "tenure_max_months": 48,
+      "min_amount_inr": 10000, "max_amount_inr": 500000,
+      "tags": ["instant", "digital", "pre_approved", "personal_loan", "small_ticket"],
+      "sections": {
+        "overview": "A fully digital personal loan with instant disbursal for pre-approved Kestrel customers, for smaller amounts up to 5 lakh rupees.",
+        "features": "Instant disbursal to a Kestrel account for pre-approved offers. Loan amounts from 10,000 rupees to 5 lakh rupees. Tenure from 6 to 48 months. Paperless application in the mobile app.",
+        "interest": "Interest from 11.50% to 21.00% per annum, depending on the pre-approved offer.",
+        "fees": "Processing fee of 1.5% of the loan amount. No foreclosure charge after 6 EMIs; 3% of outstanding principal before that.",
+        "eligibility": "Kestrel customers aged 21 to 58 with a pre-approved offer and a minimum net monthly income of 20,000 rupees."
+      }
+    },
+    {
+      "id": "PL-03", "bank": "Kestrel Bank", "name": "Kestrel Prime Personal Loan", "category": "personal_loan",
+      "rate_pct": 10.25, "senior_rate_pct": null, "annual_fee_inr": 0, "joining_fee_inr": 0, "min_balance_inr": null,
+      "min_monthly_income_inr": 50000, "min_age": 23, "max_age": 58, "tenure_min_months": 12, "tenure_max_months": 60,
+      "min_amount_inr": 100000, "max_amount_inr": 2500000,
+      "tags": ["unsecured", "personal_loan", "low_rate", "salaried"],
+      "sections": {
+        "overview": "A personal loan for salaried professionals with higher incomes, offering the lowest starting rate in the Kestrel personal loan range.",
+        "features": "Loan amounts from 1 lakh to 25 lakh rupees. Tenure from 12 to 60 months. Balance transfer of existing personal loans with a top-up option.",
+        "interest": "Interest from 10.25% to 14.00% per annum, fixed for the tenure.",
+        "fees": "Processing fee of 1% of the loan amount. Foreclosure charge of 2% of principal outstanding.",
+        "eligibility": "Salaried individuals aged 23 to 58 working with listed companies or government organisations, with a minimum net monthly income of 50,000 rupees."
+      }
+    },
+    {
+      "id": "HL-01", "bank": "Meridian Bank", "name": "Meridian Home Loan", "category": "home_loan",
+      "rate_pct": 8.5, "senior_rate_pct": null, "annual_fee_inr": 0, "joining_fee_inr": 0, "min_balance_inr": null,
+      "min_monthly_income_inr": 25000, "min_age": 21, "max_age": 65, "tenure_min_months": 60, "tenure_max_months": 360,
+      "min_amount_inr": 500000, "max_amount_inr": 100000000,
+      "tags": ["home_loan", "floating_rate", "no_foreclosure", "long_tenure", "secured"],
+      "sections": {
+        "overview": "A floating-rate home loan for purchase or construction of a residential property, with tenures up to 30 years.",
+        "features": "Financing up to 90% of property value for loans up to 30 lakh rupees, 80% for 30 to 75 lakh rupees and 75% above 75 lakh rupees. Tenure up to 30 years. Online sanction letter and doorstep document pickup.",
+        "interest": "Floating interest from 8.50% to 9.65% per annum, linked to the policy repo rate and reset quarterly.",
+        "fees": "Processing fee of 0.5% of the loan amount, capped at 10,000 rupees. No foreclosure or part-prepayment charges on floating-rate loans to individuals.",
+        "eligibility": "Salaried or self-employed individuals aged 21 to 65 (age at loan maturity not above 70) with a minimum net monthly income of 25,000 rupees."
+      }
+    },
+    {
+      "id": "HL-02", "bank": "Kestrel Bank", "name": "Kestrel Home Loan", "category": "home_loan",
+      "rate_pct": 8.4, "senior_rate_pct": null, "annual_fee_inr": 0, "joining_fee_inr": 0, "min_balance_inr": null,
+      "min_monthly_income_inr": 30000, "min_age": 21, "max_age": 60, "tenure_min_months": 60, "tenure_max_months": 300,
+      "min_amount_inr": 500000, "max_amount_inr": 75000000,
+      "tags": ["home_loan", "floating_rate", "women_concession", "secured"],
+      "sections": {
+        "overview": "A home loan with a lower starting rate and an interest concession for women borrowers.",
+        "features": "Interest concession of 0.05% for women borrowers or co-borrowers. Tenure up to 25 years. Step-up EMI option for young professionals.",
+        "interest": "Floating interest from 8.40% to 9.90% per annum, linked to the external benchmark rate.",
+        "fees": "Processing fee of 0.35% of the loan amount, with no cap. No foreclosure charges on floating-rate loans to individuals.",
+        "eligibility": "Salaried individuals aged 21 to 60 with a minimum net monthly income of 30,000 rupees."
+      }
+    },
+    {
+      "id": "HL-03", "bank": "Kestrel Bank", "name": "Kestrel Home Loan Balance Transfer", "category": "home_loan",
+      "rate_pct": 8.35, "senior_rate_pct": null, "annual_fee_inr": 0, "joining_fee_inr": 0, "min_balance_inr": null,
+      "min_monthly_income_inr": 30000, "min_age": 21, "max_age": 60, "tenure_min_months": 60, "tenure_max_months": 300,
+      "min_amount_inr": 1000000, "max_amount_inr": 75000000,
+      "tags": ["home_loan", "balance_transfer", "top_up", "secured"],
+      "sections": {
+        "overview": "Transfer an existing home loan from another lender to Kestrel Bank at a lower rate, with an optional top-up loan.",
+        "features": "Top-up loan of up to 50 lakh rupees along with the balance transfer. Requires at least 12 EMIs repaid with the existing lender.",
+        "interest": "Floating interest from 8.35% per annum for balance transfers.",
+        "fees": "Processing fee of 5,000 rupees flat for balance transfers. No foreclosure charges on floating-rate loans to individuals.",
+        "eligibility": "Individuals aged 21 to 60 with an existing home loan of at least 10 lakh rupees, a clean repayment record for 12 months, and a minimum net monthly income of 30,000 rupees."
+      }
+    },
+    {
+      "id": "CL-01", "bank": "Meridian Bank", "name": "Meridian New Car Loan", "category": "car_loan",
+      "rate_pct": 8.75, "senior_rate_pct": null, "annual_fee_inr": 0, "joining_fee_inr": 0, "min_balance_inr": null,
+      "min_monthly_income_inr": 25000, "min_age": 21, "max_age": 65, "tenure_min_months": 12, "tenure_max_months": 84,
+      "min_amount_inr": 100000, "max_amount_inr": 10000000,
+      "tags": ["car_loan", "new_car", "secured"],
+      "sections": {
+        "overview": "A loan for the purchase of a new car, with financing of up to 100% of the on-road price for selected models.",
+        "features": "Up to 100% on-road funding for selected models; up to 90% of ex-showroom price otherwise. Tenure from 12 to 84 months. Instant in-principle approval at partner dealers.",
+        "interest": "Interest from 8.75% to 10.50% per annum, fixed for the tenure.",
+        "fees": "Processing fee of 0.5% of the loan amount, minimum 3,500 rupees. Foreclosure charge of 5% within 12 months, 3% thereafter.",
+        "eligibility": "Individuals aged 21 to 65 with a minimum net monthly income of 25,000 rupees."
+      }
+    },
+    {
+      "id": "CL-02", "bank": "Kestrel Bank", "name": "Kestrel Used Car Loan", "category": "car_loan",
+      "rate_pct": 11.0, "senior_rate_pct": null, "annual_fee_inr": 0, "joining_fee_inr": 0, "min_balance_inr": null,
+      "min_monthly_income_inr": 20000, "min_age": 21, "max_age": 65, "tenure_min_months": 12, "tenure_max_months": 60,
+      "min_amount_inr": 100000, "max_amount_inr": 3000000,
+      "tags": ["car_loan", "used_car", "secured"],
+      "sections": {
+        "overview": "A loan for buying a pre-owned car from a dealer or an individual seller.",
+        "features": "Financing up to 80% of the valuation of the car. Tenure from 12 to 60 months, with the car not older than 8 years at loan maturity. Free valuation by an empanelled valuer.",
+        "interest": "Interest from 11.00% to 14.50% per annum, depending on the age of the car and the credit profile.",
+        "fees": "Processing fee of 1% of the loan amount. Foreclosure charge of 4% of principal outstanding.",
+        "eligibility": "Individuals aged 21 to 65 with a minimum net monthly income of 20,000 rupees."
+      }
+    },
+    {
+      "id": "EL-01", "bank": "Meridian Bank", "name": "Meridian Education Loan", "category": "education_loan",
+      "rate_pct": 9.0, "senior_rate_pct": null, "annual_fee_inr": 0, "joining_fee_inr": 0, "min_balance_inr": null,
+      "min_monthly_income_inr": 0, "min_age": 16, "max_age": 35, "tenure_min_months": 12, "tenure_max_months": 180,
+      "min_amount_inr": 50000, "max_amount_inr": 7500000,
+      "tags": ["education_loan", "study_abroad", "moratorium", "section_80e"],
+      "sections": {
+        "overview": "An education loan for higher studies in India and abroad, covering tuition, living costs, travel and equipment.",
+        "features": "Loans up to 75 lakh rupees for studies abroad and up to 50 lakh rupees in India. Repayment holiday (moratorium) for the course duration plus one year. Interest paid qualifies for deduction under Section 80E of the Income Tax Act.",
+        "interest": "Interest from 9.00% to 11.50% per annum; a concession of 0.50% for female students.",
+        "fees": "No processing fee for loans up to 7.5 lakh rupees; 1% (maximum 15,000 rupees) above that. Collateral required for loans above 7.5 lakh rupees.",
+        "eligibility": "Indian students aged 16 to 35 with confirmed admission to a recognised course. A parent or guardian must be a co-borrower; the co-borrower's income is assessed instead of the student's."
+      }
+    },
+    {
+      "id": "EL-02", "bank": "Kestrel Bank", "name": "Kestrel Skill Development Loan", "category": "education_loan",
+      "rate_pct": 10.5, "senior_rate_pct": null, "annual_fee_inr": 0, "joining_fee_inr": 0, "min_balance_inr": null,
+      "min_monthly_income_inr": 0, "min_age": 18, "max_age": 45, "tenure_min_months": 12, "tenure_max_months": 84,
+      "min_amount_inr": 10000, "max_amount_inr": 150000,
+      "tags": ["education_loan", "skill_course", "no_collateral", "small_ticket"],
+      "sections": {
+        "overview": "A small collateral-free loan for short vocational and skill development courses such as coding bootcamps and certification programmes.",
+        "features": "Loan amounts from 10,000 rupees to 1.5 lakh rupees. No collateral or third-party guarantee. Moratorium for the course duration.",
+        "interest": "Interest of 10.50% per annum, fixed.",
+        "fees": "No processing fee. No foreclosure charge.",
+        "eligibility": "Individuals aged 18 to 45 enrolled in a course offered by an approved training provider."
+      }
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+#### UC5 run 1/2 | 2026-12-01T08:55:30 | $ python -m advisor.cli --session UC5 --trace | exit code 0
+Loading catalogue, embedding model and memory ...
+Banking Product Information Advisor | session 'UC5' | 31 products, 155 chunks | template generator (no LLM key) | ready in 5124 ms
+Type /help for examples, /quit to exit.
+
+You: I am 62 years old and retired. Show me fixed deposits for 12 months
+Advisor: Based on what you've told me (looking for: fixed deposit; age: 62; tenure: 12 months; preferences: senior), these products from the catalogue match best:
+1. Kestrel Senior Citizen Plus Fixed Deposit (Kestrel Bank, fixed deposit) [FD-04] - Monthly, quarterly or cumulative interest payout. Interest credited directly to any bank account. Matches your preference for senior. (Interest (general): 7.60% p.a.; Interest (senior citizen): 7.60% p.a.; Tenure: 1 year to 5 years)
+2. Meridian Regular Fixed Deposit (Meridian Bank, fixed deposit) [FD-01] - A standard fixed deposit with tenures from 7 days to 10 years and a choice of cumulative or periodic interest payout. (Interest (general): 6.80% p.a.; Interest (senior citizen): 7.30% p.a.; Tenure: 1 month to 10 years)
+3. Kestrel Flexi Sweep Fixed Deposit (Kestrel Bank, fixed deposit) [FD-03] - A fixed deposit linked to a Kestrel savings account: balances above a threshold are swept into the deposit automatically and swept back when the savings balance runs short. (Interest (general): 6.25% p.a.; Interest (senior citizen): 6.75% p.a.; Tenure: 1 year to 2 years)
+I left out 2 other product(s) because of your criteria (tenure not offered: FD-05, FD-02).
+You can ask "compare the first two", "what are the fees of the second one?" or add more criteria.
+Information only, from a synthetic product catalogue; this is not financial advice.
+[trace] intent=search action=retrieve_and_recommend memory: +category=fixed_deposit, +age=62, +senior_citizen=True, +tenure_months=12, +preferences=['senior'] | products=['FD-04', 'FD-01', 'FD-03'] | generator=template validation=ok | 25 ms
+
+Session saved. Bye!
+
+#### UC5 run 2/2 | 2026-12-01T08:55:39 | $ python -m advisor.cli --session UC5 --trace | exit code 0
+Loading catalogue, embedding model and memory ...
+Banking Product Information Advisor | session 'UC5' | 31 products, 155 chunks | template generator (no LLM key) | ready in 6427 ms
+Type /help for examples, /quit to exit.
+
+You: hi
+Advisor: Welcome back! I still remember your criteria (looking for: fixed deposit; age: 62; tenure: 12 months; preferences: senior). What would you like to look at?
+[trace] intent=greeting action=greet memory: none | products=- | generator=rules validation=n/a | 39 ms
+
+You: Which one pays the highest interest?
+Advisor: Based on what you've told me (looking for: fixed deposit; age: 62; tenure: 12 months; preferences: senior), these products from the catalogue match best:
+1. Kestrel Senior Citizen Plus Fixed Deposit (Kestrel Bank, fixed deposit) [FD-04] - Monthly, quarterly or cumulative interest payout. Interest credited directly to any bank account. Matches your preference for senior. (Interest (general): 7.60% p.a.; Interest (senior citizen): 7.60% p.a.; Tenure: 1 year to 5 years)
+2. Meridian Regular Fixed Deposit (Meridian Bank, fixed deposit) [FD-01] - A standard fixed deposit with tenures from 7 days to 10 years and a choice of cumulative or periodic interest payout. (Interest (general): 6.80% p.a.; Interest (senior citizen): 7.30% p.a.; Tenure: 1 month to 10 years)
+3. Kestrel Flexi Sweep Fixed Deposit (Kestrel Bank, fixed deposit) [FD-03] - A fixed deposit linked to a Kestrel savings account: balances above a threshold are swept into the deposit automatically and swept back when the savings balance runs short. (Interest (general): 6.25% p.a.; Interest (senior citizen): 6.75% p.a.; Tenure: 1 year to 2 years)
+I left out 2 other product(s) because of your criteria (tenure not offered: FD-05, FD-02).
+You can ask "compare the first two", "what are the fees of the second one?" or add more criteria.
+Information only, from a synthetic product catalogue; this is not financial advice.
+[trace] intent=search action=retrieve_and_recommend memory: none | products=['FD-04', 'FD-01', 'FD-03'] | generator=template validation=ok | 101 ms
+
+You: What is the premature withdrawal penalty on the first one?
+Advisor: Kestrel Senior Citizen Plus Fixed Deposit (Kestrel Bank, fixed deposit) [FD-04]:
+- Fees: Premature withdrawal penalty of 0.5% for senior citizens. No other charges.
+- Features: Monthly, quarterly or cumulative interest payout. Interest credited directly to any bank account. Loan against deposit up to 90%. Free health check-up voucher once a year with a partner hospital.
+Information only, from a synthetic product catalogue; this is not financial advice.
+[trace] intent=detail action=answer_about_products (ordinal) memory: none | products=['FD-04'] | generator=template validation=ok | 34 ms
+
+You: what do you remember?
+Advisor: Here is what I remember:
+- Criteria: looking for: fixed deposit; age: 62; tenure: 12 months; preferences: senior
+- Last options I showed you: 1. Kestrel Senior Citizen Plus Fixed Deposit [FD-04], 2. Meridian Regular Fixed Deposit [FD-01], 3. Kestrel Flexi Sweep Fixed Deposit [FD-03]
+Say "forget my income" (or any criterion) or "start over" to change this.
+[trace] intent=show_memory action=read_memory memory: none | products=- | generator=rules validation=n/a | 0 ms
+
+Session saved. Bye!
