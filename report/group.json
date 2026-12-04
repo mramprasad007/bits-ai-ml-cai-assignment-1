@@ -38,7 +38,12 @@
         "f87a95f"
       ],
       "signature": "Ram Prasad M",
-      "signed_on": "04 Dec 2026"
+      "signed_on": "04 Dec 2026",
+      "ai_declaration": {
+        "tools": "Claude (Anthropic)",
+        "assisted": "Rephrasing of report text; generation of the synthetic product catalogue; analysis of execution failures and suggested fixes; generation of report/build_report.py, which assembles the report from the evidence files.",
+        "verified": "Reviewed the report text and every figure and table against the evidence files; re-ran the six scenarios, the test plan and the pytest suite after each change; manually reviewed the local-LLM answers (evidence/llm_run/review.json)."
+      }
     },
     {
       "name": "KEERTHI LOKESH SAI ARJUN",
@@ -56,7 +61,12 @@
       "challenge": "The app crashed with a segmentation fault (exit 139) on the first encode() on macOS because faiss-cpu and torch each bundle their own OpenMP runtime; importing faiss before torch triggers it. Isolated with a two-line reproduction and fixed by importing torch before faiss in index.py.",
       "demo": "Index build, UC1 retrieval, filtered search with exclusion reasons, NT5 out-of-catalogue refusal, E1 results",
       "video_segment": "mm:ss-mm:ss",
-      "git_author": ""
+      "git_author": "",
+      "ai_declaration": {
+        "tools": "Claude (Anthropic)",
+        "assisted": "Generation of the synthetic product catalogue (data/catalogue/products.json); analysis of the segmentation fault on the first encode() call and suggested causes.",
+        "verified": "Checked every catalogue product for consistent fees, rates and eligibility (load_catalogue validation); reproduced the crash in two lines and confirmed the torch-before-faiss import fix; ran test_retrieval.py and experiment E1 (hit@k, MRR, threshold sweep)."
+      }
     },
     {
       "name": "LANJEWAR RUCHIKA MURLIDHAR",
@@ -73,7 +83,12 @@
       "challenge": "Name-based reference resolution matched descriptor words: \"a credit card for travel\" resolved to the Voyager Travel card, and \"my salary ... minimum balance\" resolved to the Salary Account and Balance Transfer. Fixed by excluding descriptor words from name matching and allowing name references only in turns without new constraints; covered by unit and end-to-end tests.",
       "demo": "UC5 cross-session memory (two process runs), UC6 forget, memory DB inspection, E2 results",
       "video_segment": "mm:ss-mm:ss",
-      "git_author": ""
+      "git_author": "",
+      "ai_declaration": {
+        "tools": "Claude (Anthropic)",
+        "assisted": "Analysis of name-reference false positives in reference resolution and suggested fixes; rephrasing of the memory sections of the report.",
+        "verified": "Implemented the descriptor-word exclusion and the no-constraint rule myself; confirmed them with unit and end-to-end tests in test_memory.py; ran UC5 (cross-session) and UC6 (forget) and experiment E2."
+      }
     },
     {
       "name": "NIKITHA RAJ",
@@ -93,7 +108,12 @@
       "challenge": "The validator rejected the system's own template answers: the citation pattern only accepted two-letter ids (so [SAV-04] was not recognised), and the recommendation template quoted a section that was not in the evidence passed to the validator. Fixed the id pattern and made templates and the validator use one shared evidence set.",
       "demo": "UC3/UC4 comparison and follow-up, NT6 LLM outage fallback, NT7 hallucination rejection, E3 results",
       "video_segment": "mm:ss-mm:ss",
-      "git_author": ""
+      "git_author": "",
+      "ai_declaration": {
+        "tools": "Claude (Anthropic)",
+        "assisted": "Analysis of validator failures (citation id pattern, evidence mismatch with the templates) and suggested fixes; rephrasing of the generation and validation sections of the report.",
+        "verified": "Applied and tested the fixes; added regression tests for the real local-LLM errors in test_generation.py; ran the test plan (NT6 fallback, NT7 hallucination rejection) and experiment E3."
+      }
     }
   ]
 }

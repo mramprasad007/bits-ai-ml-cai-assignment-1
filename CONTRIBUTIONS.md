@@ -13,11 +13,3 @@ Each member owns one module, its unit tests and one experiment. The demo timesta
 
 See `docs/CHALLENGES.md`.
 
-## Individual AI-use declaration (each member completes their own row)
-
-| Member | AI tools used | What was generated or assisted | What I changed, tested and verified myself | Signature / date |
-|---|---|---|---|---|
-| Ram Prasad M | | | | |
-| Keerthi Lokesh Sai Arjun | | | | |
-| Lanjewar Ruchika Murlidhar | | | | |
-| Nikitha Raj | | | | |

@@ -681,7 +681,22 @@ def s10_ai() -> str:
         intended application behaviour.
     </li>
 </ul>
-"""
+""" + s10_individual()
+
+
+def s10_individual() -> str:
+    """Individual AI-use declaration, one row per member, from report/group.json -> ai_declaration
+    {tools, assisted, verified} plus signature / signed_on. A member who has not declared yet gets an empty row."""
+    rows = []
+    for m in G["members"]:
+        d = m.get("ai_declaration") or {}
+        sig = f"{e(m['signature'])}<br>{e(m.get('signed_on', ''))}" if m.get("signature") else "&nbsp;"
+        rows.append([f"{e(m['name'])}<br>{e(m['id'])}", e(d.get("tools", "")), e(d.get("assisted", "")),
+                     e(d.get("verified", "")), sig])
+    return f"""
+<h3>10.1 Individual AI-use declaration</h3>
+<p>Each member declares their own use of AI tools for the work credited to them in &sect;8.</p>
+{table(['Member', 'AI tools used', 'What was generated or assisted', 'What I changed, tested and verified myself', 'Signature / date'], rows, 'small')}"""
 
 
 CSS = """

@@ -66,6 +66,10 @@ def placeholders() -> list[str]:
         issues.append("video timestamps (report/group.json video_segment)")
     if any(not m["git_author"] for m in G["members"]):
         issues.append("git_author per member in report/group.json (fills commit ids in the report)")
+    undeclared = [m["name"] for m in G["members"] if not (m.get("ai_declaration") and m.get("signature"))]
+    if undeclared:
+        issues.append(f"individual AI-use declaration + signature (report/group.json ai_declaration, signature, "
+                      f"signed_on): {', '.join(undeclared)}")
     if "_fill_" in (ROOT / "CONTRIBUTIONS.md").read_text():
         issues.append("CONTRIBUTIONS.md: commit ids / video timestamps")
     return issues
