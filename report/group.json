@@ -13,22 +13,39 @@
       "id": "2025aa05720",
       "role": "Coordinator; L1-L3 conversation workflow",
       "module": "Orchestrator: input preprocessing and validation, intent rules, goal/action loop, topic carry-over, trace logging, CLI and FastAPI",
-      "files": ["src/advisor/orchestrator.py", "src/advisor/preprocess.py", "src/advisor/cli.py", "src/advisor/api.py", "src/advisor/config.py", "tests/test_orchestrator.py", "tests/test_preprocess.py", "tests/test_api.py", "scripts/run_scenarios.py"],
+      "files": [
+        "src/advisor/orchestrator.py",
+        "src/advisor/preprocess.py",
+        "src/advisor/cli.py",
+        "src/advisor/api.py",
+        "src/advisor/config.py",
+        "tests/test_orchestrator.py",
+        "tests/test_preprocess.py",
+        "tests/test_api.py",
+        "scripts/run_scenarios.py"
+      ],
       "experiment": "E4 latency per pipeline stage",
-      "reviews": "Nikitha Raj - generation/validation module",
       "challenge": "Constraint-only turns such as \"My income is 80,000 a month\" were embedded as the search query, so ranking drifted towards eligibility text instead of the user's topic. Fixed with topic carry-over: such turns reuse the last topical query of the same category, and the new constraint acts only as a filter (trace field topic_carried_over).",
       "demo": "Startup, repo tour, UC2 multi-turn run, NT1/NT2 input validation, trace line explanation",
       "video_segment": "mm:ss-mm:ss",
-      "git_author": "Ram Prasad"
+      "git_author": "Ram Prasad",
+      "commits": [
+        "f87a95f"
+      ]
     },
     {
       "name": "KEERTHI LOKESH SAI ARJUN",
       "id": "2025aa05722",
       "role": "L6 semantic retrieval",
       "module": "Catalogue ingestion and section chunking, sentence-transformer embeddings, FAISS index persistence, memory-aware filtered search, follow-up evidence selection",
-      "files": ["src/advisor/retrieval/ingest.py", "src/advisor/retrieval/index.py", "src/advisor/retrieval/search.py", "data/catalogue/products.json", "tests/test_retrieval.py"],
+      "files": [
+        "src/advisor/retrieval/ingest.py",
+        "src/advisor/retrieval/index.py",
+        "src/advisor/retrieval/search.py",
+        "data/catalogue/products.json",
+        "tests/test_retrieval.py"
+      ],
       "experiment": "E1 retrieval hit@k/MRR and out-of-catalogue threshold calibration",
-      "reviews": "Lanjewar Ruchika Murlidhar - memory module",
       "challenge": "The app crashed with a segmentation fault (exit 139) on the first encode() on macOS because faiss-cpu and torch each bundle their own OpenMP runtime; importing faiss before torch triggers it. Isolated with a two-line reproduction and fixed by importing torch before faiss in index.py.",
       "demo": "Index build, UC1 retrieval, filtered search with exclusion reasons, NT5 out-of-catalogue refusal, E1 results",
       "video_segment": "mm:ss-mm:ss",
@@ -39,9 +56,13 @@
       "id": "2025ab05091",
       "role": "L5 memory",
       "module": "SQLite memory store (criteria profile, audit trail, working state, dialogue turns), rule-based criteria extraction, reference resolution (ordinal / id / name / pronoun)",
-      "files": ["src/advisor/memory/store.py", "src/advisor/memory/extractor.py", "src/advisor/memory/references.py", "tests/test_memory.py"],
+      "files": [
+        "src/advisor/memory/store.py",
+        "src/advisor/memory/extractor.py",
+        "src/advisor/memory/references.py",
+        "tests/test_memory.py"
+      ],
       "experiment": "E2 criteria-extraction precision/recall",
-      "reviews": "Keerthi Lokesh Sai Arjun - retrieval module",
       "challenge": "Name-based reference resolution matched descriptor words: \"a credit card for travel\" resolved to the Voyager Travel card, and \"my salary ... minimum balance\" resolved to the Salary Account and Balance Transfer. Fixed by excluding descriptor words from name matching and allowing name references only in turns without new constraints; covered by unit and end-to-end tests.",
       "demo": "UC5 cross-session memory (two process runs), UC6 forget, memory DB inspection, E2 results",
       "video_segment": "mm:ss-mm:ss",
@@ -52,9 +73,17 @@
       "id": "2024ac05644",
       "role": "Grounded generation and output validation",
       "module": "Prompt construction, LLM client for the local qwen2.5:3b model on Ollama (OpenAI-compatible API, no cloud), output validator with 8 checks (citations, numeric grounding, policy, names, consistency, comparisons, prompt echo), deterministic templates and fallback, test-plan harness and the supplementary local-LLM run",
-      "files": ["src/advisor/generation/prompts.py", "src/advisor/generation/llm.py", "src/advisor/generation/validator.py", "src/advisor/generation/generator.py", "src/advisor/generation/templates.py", "src/advisor/generation/facts.py", "tests/test_generation.py", "scripts/run_test_plan.py"],
+      "files": [
+        "src/advisor/generation/prompts.py",
+        "src/advisor/generation/llm.py",
+        "src/advisor/generation/validator.py",
+        "src/advisor/generation/generator.py",
+        "src/advisor/generation/templates.py",
+        "src/advisor/generation/facts.py",
+        "tests/test_generation.py",
+        "scripts/run_test_plan.py"
+      ],
       "experiment": "E3 validator detection rate on corrupted answers",
-      "reviews": "Ram Prasad M - orchestrator module",
       "challenge": "The validator rejected the system's own template answers: the citation pattern only accepted two-letter ids (so [SAV-04] was not recognised), and the recommendation template quoted a section that was not in the evidence passed to the validator. Fixed the id pattern and made templates and the validator use one shared evidence set.",
       "demo": "UC3/UC4 comparison and follow-up, NT6 LLM outage fallback, NT7 hallucination rejection, E3 results",
       "video_segment": "mm:ss-mm:ss",

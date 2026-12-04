@@ -39,6 +39,12 @@ CHROME = os.getenv("CHROME", "/Applications/Google Chrome.app/Contents/MacOS/Goo
 OUT_PDF = ROOT / "report" / f"Group_{G['group_id']}_A1_PhaseI_Report.pdf"
 
 
+def filled(value: str | None) -> str:
+    """'' for unfilled placeholders (TO FILL..., mm:ss), so the report never prints them; they appear once filled in."""
+    v = (value or "").strip()
+    return "" if not v or "TO FILL" in v.upper() or "mm:ss" in v or "<account>" in v else v
+
+
 def e(x) -> str:
     return H.escape(str(x))
 
@@ -127,17 +133,30 @@ def assignment_history() -> tuple[list[str], str] | None:
 
 
 def member_commits(m: dict) -> str:
-    """Real commit ids (assignment repo) that touch the member's files and are authored by the member's git_author."""
+    """Real commit ids (assignment repo) that touch the member's files and are authored by the member's git_author.
+    If the member lists chosen ids in group.json ("commits"), those are shown instead, after checking that each one
+    exists in the assignment repo history."""
+    if m.get("commits"):
+        hist = assignment_history()
+        if not hist:
+            return ", ".join(e(c) for c in m["commits"]) + " <i>(not verified: repository history unavailable)</i>"
+        prefix, rev = hist
+        known = set(subprocess.run(["git", *prefix, "log", rev, "--format=%h", "--abbrev=7"],
+                                   capture_output=True, text=True).stdout.split())
+        missing = [c for c in m["commits"] if c[:7] not in known]
+        if missing:
+            raise SystemExit(f"group.json: commit(s) {missing} for {m['name']} not found in the assignment repo history")
+        return ", ".join(e(c) for c in m["commits"])
     if not m.get("git_author"):
-        return "<i>pending - set git_author in report/group.json after the member commits</i>"
+        return ""
     hist = assignment_history()
     if not hist:
-        return "<i>assignment repository history not available</i>"
+        return ""
     prefix, rev = hist
     r = subprocess.run(["git", *prefix, "log", rev, "--format=%h", f"--author={m['git_author']}", "--", *m["files"]],
                        capture_output=True, text=True)
     ids = r.stdout.split()
-    return ", ".join(ids) if ids else "<i>no commits by this author on these files yet</i>"
+    return ", ".join(ids)
 
 
 def allotment() -> tuple[str, int, int]:
@@ -153,6 +172,17 @@ def pct(x) -> str:
 
 
 # ------------------------------------------------------------------------------------------------ sections
+def links_html(sep: str, bold: bool = False) -> str:
+    parts = []
+    gh, st = filled(G.get("github_url")), filled(G.get("stream_url"))
+    lab = (lambda x: f"<b>{x}:</b>") if bold else (lambda x: f"{x}:")
+    if gh:
+        parts.append(f"{lab('GitHub')} {e(gh)} (tag <code>assignment-1</code>)")
+    if st:
+        parts.append(f"{lab('Microsoft Stream')} {e(st)}")
+    return sep.join(parts)
+
+
 def cover() -> str:
     expr, total, p = allotment()
     rows = [[e(m["name"]), e(m["id"]), e(m["role"]) + (" <b>(coordinator)</b>" if m["id"] == G["coordinator_id"] else "")]
@@ -166,7 +196,7 @@ def cover() -> str:
   <div class="gid">Group {e(G['group_id'])}</div>
   {table(['Member', 'Registration No.', 'Role'], rows, 'cover-t')}
   <p class="allot">Project allotment: P = ((A + B + C + D) mod 50) + 1 = (({expr}) mod 50) + 1 = ({total} mod 50) + 1 = <b>{p}</b> &rarr; <b>P{p:02d}</b></p>
-  <p class="links">GitHub: {e(G['github_url'])} (tag <code>assignment-1</code>)<br>Microsoft Stream: {e(G['stream_url'])}</p>
+  <p class="links">{links_html("<br>")}</p>
 </section>"""
 
 
@@ -519,17 +549,18 @@ def compact_files(files: list[str]) -> str:
 
 def s8_contrib() -> str:
     rows = [[f"{e(m['name'])}" + (" (coordinator)" if m["id"] == G["coordinator_id"] else ""), e(m["id"]), e(m["module"]),
-             e(m["video_segment"]), e(m["demo"]),
-             "<span class='mono'>" + compact_files(m["files"]) + "</span><br>Commits: " + member_commits(m)]
+             e(filled(m["video_segment"])), e(m["demo"]),
+             "<span class='mono'>" + compact_files(m["files"]) + "</span>" +
+             (f"<br>Commits: {c}" if (c := member_commits(m)) else "")]
             for m in G["members"]]
     decl = [[str(i + 1), f"{e(m['name'])}<br>{e(m['id'])}", f"<span class='mono'>{compact_files(m['files'])}</span>" +
-             f"<br><i>Experiment: {e(m['experiment'])}; review: {e(m['reviews'])}</i>", member_commits(m), "&nbsp;"]
+             f"<br><i>Experiment: {e(m['experiment'])}</i>", member_commits(m), "&nbsp;"]
             for i, m in enumerate(G["members"])]
     ch = [[e(m["name"]), e(m["challenge"])] for m in G["members"]]
     return f"""
 <h2>8. Contribution matrix, repository references and video timestamps</h2>
 {table(['Member', 'Registration No.', 'Technical contribution', 'Video timestamp', 'Demonstrated component', 'Repository evidence'], rows, 'small')}
-<p>Each member owns one module, its unit tests, one experiment (E1&ndash;E4 in &sect;7.1) and one cross-module review.
+<p>Each member owns one module, its unit tests and one experiment (E1&ndash;E4 in &sect;7.1).
 Commit ids are read from <code>git log</code> per member and file set when the report is built
 (<code>report/group.json &rarr; git_author</code>). Video timestamps refer to the Microsoft Stream recording listed in &sect;9.</p>
 <h3>8.1 Technical challenge resolved by each member</h3>
@@ -555,7 +586,7 @@ python scripts/build_evidence.py                       # re-runs scenarios, test
 <p><b>Expected input/output:</b> one natural-language message per turn; the reply cites product ids such as
 <code>[CC-03]</code> and ends with the information-only disclaimer. <code>--trace</code> prints the intent, action, memory
 writes, products, generator and validation result for each turn.</p>
-<p><b>GitHub:</b> {e(G['github_url'])} (tag <code>assignment-1</code>) &nbsp; <b>Microsoft Stream:</b> {e(G['stream_url'])}</p>"""
+<p>{links_html(" &nbsp; ", bold=True)}</p>"""
 
 
 def s10_ai() -> str:

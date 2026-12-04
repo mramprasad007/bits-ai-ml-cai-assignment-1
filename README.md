@@ -112,7 +112,7 @@ python scripts/build_evidence.py    # regenerates everything below and the repor
 
 ## Team ownership
 
-See [CONTRIBUTIONS.md](CONTRIBUTIONS.md) for the four-member contribution matrix, owned files, experiments, reviews and challenges. The Microsoft Stream link is in [STREAM_LINK.txt](STREAM_LINK.txt).
+See [CONTRIBUTIONS.md](CONTRIBUTIONS.md) for the four-member contribution matrix, owned files, experiments and challenges. The Microsoft Stream link is in [STREAM_LINK.txt](STREAM_LINK.txt).
 
 ## Repository layout
 
