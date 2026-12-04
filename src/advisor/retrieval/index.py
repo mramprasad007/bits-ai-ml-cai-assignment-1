@@ -25,6 +25,10 @@ import numpy as np
 # ("Keras 3 is not yet supported"), so the TensorFlow and Flax backends are switched off before transformers loads.
 os.environ.setdefault("USE_TF", "0")
 os.environ.setdefault("USE_FLAX", "0")
+# The tokenizer's Rust thread pool warns ("process just got forked ... Disabling parallelism") whenever the process
+# forks after an encode(), e.g. when the HTTP client inspects the platform before an LLM call. Query encoding is a
+# single short sentence, so parallel tokenisation brings nothing; switching it off up front silences the warning.
+os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
 
 # Import order matters on macOS: torch and faiss-cpu each bundle their own OpenMP runtime (libomp). Loading faiss
 # first and torch second crashes the process with a segmentation fault (exit 139) on the first encode() call.
