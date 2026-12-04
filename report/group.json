@@ -19,7 +19,7 @@
       "challenge": "Constraint-only turns such as \"My income is 80,000 a month\" were embedded as the search query, so ranking drifted towards eligibility text instead of the user's topic. Fixed with topic carry-over: such turns reuse the last topical query of the same category, and the new constraint acts only as a filter (trace field topic_carried_over).",
       "demo": "Startup, repo tour, UC2 multi-turn run, NT1/NT2 input validation, trace line explanation",
       "video_segment": "mm:ss-mm:ss",
-      "git_author": ""
+      "git_author": "Ram Prasad"
     },
     {
       "name": "KEERTHI LOKESH SAI ARJUN",

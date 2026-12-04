@@ -107,12 +107,37 @@ def git(*args) -> str | None:
         return None
 
 
+ASSIGNMENT_REMOTE = "cai-a1"      # remote name of the assignment repo inside the notes vault (git subtree)
+
+
+def assignment_history() -> tuple[list[str], str] | None:
+    """(git args prefix, revision) for reading the ASSIGNMENT repo's history, whose commit ids are the ones evaluators
+    see on GitHub. In a plain clone of the assignment repo that is HEAD. Inside the notes vault the project is a
+    subfolder pushed with `git subtree`, which rewrites commit ids, so the remote branch cai-a1/main is read instead."""
+    top = git("rev-parse", "--show-toplevel")
+    if not top:
+        return None
+    if Path(top).resolve() == ROOT.resolve():
+        return ["-C", top], "HEAD"
+    subprocess.run(["git", "-C", top, "fetch", "-q", ASSIGNMENT_REMOTE], capture_output=True, timeout=60)
+    if subprocess.run(["git", "-C", top, "rev-parse", "--verify", "-q", f"{ASSIGNMENT_REMOTE}/main"],
+                      capture_output=True).returncode != 0:
+        return None
+    return ["-C", top], f"{ASSIGNMENT_REMOTE}/main"     # its tree has the project files at the root
+
+
 def member_commits(m: dict) -> str:
-    """Real commit ids touching the member's files by the member's git author (filled automatically once committed)."""
-    if not m.get("git_author") or git("rev-parse", "--is-inside-work-tree") != "true":
+    """Real commit ids (assignment repo) that touch the member's files and are authored by the member's git_author."""
+    if not m.get("git_author"):
         return "<i>pending - set git_author in report/group.json after the member commits</i>"
-    out = git("log", "--format=%h", f"--author={m['git_author']}", "--", *m["files"])
-    return ", ".join(out.split()) if out else "<i>no commits found for this author on these files</i>"
+    hist = assignment_history()
+    if not hist:
+        return "<i>assignment repository history not available</i>"
+    prefix, rev = hist
+    r = subprocess.run(["git", *prefix, "log", rev, "--format=%h", f"--author={m['git_author']}", "--", *m["files"]],
+                       capture_output=True, text=True)
+    ids = r.stdout.split()
+    return ", ".join(ids) if ids else "<i>no commits by this author on these files yet</i>"
 
 
 def allotment() -> tuple[str, int, int]:
