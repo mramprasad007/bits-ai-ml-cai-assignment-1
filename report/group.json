@@ -12,7 +12,7 @@
       "name": "RAM PRASAD M",
       "id": "2025aa05720",
       "role": "Coordinator; L1-L3 conversation workflow",
-      "module": "Orchestrator: input preprocessing and validation, intent rules, goal/action loop, topic carry-over, trace logging, CLI and FastAPI",
+      "module": "Orchestrator: input preprocessing and validation, intent rules, goal/action loop, topic carry-over, trace logging, CLI and FastAPI; local LLM integration: Ollama + qwen2.5:3b setup, the LLM client (OpenAI-compatible API on localhost), .env configuration, the supplementary local-LLM run and its manual review",
       "files": [
         "src/advisor/orchestrator.py",
         "src/advisor/preprocess.py",
@@ -22,11 +22,16 @@
         "tests/test_orchestrator.py",
         "tests/test_preprocess.py",
         "tests/test_api.py",
-        "scripts/run_scenarios.py"
+        "scripts/run_scenarios.py",
+        "src/advisor/generation/llm.py",
+        "scripts/build_evidence.py",
+        "scripts/summarize_llm_run.py",
+        "evidence/llm_run/review.json",
+        ".env.example"
       ],
-      "experiment": "E4 latency per pipeline stage",
+      "experiment": "E4 latency per pipeline stage; supplementary local-LLM run with manual review (evidence/llm_run)",
       "challenge": "Constraint-only turns such as \"My income is 80,000 a month\" were embedded as the search query, so ranking drifted towards eligibility text instead of the user's topic. Fixed with topic carry-over: such turns reuse the last topical query of the same category, and the new constraint acts only as a filter (trace field topic_carried_over).",
-      "demo": "Startup, repo tour, UC2 multi-turn run, NT1/NT2 input validation, trace line explanation",
+      "demo": "Startup, repo tour, local LLM setup (Ollama), UC2 multi-turn run, privacy guard and empty input, trace line explanation",
       "video_segment": "mm:ss-mm:ss",
       "git_author": "Ram Prasad",
       "commits": [
@@ -72,10 +77,9 @@
       "name": "NIKITHA RAJ",
       "id": "2024ac05644",
       "role": "Grounded generation and output validation",
-      "module": "Prompt construction, LLM client for the local qwen2.5:3b model on Ollama (OpenAI-compatible API, no cloud), output validator with 8 checks (citations, numeric grounding, policy, names, consistency, comparisons, prompt echo), deterministic templates and fallback, test-plan harness and the supplementary local-LLM run",
+      "module": "Prompt construction for the local LLM, output validator with 8 checks (citations, numeric grounding, policy, names, consistency, comparisons, prompt echo), grounded generator with template fallback, deterministic templates, test-plan harness",
       "files": [
         "src/advisor/generation/prompts.py",
-        "src/advisor/generation/llm.py",
         "src/advisor/generation/validator.py",
         "src/advisor/generation/generator.py",
         "src/advisor/generation/templates.py",

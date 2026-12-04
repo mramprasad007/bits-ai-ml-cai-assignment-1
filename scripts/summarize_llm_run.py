@@ -5,6 +5,8 @@
 Reads the traces written by run_scenarios.py / run_test_plan.py with EVIDENCE_DIR=evidence/llm_run (see
 build_evidence.py --llm-run) and the manual review in evidence/llm_run/review.json, and writes
 evidence/llm_run/summary.json (used by the report) and evidence/llm_run/SUMMARY.md (human-readable).
+
+Owner: Ram Prasad M (2025aa05720) - local LLM integration and supplementary run
 """
 
 from __future__ import annotations

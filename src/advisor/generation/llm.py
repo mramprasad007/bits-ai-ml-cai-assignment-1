@@ -1,7 +1,7 @@
 """LLM client over the OpenAI-compatible /chat/completions API. Used with the local qwen2.5:3b model served by
 Ollama (LLM_BASE_URL=http://localhost:11434/v1); the same API also works with OpenAI, Groq or Gemini via .env.
 
-Owner: Nikitha Raj (2024ac05644)
+Owner: Ram Prasad M (2025aa05720) - local LLM integration
 """
 
 from __future__ import annotations

@@ -12,10 +12,10 @@ A context-aware conversational assistant that answers questions about retail ban
 
 | Layer | Module | Owner |
 |---|---|---|
-| Input validation and PII redaction, intent rules, goal/action loop, CLI, API | `src/advisor/preprocess.py`, `orchestrator.py`, `cli.py`, `api.py` | Ram Prasad M (2025aa05720) |
+| Input validation and PII redaction, intent rules, goal/action loop, CLI, API; local LLM integration (Ollama + qwen2.5:3b, LLM client, supplementary LLM run) | `src/advisor/preprocess.py`, `orchestrator.py`, `cli.py`, `api.py`, `generation/llm.py`, `scripts/summarize_llm_run.py` | Ram Prasad M (2025aa05720) |
 | L6 retrieval: chunking, MiniLM embeddings, FAISS, filtered search | `src/advisor/retrieval/` | Keerthi Lokesh Sai Arjun (2025aa05722) |
 | L5 memory: SQLite profile + audit, working memory, extraction, references | `src/advisor/memory/` | Lanjewar Ruchika Murlidhar (2025ab05091) |
-| Grounded generation: prompts, LLM client, validator, templates | `src/advisor/generation/` | Nikitha Raj (2024ac05644) |
+| Grounded generation: prompts, validator, generator with fallback, templates | `src/advisor/generation/` (except `llm.py`) | Nikitha Raj (2024ac05644) |
 
 Per-turn flow (see `docs/components.svg`):
 
