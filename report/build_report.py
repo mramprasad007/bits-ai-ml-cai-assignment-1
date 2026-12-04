@@ -554,7 +554,9 @@ def s8_contrib() -> str:
              (f"<br>Commits: {c}" if (c := member_commits(m)) else "")]
             for m in G["members"]]
     decl = [[str(i + 1), f"{e(m['name'])}<br>{e(m['id'])}", f"<span class='mono'>{compact_files(m['files'])}</span>" +
-             f"<br><i>Experiment: {e(m['experiment'])}</i>", member_commits(m), "&nbsp;"]
+             f"<br><i>Experiment: {e(m['experiment'])}</i>", member_commits(m),
+             # filled only once the member signs (report/group.json -> signature, signed_on); blank until then
+             f"{e(m['signature'])}<br>{e(m.get('signed_on', ''))}" if m.get("signature") else "&nbsp;"]
             for i, m in enumerate(G["members"])]
     ch = [[e(m["name"]), e(m["challenge"])] for m in G["members"]]
     return f"""

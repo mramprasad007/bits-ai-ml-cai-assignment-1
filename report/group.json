@@ -6,7 +6,7 @@
   "project_title": "Banking Product Information Advisor",
   "coordinator_id": "2025aa05720",
   "github_url": "https://github.com/mramprasad007/bits-ai-ml-cai-assignment-1",
-  "stream_url": "TO FILL: Microsoft Stream link (institutional access)",
+  "stream_url": "https://wilpbitspilaniacin0-my.sharepoint.com/:v:/g/personal/2025aa05720_wilp_bits-pilani_ac_in/IQD6aVrH5R-yQKh-uHhw4JQMARBb2sPaHIk5myFSbTIeezc?e=19E1d8&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifX0%3D",
   "members": [
     {
       "name": "RAM PRASAD M",
@@ -32,11 +32,13 @@
       "experiment": "E4 latency per pipeline stage; supplementary local-LLM run with manual review (evidence/llm_run)",
       "challenge": "Constraint-only turns such as \"My income is 80,000 a month\" were embedded as the search query, so ranking drifted towards eligibility text instead of the user's topic. Fixed with topic carry-over: such turns reuse the last topical query of the same category, and the new constraint acts only as a filter (trace field topic_carried_over).",
       "demo": "Startup, repo tour, local LLM setup (Ollama), UC2 multi-turn run, privacy guard and empty input, trace line explanation",
-      "video_segment": "mm:ss-mm:ss",
+      "video_segment": "00:00-18:00",
       "git_author": "Ram Prasad",
       "commits": [
         "f87a95f"
-      ]
+      ],
+      "signature": "Ram Prasad M",
+      "signed_on": "04 Dec 2026"
     },
     {
       "name": "KEERTHI LOKESH SAI ARJUN",

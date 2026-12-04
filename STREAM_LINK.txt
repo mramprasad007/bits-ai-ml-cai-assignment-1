@@ -1,8 +1,8 @@
 Microsoft Stream demonstration (12-20 minutes, all four members):
-TO FILL: <paste the institutional-access Microsoft Stream URL here and test playback with faculty permissions>
+https://wilpbitspilaniacin0-my.sharepoint.com/:v:/g/personal/2025aa05720_wilp_bits-pilani_ac_in/IQD6aVrH5R-yQKh-uHhw4JQMARBb2sPaHIk5myFSbTIeezc?e=19E1d8&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifX0%3D
 
 Member segments (fill after recording; must match CONTRIBUTIONS.md and report section 8):
-- Ram Prasad M (2025aa05720): mm:ss-mm:ss
+- Ram Prasad M (2025aa05720): 00:00-18:00
 - Keerthi Lokesh Sai Arjun (2025aa05722): mm:ss-mm:ss
 - Lanjewar Ruchika Murlidhar (2025ab05091): mm:ss-mm:ss
 - Nikitha Raj (2024ac05644): mm:ss-mm:ss
