@@ -1,6 +1,6 @@
-#### UC6 run 1/1 | 2026-12-01T08:55:48 | $ python -m advisor.cli --session UC6 --trace | exit code 0
+#### UC6 run 1/1 | 2026-12-04T17:15:18 | $ python -m advisor.cli --session UC6 --trace | exit code 0
 Loading catalogue, embedding model and memory ...
-Banking Product Information Advisor | session 'UC6' | 31 products, 155 chunks | template generator (no LLM key) | ready in 6959 ms
+Banking Product Information Advisor | session 'UC6' | 31 products, 155 chunks | template generator (no LLM key) | ready in 4673 ms
 Type /help for examples, /quit to exit.
 
 You: Show me home loans
@@ -10,7 +10,7 @@ Advisor: Based on what you've told me (looking for: home loan), these products f
 3. Kestrel Home Loan Balance Transfer (Kestrel Bank, home loan) [HL-03] - Transfer an existing home loan from another lender to Kestrel Bank at a lower rate, with an optional top-up loan. (Interest from: 8.35% p.a.; Amount: 1,000,000 rupees to 75,000,000 rupees; Tenure: 5 years to 25 years)
 You can ask "compare the first two", "what are the fees of the second one?" or add more criteria.
 Information only, from a synthetic product catalogue; this is not financial advice.
-[trace] intent=search action=retrieve_and_recommend memory: +category=home_loan | products=['HL-01', 'HL-02', 'HL-03'] | generator=template validation=ok | 20 ms
+[trace] intent=search action=retrieve_and_recommend memory: +category=home_loan | products=['HL-01', 'HL-02', 'HL-03'] | generator=template validation=ok | 27 ms
 
 You: I earn 28,000 a month and I am 30 years old
 Advisor: Based on what you've told me (looking for: home loan; monthly income: 28,000 rupees; age: 30), these products from the catalogue match best:
@@ -18,7 +18,7 @@ Advisor: Based on what you've told me (looking for: home loan; monthly income: 2
 I left out 2 other product(s) because of your criteria (needs a higher monthly income: HL-02, HL-03).
 You can ask "compare the first two", "what are the fees of the second one?" or add more criteria.
 Information only, from a synthetic product catalogue; this is not financial advice.
-[trace] intent=search action=retrieve_and_recommend memory: +monthly_income_inr=28000, +age=30, +senior_citizen=False | products=['HL-01'] | generator=template validation=ok | 13 ms
+[trace] intent=search action=retrieve_and_recommend memory: +monthly_income_inr=28000, +age=30, +senior_citizen=False | products=['HL-01'] | generator=template validation=ok | 14 ms
 
 You: forget my income
 Advisor: Done - I've forgotten: monthly_income_inr. Currently remembered: looking for: home loan; age: 30.
@@ -31,7 +31,7 @@ Advisor: Based on what you've told me (looking for: home loan; age: 30), these p
 3. Kestrel Home Loan Balance Transfer (Kestrel Bank, home loan) [HL-03] - Transfer an existing home loan from another lender to Kestrel Bank at a lower rate, with an optional top-up loan. (Interest from: 8.35% p.a.; Amount: 1,000,000 rupees to 75,000,000 rupees; Tenure: 5 years to 25 years)
 You can ask "compare the first two", "what are the fees of the second one?" or add more criteria.
 Information only, from a synthetic product catalogue; this is not financial advice.
-[trace] intent=search action=retrieve_and_recommend memory: none | products=['HL-01', 'HL-02', 'HL-03'] | generator=template validation=ok | 12 ms
+[trace] intent=search action=retrieve_and_recommend memory: none | products=['HL-01', 'HL-02', 'HL-03'] | generator=template validation=ok | 13 ms
 
 You: Should I put my money in mutual funds instead?
 Advisor: I can't give personalised investment advice (for example stocks, mutual funds or crypto, or how to allocate your money). I can explain and compare the deposit, card and loan products in my catalogue, such as fixed or recurring deposits.

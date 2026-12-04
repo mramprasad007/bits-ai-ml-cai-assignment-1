@@ -111,7 +111,7 @@ class Advisor:
         self.searcher = ProductSearcher(self.index, self.products, self.s.top_k_chunks, self.s.min_similarity)
         self.memory = MemoryStore(self.s.memory_db)
         self.llm = llm or LLMClient(self.s)
-        self.generator = ResponseGenerator(self.llm)
+        self.generator = ResponseGenerator(self.llm, self.products)
         self.index.search("warm up", 1)  # load the embedding model now, not on the first user turn
         self.startup_ms = (time.perf_counter() - t0) * 1000
         self._seen_sessions: set[str] = set()   # sessions already active in this process
@@ -264,7 +264,10 @@ class Advisor:
             evidence[h.pid] = ev
         notes = []
         if result.excluded:
-            notes.append("Excluded by the user's criteria: " + "; ".join(f"{k}: {', '.join(v)}" for k, v in result.excluded.items()))
+            # counts and reasons only - no product ids, so the LLM cannot cite products outside the evidence
+            n = len({pid for ids in result.excluded.values() for pid in ids})
+            notes.append(f"{n} other product(s) were excluded by the user's criteria ({'; '.join(result.excluded)}); "
+                         "they are not in EVIDENCE and must not be named.")
         if ex.sort_by:
             notes.append(f"The products are already sorted by {ex.sort_by.replace('_', ' ')} for this user.")
         t = time.perf_counter()

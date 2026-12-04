@@ -29,8 +29,9 @@ def _profile_numbers(profile: dict) -> list[float]:
 
 
 class ResponseGenerator:
-    def __init__(self, llm: LLMClient):
+    def __init__(self, llm: LLMClient, catalogue: dict[str, dict] | None = None):
         self.llm = llm
+        self.catalogue = catalogue or {}
 
     def grounded(self, task: str, user_text: str, products: list[dict], evidence: dict, profile: dict,
                  history: list[dict], template_text: str, notes: list[str] | None = None) -> GenResult:
@@ -44,7 +45,7 @@ class ResponseGenerator:
                                                      describe_profile(profile), history, notes))
                 lat = reply.latency_ms
                 tokens = {"prompt": reply.prompt_tokens, "completion": reply.completion_tokens, "model": reply.model}
-                v = validate(reply.text, ids, ev_text, user_nums)
+                v = validate(reply.text, ids, ev_text, user_nums, task=task, catalogue=self.catalogue)
                 if v.ok:
                     return GenResult(v.text, "llm", v, None, lat, tokens)
                 reason, rejected = f"LLM answer rejected by validator ({v.summary()})", reply.text
@@ -52,5 +53,5 @@ class ResponseGenerator:
                 reason = f"LLM unavailable ({exc})"
         else:
             reason = "LLM not configured"
-        v = validate(template_text, ids, ev_text, user_nums)
+        v = validate(template_text, ids, ev_text, user_nums, task=task, catalogue=self.catalogue)
         return GenResult(v.text, "template", v, reason, lat, tokens, rejected)

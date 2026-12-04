@@ -32,7 +32,7 @@ Per-turn flow (see `docs/components.svg`):
 
 - Python 3.10–3.12 (developed on 3.11, macOS arm64)
 - About 1 GB of disk for torch and the embedding model. The first start downloads `sentence-transformers/all-MiniLM-L6-v2` (~90 MB) from Hugging Face.
-- Optional: an API key for OpenAI, Groq or Google Gemini. **Without a key the app still works**: it uses its deterministic, grounded template generator.
+- Optional LLM for answer wording. The app supports a **local LLM: `qwen2.5:3b` served by [Ollama](https://ollama.com) on the laptop**, with no cloud API and no key. The official evidence uses the template generator; the LLM run is in `evidence/llm_run/`. Any OpenAI-compatible provider (OpenAI, Groq, Gemini) also works through `.env`. **Without any LLM the app still works**: it uses its deterministic, grounded template generator, and it falls back to it automatically whenever Ollama isn't running.
 
 ## Setup
 
@@ -40,7 +40,23 @@ Per-turn flow (see `docs/components.svg`):
 python3.11 -m venv .venv && source .venv/bin/activate     # or: conda create -n cai-a1 python=3.11 && conda activate cai-a1
 pip install -r requirements.txt
 pip install -e .
-cp .env.example .env        # optional: set LLM_PROVIDER and LLM_API_KEY
+cp .env.example .env        # optional LLM settings (see below)
+```
+
+### Optional: local LLM with Ollama (supplementary evidence in `evidence/llm_run/`)
+
+```bash
+ollama serve                 # keep running in its own terminal
+ollama pull qwen2.5:3b       # one-time, ~1.9 GB
+```
+
+In `.env`:
+```
+LLM_PROVIDER=openai          # = "OpenAI-compatible API"; Ollama provides one, OpenAI's service is not used
+LLM_BASE_URL=http://localhost:11434/v1
+LLM_API_KEY=ollama           # placeholder; Ollama ignores it
+LLM_MODEL=qwen2.5:3b
+LLM_TIMEOUT_S=60
 ```
 
 ## Run
@@ -83,6 +99,7 @@ python scripts/build_evidence.py    # regenerates everything below and the repor
 | `evidence/experiments/results.{json,md}`: E1 retrieval, E2 extraction, E3 validator, E4 latency | `scripts/experiments.py` |
 | `evidence/logs/*.jsonl`: per-turn traces (intent, action, memory changes, filters, similarity, validation, latency) | the app |
 | `evidence/pytest_output.txt` | pytest |
+| `evidence/llm_run/`: the same scenarios and test plan with the local LLM, plus `SUMMARY.md` and the manual review | `python scripts/build_evidence.py --llm-run` |
 | `report/Group_83_A1_PhaseI_Report.pdf` | `report/build_report.py` |
 
 ## Limitations
@@ -91,7 +108,7 @@ python scripts/build_evidence.py    # regenerates everything below and the repor
 - The out-of-catalogue threshold (0.45) is applied only when no category is named in the turn, because at 0.45 some category-less in-scope queries would be rejected (E1 sweep).
 - No EMI, return or fee-waiver calculations. Answers quote catalogue figures only.
 - Static synthetic data. Session ids are not authenticated (demo data only).
-- See report §7.2 for the full list of observed failure modes.
+- See report §7.3 for the full list of observed failure modes.
 
 ## Team ownership
 

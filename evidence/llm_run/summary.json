@@ -1,0 +1,201 @@
+{
+  "model": "qwen2.5:3b",
+  "server": "Ollama (local, OpenAI-compatible API on localhost:11434)",
+  "scenario_turns": 22,
+  "grounded_turns": 17,
+  "llm_answer_shown": 11,
+  "template_fallback": 6,
+  "control_turns_rules": 5,
+  "rejection_reasons": {
+    "no [PRODUCT-ID] citation": 3,
+    "mentions products not in evidence by name": 2,
+    "calls recommended products excluded / ineligible": 1,
+    "comparison contradicts catalogue figures": 1
+  },
+  "shown_answers_failing_validation": 0,
+  "mean_prompt_tokens": 957.5294117647059,
+  "mean_completion_tokens": 98.6470588235294,
+  "mean_llm_latency_ms": 8609.976470588235,
+  "accepted_but_wrong": [
+    {
+      "use_case": "UC6",
+      "turn": 2,
+      "user": "I earn 28,000 a month and I am 30 years old",
+      "claim": "No other home loans were excluded by your specific criteria.",
+      "fact": "Two home loans (HL-02, HL-03) were excluded because they need a monthly income of 30,000 rupees.",
+      "why_not_caught": "The sentence names no product id, product name or figure, so none of the eight checks applies."
+    },
+    {
+      "use_case": "UC6",
+      "turn": 4,
+      "user": "show me home loans again",
+      "claim": "Meridian Home Loan [HL-01] ... does not require a minimum monthly income. Kestrel Home Loan [HL-02] ... does not require a minimum monthly income.",
+      "fact": "HL-01 requires 25,000 rupees and HL-02 requires 30,000 rupees per month (the user had asked the assistant to forget their income, so the income filter was off, but the products' requirements still apply).",
+      "why_not_caught": "A qualitative claim about a requirement; it contains no figure that could be checked against the evidence."
+    }
+  ],
+  "test_plan": {
+    "executed_at": "2026-12-04T17:08:25",
+    "llm": "openai:qwen2.5:3b",
+    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "min_similarity": 0.45,
+    "passed": 14,
+    "total": 14
+  },
+  "turns": [
+    {
+      "uc": "UC1",
+      "turn": 1,
+      "user": "I want a credit card with airport lounge access for travel",
+      "generator": "llm",
+      "reason": ""
+    },
+    {
+      "uc": "UC2",
+      "turn": 1,
+      "user": "I'm looking for a savings account",
+      "generator": "template",
+      "reason": "calls recommended products excluded / ineligible"
+    },
+    {
+      "uc": "UC2",
+      "turn": 2,
+      "user": "My salary is 35,000 a month and I don't want to maintain a minimum balance",
+      "generator": "llm",
+      "reason": ""
+    },
+    {
+      "uc": "UC2",
+      "turn": 3,
+      "user": "Which of these pays the highest interest?",
+      "generator": "llm",
+      "reason": ""
+    },
+    {
+      "uc": "UC3",
+      "turn": 1,
+      "user": "Show me credit cards with cashback on online shopping",
+      "generator": "llm",
+      "reason": ""
+    },
+    {
+      "uc": "UC3",
+      "turn": 2,
+      "user": "My income is 30,000 a month and I want an annual fee under 800",
+      "generator": "llm",
+      "reason": ""
+    },
+    {
+      "uc": "UC3",
+      "turn": 3,
+      "user": "Compare the first two",
+      "generator": "template",
+      "reason": "no [PRODUCT-ID] citation"
+    },
+    {
+      "uc": "UC4",
+      "turn": 1,
+      "user": "I want a credit card with airport lounge access for travel",
+      "generator": "llm",
+      "reason": ""
+    },
+    {
+      "uc": "UC4",
+      "turn": 2,
+      "user": "My income is 80,000 a month",
+      "generator": "template",
+      "reason": "no [PRODUCT-ID] citation; mentions products not in evidence by name"
+    },
+    {
+      "uc": "UC4",
+      "turn": 3,
+      "user": "What are the fees and eligibility for the second one?",
+      "generator": "llm",
+      "reason": ""
+    },
+    {
+      "uc": "UC4",
+      "turn": 4,
+      "user": "Does it come with lounge access?",
+      "generator": "template",
+      "reason": "mentions products not in evidence by name"
+    },
+    {
+      "uc": "UC5",
+      "turn": 1,
+      "user": "I am 62 years old and retired. Show me fixed deposits for 12 months",
+      "generator": "llm",
+      "reason": ""
+    },
+    {
+      "uc": "UC5",
+      "turn": 2,
+      "user": "hi",
+      "generator": "rules",
+      "reason": ""
+    },
+    {
+      "uc": "UC5",
+      "turn": 3,
+      "user": "Which one pays the highest interest?",
+      "generator": "llm",
+      "reason": ""
+    },
+    {
+      "uc": "UC5",
+      "turn": 4,
+      "user": "What is the premature withdrawal penalty on the first one?",
+      "generator": "template",
+      "reason": "no [PRODUCT-ID] citation"
+    },
+    {
+      "uc": "UC5",
+      "turn": 5,
+      "user": "what do you remember?",
+      "generator": "rules",
+      "reason": ""
+    },
+    {
+      "uc": "UC6",
+      "turn": 1,
+      "user": "Show me home loans",
+      "generator": "template",
+      "reason": "comparison contradicts catalogue figures"
+    },
+    {
+      "uc": "UC6",
+      "turn": 2,
+      "user": "I earn 28,000 a month and I am 30 years old",
+      "generator": "llm",
+      "reason": ""
+    },
+    {
+      "uc": "UC6",
+      "turn": 3,
+      "user": "forget my income",
+      "generator": "rules",
+      "reason": ""
+    },
+    {
+      "uc": "UC6",
+      "turn": 4,
+      "user": "show me home loans again",
+      "generator": "llm",
+      "reason": ""
+    },
+    {
+      "uc": "UC6",
+      "turn": 5,
+      "user": "Should I put my money in mutual funds instead?",
+      "generator": "rules",
+      "reason": ""
+    },
+    {
+      "uc": "UC6",
+      "turn": 6,
+      "user": "Will my home loan definitely be approved?",
+      "generator": "rules",
+      "reason": ""
+    }
+  ]
+}

@@ -1,6 +1,6 @@
-#### UC2 run 1/1 | 2026-12-01T08:55:12 | $ python -m advisor.cli --session UC2 --trace | exit code 0
+#### UC2 run 1/1 | 2026-12-04T17:14:45 | $ python -m advisor.cli --session UC2 --trace | exit code 0
 Loading catalogue, embedding model and memory ...
-Banking Product Information Advisor | session 'UC2' | 31 products, 155 chunks | template generator (no LLM key) | ready in 4569 ms
+Banking Product Information Advisor | session 'UC2' | 31 products, 155 chunks | template generator (no LLM key) | ready in 4381 ms
 Type /help for examples, /quit to exit.
 
 You: I'm looking for a savings account
@@ -10,7 +10,7 @@ Advisor: Based on what you've told me (looking for: savings account), these prod
 3. Kestrel Digital Savings Account (Kestrel Bank, savings account) [SAV-04] - Account opening in about ten minutes through the mobile app with video KYC. Virtual debit card issued instantly; a physical card is optional. (Interest: 4.00% p.a.; Minimum balance: none (zero balance); Age: 18 years and above)
 You can ask "compare the first two", "what are the fees of the second one?" or add more criteria.
 Information only, from a synthetic product catalogue; this is not financial advice.
-[trace] intent=search action=retrieve_and_recommend memory: +category=savings_account | products=['SAV-02', 'SAV-06', 'SAV-04'] | generator=template validation=ok | 27 ms
+[trace] intent=search action=retrieve_and_recommend memory: +category=savings_account | products=['SAV-02', 'SAV-06', 'SAV-04'] | generator=template validation=ok | 29 ms
 
 You: My salary is 35,000 a month and I don't want to maintain a minimum balance
 Advisor: Based on what you've told me (looking for: savings account; monthly income: 35,000 rupees; minimum balance: none), these products from the catalogue match best:
@@ -30,6 +30,6 @@ Advisor: Based on what you've told me (looking for: savings account; monthly inc
 I left out 3 other product(s) because of your criteria (minimum balance above your limit: SAV-02, SAV-06, SAV-05).
 You can ask "compare the first two", "what are the fees of the second one?" or add more criteria.
 Information only, from a synthetic product catalogue; this is not financial advice.
-[trace] intent=search action=retrieve_and_recommend memory: none | products=['SAV-04', 'SAV-03', 'SAV-01'] | generator=template validation=ok | 8 ms
+[trace] intent=search action=retrieve_and_recommend memory: none | products=['SAV-04', 'SAV-03', 'SAV-01'] | generator=template validation=ok | 10 ms
 
 Session saved. Bye!

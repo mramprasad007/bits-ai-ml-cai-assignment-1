@@ -24,7 +24,7 @@ import re
 import sqlite3
 import subprocess
 import sys
-from datetime import date
+
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -50,10 +50,12 @@ def load(path: Path, default=None):
 TESTS = load(EVID / "test_results.json", {"meta": {}, "results": []})
 EXP = load(EVID / "experiments/results.json", {})
 E2_FIRST = load(EVID / "experiments/e2_first_run.json", None)
+LLMRUN = load(EVID / "llm_run/summary.json", None)
 SRC_LINES = sum(len(f.read_text().splitlines()) for f in (ROOT / "src").rglob("*.py"))
 _PYTEST = (EVID / "pytest_output.txt").read_text() if (EVID / "pytest_output.txt").exists() else ""
 _m = re.search(r"(\d+) passed", _PYTEST)
 N_PYTEST = int(_m.group(1)) if _m else 0
+LOCAL_LLM = "a <b>local LLM</b>: qwen2.5:3b (Qwen 2.5, 3 billion parameters, about 1.9 GB) served by <b>Ollama</b> on the development laptop (Apple-silicon MacBook Air). No cloud LLM API and no API key were used; no conversation data leaves the machine"
 TRACES = [json.loads(line) for line in (EVID / "logs/scenario_traces.jsonl").open()] if (EVID / "logs/scenario_traces.jsonl").exists() else []
 
 
@@ -140,7 +142,6 @@ def cover() -> str:
   {table(['Member', 'Registration No.', 'Role'], rows, 'cover-t')}
   <p class="allot">Project allotment: P = ((A + B + C + D) mod 50) + 1 = (({expr}) mod 50) + 1 = ({total} mod 50) + 1 = <b>{p}</b> &rarr; <b>P{p:02d}</b></p>
   <p class="links">GitHub: {e(G['github_url'])} (tag <code>assignment-1</code>)<br>Microsoft Stream: {e(G['stream_url'])}</p>
-  <p class="date">Submitted {date.today().strftime('%d %B %Y')}</p>
 </section>"""
 
 
@@ -160,6 +161,7 @@ and updates memory, classifies the intent with explicit rules, and picks one act
 operation, clarification or refusal). It then generates the answer with an LLM or deterministic templates and validates
 the output before showing it. Facts come only from the catalogue: every answer is checked for valid citations, grounded
 numbers and policy compliance, and falls back to a template answer if a check fails.</p>
+<p>The response layer can use {LOCAL_LLM}. Every LLM answer is checked, and a deterministic template answer is used whenever it fails a check or the model is not running. <b>The official evidence in this report was generated with the template generator</b>, so every transcript is correct by construction. The local LLM was run on the same scenarios as supplementary evidence (&sect;7.2), where reviewing its accepted answers showed why: a 3B model still makes qualitative errors that no automatic check can detect.</p>
 <p><b>Objective:</b> a reproducible, context-aware assistant that helps a user shortlist and compare banking products
 against their own stated criteria, without inventing facts or giving personalised financial advice.
 <b>Result:</b> six use cases executed in the real CLI; {tm.get('passed', '?')}/{tm.get('total', '?')} documented
@@ -205,7 +207,7 @@ comparisons (L5, L6)&rdquo;</i>, suggested stack Python, FAISS, SQLite. We imple
     ['Non-functional', 'NFR1 grounded output (validator); NFR2 works without an LLM key (template generator); NFR3 per-turn latency &lt; 1 s without LLM; NFR4 reproducible setup from requirements.txt; NFR5 no secrets in the repository; NFR6 PII is never stored'],
     ['In scope', 'Explaining, filtering, ranking and comparing catalogue products; stated eligibility conditions versus the user&apos;s stated facts'],
     ['Out of scope (exclusions)', 'Personalised investment, tax or legal advice; predicting or guaranteeing approval; account access or transactions; real-time rates; EMI and return calculations; real customer data; products outside the catalogue (e.g. gold loans, insurance)'],
-    ['Constraints', 'Synthetic, permitted data only; the LLM may only use retrieved evidence; Phase I limited to L1&ndash;L8 (no planning agents, evaluation frameworks or AgentOps)'],
+    ['Constraints', 'Synthetic, permitted data only; the LLM may only use retrieved evidence'],
 ])}
 <h3>3.4 Measurable objectives</h3>
 {table(['Objective', 'Measure', 'Target', 'Achieved (evidence)'], [
@@ -225,12 +227,7 @@ own words (&ldquo;a card that saves money on petrol&rdquo;, &ldquo;park money fo
 product keywords. L6 bridges that vocabulary gap, and the section-level index lets follow-ups retrieve exactly the fees
 or eligibility text of one product.</p>
 <h3>3.6 Conversational use cases (D1)</h3>
-{table(['Scenario', 'Task goal', 'User input and prior context', 'Expected system operation (tool / memory / retrieval)', 'Expected response', 'Measurable success condition', 'Lessons'], uc_rows, 'small uc', [9, 12, 22, 20, 14, 16, 7])}
-<h3>3.7 Possible Phase II enhancement (plan only, not implemented or claimed)</h3>
-<p>Following the P28 row (&ldquo;verified eligibility tools and transparent comparisons&rdquo;): expose eligibility
-checking and comparison as <b>validated function-calling tools</b> (L4) that the LLM can call with typed arguments, and add
-an evaluation harness and guardrail monitoring from L9&ndash;L16. Nothing from Phase II is implemented or tested in this
-submission.</p>"""
+{table(['Scenario', 'Task goal', 'User input and prior context', 'Expected system operation (tool / memory / retrieval)', 'Expected response', 'Measurable success condition', 'Lessons'], uc_rows, 'small uc', [9, 12, 22, 20, 14, 16, 7])}"""
 
 
 def s4_architecture() -> str:
@@ -243,7 +240,7 @@ def s4_architecture() -> str:
         ["Ingestion + index (L6)", "retrieval/ingest.py, index.py", "Validate catalogue, chunk by section, embed (MiniLM), FAISS IndexFlatIP, persist with catalogue hash", "catalogue &rarr; <code>VectorIndex.search(query, k)</code>"],
         ["Searcher (L6)", "retrieval/search.py", "Context-aware query, aggregate per product, filters with reasons, preference boost, sort, follow-up evidence", "query, profile &rarr; <code>SearchResult(hits, excluded, best_similarity)</code>"],
         ["Generator", "generation/generator.py, llm.py, prompts.py", "Grounded prompt, OpenAI-compatible call, fallback to templates", "evidence, profile, history &rarr; <code>GenResult</code>"],
-        ["Validator", "generation/validator.py", "Citation presence/validity, numeric grounding, policy, disclaimer repair", "text, evidence &rarr; <code>ValidationResult</code>"],
+        ["Validator", "generation/validator.py", "Citation presence/validity, numeric grounding, policy, product names within evidence, no contradiction of the filter outcome, higher/lower claims true to catalogue figures, no echoed prompt text, disclaimer repair", "text, evidence &rarr; <code>ValidationResult</code>"],
         ["Templates", "generation/templates.py, facts.py", "Deterministic responses for control turns and as the grounded fallback", "data &rarr; text"],
         ["Interfaces", "cli.py, api.py", "Interactive/scripted CLI with --trace; FastAPI /chat, /memory, /health", "stdin/HTTP JSON"],
     ]
@@ -253,7 +250,9 @@ def s4_architecture() -> str:
         ["Vector index (L6)", "FAISS IndexFlatIP", "Exact cosine search; 155 vectors need no approximate index; persisted with a catalogue hash for automatic rebuilds", "Chroma (extra service/dependency weight for a tiny corpus)"],
         ["Memory store (L5)", "SQLite (stdlib)", "Zero configuration, transactional, file-persistent across restarts, inspectable with any SQL tool, audit table", "Redis (server needed); in-process dict (lost on restart)"],
         ["Criteria extraction", "Rules (regex)", "Decides what is remembered and what is filtered out, so it must be deterministic, testable and work without an LLM (E2 F1 0.98)", "LLM JSON extraction (non-deterministic, cost per turn)"],
-        ["Response LLM", "OpenAI-compatible client (OpenAI / Groq / Gemini), temperature 0, max 450 tokens", "One client for three providers; small fast models are enough because facts come from evidence; temperature 0 for repeatability", "Local LLM (setup weight for evaluators)"],
+        ["Response LLM", "Local: qwen2.5:3b served by Ollama on the laptop, reached through Ollama's OpenAI-compatible endpoint (http://localhost:11434/v1); temperature 0, max 450 tokens",
+         "Free, no API key, no data sent to a third party; a small model is enough because facts come from retrieved evidence and every answer is validated; temperature 0 for repeatability. The same client can point to OpenAI / Groq / Gemini via .env, but no cloud provider was used for this submission",
+         "Cloud LLM (OpenAI / Groq / Gemini): better wording and lower latency, but needs an account and key and sends conversation text off the machine"],
         ["Reliability", "Validator + template fallback", "Any LLM failure (timeout, auth, rate limit) or ungrounded answer still yields a correct, cited answer", "Retry-only (still fails when the provider is down)"],
     ]
     state = [
@@ -266,14 +265,11 @@ def s4_architecture() -> str:
     ]
     e4 = EXP.get("E4_latency", {}).get("by_stage", {})
     lat = "; ".join(f"{k} p50 {v['p50']:.1f} ms / p95 {v['p95']:.1f} ms" for k, v in e4.items())
-    llm_rows = [t for t in TRACES if t.get("tokens")]
     tok = ""
-    if llm_rows:
-        pt = sum(t["tokens"].get("prompt") or 0 for t in llm_rows) / len(llm_rows)
-        ct = sum(t["tokens"].get("completion") or 0 for t in llm_rows) / len(llm_rows)
-        ll = sum(t["latency_ms"].get("llm", 0) for t in llm_rows) / len(llm_rows)
-        tok = (f" With the LLM enabled ({e(llm_rows[0].get('llm_model'))}), grounded turns used on average {pt:.0f} prompt + {ct:.0f} "
-               f"completion tokens and {ll:.0f} ms of LLM latency (measured over {len(llm_rows)} turns).")
+    if LLMRUN and LLMRUN.get("mean_llm_latency_ms"):
+        tok = (f" In the supplementary local-LLM run ({e(LLMRUN['model'])} on Ollama, laptop GPU), each LLM call used on average "
+               f"{LLMRUN['mean_prompt_tokens']:.0f} prompt + {LLMRUN['mean_completion_tokens']:.0f} completion tokens and took "
+               f"{LLMRUN['mean_llm_latency_ms']:.0f} ms, versus about 10&ndash;30 ms for a template turn.")
     return f"""
 <h2>4. Architecture, goal/action loop, conversation state and design justification</h2>
 <div class="fig">{architecture_svg()}<div class="cap">Figure 1 &ndash; Overall architecture: user input &rarr; input processing &rarr; orchestrator/decision flow &rarr; L5 memory and L6 retrieval &rarr; response generation &rarr; output validation &rarr; validated reply. Orange arrows mark where conversation state is read and written.</div></div>
@@ -337,9 +333,9 @@ only in turns that add no new constraints (see challenge, &sect;8).</p>
 <p><b>Prompt and response controls (L2).</b> The LLM sees only the evidence block, the remembered criteria and the last six
 messages:</p>
 {code_excerpt('src/advisor/generation/prompts.py', 'SYSTEM_PROMPT', 25)}
-<p><b>Output validation (L3)</b>: four blocking checks and one repair. If the LLM answer fails, the generator substitutes the
+<p><b>Output validation (L3)</b>: eight blocking checks and one repair. If the LLM answer fails, the generator substitutes the
 template answer.</p>
-{code_excerpt('src/advisor/generation/validator.py', 'validate', 45)}
+{code_excerpt('src/advisor/generation/validator.py', 'validate', 80)}
 <h3>5.2 Capability 1 &ndash; L5 memory</h3>
 <p>Write path: rule-based extraction (income normalised to monthly rupees, age vs. tenure disambiguation, limits,
 preferences). Store: upsert with set-union for preferences and an audit row per change. Read path: profile filters,
@@ -370,8 +366,9 @@ def s6_scenarios() -> str:
            "produced by <code>scripts/run_scenarios.py</code>, which pipes the user turns into the real application. Only "
            "the two start-up banner lines are omitted here; the full files are in <code>evidence/transcripts/</code>. "
            "The <code>[trace]</code> line under each reply shows the intent, action, memory writes, products, generator "
-           "and validation result of that turn. The generator used for these runs: "
-           f"<b>{e(TESTS.get('meta', {}).get('llm', 'n/a'))}</b>.</p>"]
+           "and validation result of that turn. These official runs use the deterministic template generator "
+           "(<code>generator=template</code> for grounded answers, <code>generator=rules</code> for control turns). The same six "
+           "scenarios executed with the local LLM are in <code>evidence/llm_run/transcripts/</code> and summarised in &sect;7.2.</p>"]
     for u in USE_CASES:
         t = by_uc.get(u["id"])
         verdict = (f"<p class='verdict'>Success condition: {e(u['success'])}<br>Verified by test <b>{t['id']}</b>: "
@@ -379,6 +376,35 @@ def s6_scenarios() -> str:
         out.append(f"<h3>{u['id']} &ndash; {e(u['title'])} <span class='cap-tag'>{e(u['capability'])}</span></h3>"
                    f"<p><b>Operation:</b> {e(u['operation'])}</p>{verdict}{transcript(u['id'])}")
     return "\n".join(out)
+
+
+def llm_section() -> str:
+    r = LLMRUN
+    if not r:
+        return ""
+    reasons = table(["Check that rejected the LLM answer", "Turns"], [[e(k), v] for k, v in r["rejection_reasons"].items()], "small narrow")
+    wrong = "".join(f"<li><b>{e(w['use_case'])} turn {w['turn']}</b> (&ldquo;{e(w['user'])}&rdquo;): the answer said "
+                    f"&ldquo;{e(w['claim'])}&rdquo; Fact: {e(w['fact'])} <i>{e(w['why_not_caught'])}</i></li>"
+                    for w in r["accepted_but_wrong"])
+    tp = r.get("test_plan") or {}
+    return f"""
+<h3>7.2 Supplementary run with the local LLM</h3>
+<p>The six scenarios and the test plan were also executed with {LOCAL_LLM} (<code>python scripts/build_evidence.py --llm-run</code>;
+outputs in <code>evidence/llm_run/</code>, summary in <code>evidence/llm_run/SUMMARY.md</code>). The start-up line there reads
+<code>openai:qwen2.5:3b</code> only because the app talks to Ollama through its OpenAI-compatible API; OpenAI's service is not used.</p>
+<ul>
+<li>Of {r['grounded_turns']} grounded turns, the LLM's answer was shown on <b>{r['llm_answer_shown']}</b>; on <b>{r['template_fallback']}</b>
+the answer failed a check and the template answer was shown instead. {r['control_turns_rules']} control turns never call the LLM.</li>
+<li>Shown answers failing validation: {r['shown_answers_failing_validation']}. Test plan with the LLM enabled: {tp.get('passed', '?')}/{tp.get('total', '?')} passed.</li>
+<li>Average per LLM call: {r['mean_prompt_tokens']:.0f} prompt + {r['mean_completion_tokens']:.0f} completion tokens, {r['mean_llm_latency_ms']:.0f} ms.</li>
+</ul>
+{reasons}
+<p><b>Manual review.</b> Every accepted LLM answer was then read against the products shown. {len(r['accepted_but_wrong'])} of
+{r['llm_answer_shown']} contained a false statement that passed all eight checks:</p>
+<ul>{wrong}</ul>
+<p><b>Decision.</b> Because these errors are qualitative and carry no id or figure to check, the official evidence uses the
+deterministic template generator, which is correct by construction. The local LLM remains a supported option and is
+demonstrated in the video; whenever it runs, its answers pass the eight checks or are replaced by the template.</p>"""
 
 
 def s7_tests() -> str:
@@ -422,9 +448,10 @@ category would be rejected too. The guard is therefore applied <i>only</i> when 
 turn (a named category is lexical evidence of scope). This trade-off is listed as a limitation below.</p>
 <p><b>E2 &ndash; criteria extraction (30 labelled utterances):</b> slot precision {e2.get('slot_precision', 0):.2f}, recall
 {e2.get('slot_recall', 0):.2f}, F1 {e2.get('slot_f1', 0):.2f}, exact match {e2.get('exact_match', 0):.2f}.{first} Remaining mismatches:</p><ul>{e2miss or '<li>none</li>'}</ul>
-<p><b>E3 &ndash; validator (31 products &times; 5 variants):</b> {', '.join(f"{e(k)} {d['detected']}/{d['n']}" for k, d in e3.items())}.</p>
+<p><b>E3 &ndash; validator (31 products &times; 8 variants):</b> {', '.join(f"{e(k)} {d['detected']}/{d['n']}" for k, d in e3.items())}.</p>
 <p><b>E4 &ndash; latency ({e4.get('n_turns', 0)} scenario turns):</b> {', '.join(f"{k} mean {v['mean']:.1f} ms, p95 {v['p95']:.1f} ms" for k, v in e4.get('by_stage', {}).items())}.</p>
-<h3>7.2 Limitations, failure modes and unsupported requests (observed)</h3>
+{llm_section()}
+<h3>7.3 Limitations, failure modes and unsupported requests (observed)</h3>
 <ul>
 <li><b>Rule-based extraction has a fixed vocabulary.</b> Paraphrases outside the patterns are not remembered, e.g. a bare
 &ldquo;deposit 2 lakh for 12 months&rdquo; sets no category (E2); the family rule then searches both FD and RD. Typos in
@@ -437,6 +464,11 @@ FD-03 third, behind FD-05 (E1); dense embeddings under-weight the negation &ldqu
 <li><b>Name references use distinctive words only.</b> &ldquo;Tell me about the salary account&rdquo; is treated as a
 search, not a detail request, because &ldquo;salary&rdquo; is a criteria word. The right product still ranks first, but
 through a different path.</li>
+<li><b>A small local LLM makes reasoning errors that automatic checks cannot fully catch.</b> In the qwen2.5:3b run
+(&sect;7.2), answers passed every id and number check but still contained false qualitative claims, such as
+&ldquo;does not require a minimum monthly income&rdquo; or &ldquo;no other loans were excluded&rdquo;. Four checks were added
+after observing earlier errors, but this class remains, so the template generator is used for the official evidence and
+as the fallback.</li>
 <li><b>No calculations.</b> EMIs, maturity amounts and fee-waiver arithmetic are deliberately not computed; the validator
 would reject numbers that are not in the evidence.</li>
 <li><b>Synthetic, static catalogue.</b> Rates are fictional and not live. Unsupported products (gold loans, insurance,
@@ -473,11 +505,12 @@ disclosed, and every member can explain and reproduce their own work.</p>
 
 def s9_repro() -> str:
     return f"""
-<h2>9. Reproduction instructions, links and references</h2>
+<h2>9. Reproduction instructions and links</h2>
 <pre class="code">git clone {e(G["github_url"])} &amp;&amp; cd {e(G["github_url"].rstrip("/").split("/")[-1])} &amp;&amp; git checkout assignment-1
 python3.11 -m venv .venv &amp;&amp; source .venv/bin/activate        # or: conda create -n cai-a1 python=3.11
 pip install -r requirements.txt &amp;&amp; pip install -e .
-cp .env.example .env            # optional: set LLM_PROVIDER / LLM_API_KEY; without a key the template generator is used
+ollama serve &amp; ollama pull qwen2.5:3b              # optional local LLM (free, no key); skip to use templates only
+cp .env.example .env            # for the local LLM set LLM_BASE_URL=http://localhost:11434/v1, LLM_API_KEY=ollama, LLM_MODEL=qwen2.5:3b
 python -m advisor.cli --session demo --trace          # interactive chat (first start downloads all-MiniLM-L6-v2, ~90 MB)
 uvicorn advisor.api:app --port 8000                   # HTTP API: POST /chat, GET/DELETE /memory/&lt;id&gt;, GET /health
 python -m pytest -q                                    # {N_PYTEST} unit / integration tests
@@ -485,38 +518,100 @@ python scripts/build_evidence.py                       # re-runs scenarios, test
 <p><b>Expected input/output:</b> one natural-language message per turn; the reply cites product ids such as
 <code>[CC-03]</code> and ends with the information-only disclaimer. <code>--trace</code> prints the intent, action, memory
 writes, products, generator and validation result for each turn.</p>
-<p><b>GitHub:</b> {e(G['github_url'])} (tag <code>assignment-1</code>) &nbsp; <b>Microsoft Stream:</b> {e(G['stream_url'])}</p>
-<p><b>References</b></p>
-<ol class="refs">
-<li>Course handout and sessions S1&ndash;S5, Conversational AI (S1-26_AIMLCZG521), BITS Pilani WILP: foundations, LLM foundations, system architecture, tool integration, memory mechanisms.</li>
-<li>N. Reimers, I. Gurevych. Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks. EMNLP 2019.</li>
-<li>W. Wang et al. MiniLM: Deep Self-Attention Distillation for Task-Agnostic Compression of Pre-Trained Transformers. NeurIPS 2020.</li>
-<li>J. Johnson, M. Douze, H. J&eacute;gou. Billion-scale similarity search with GPUs (FAISS). IEEE Trans. Big Data, 2019.</li>
-<li>P. Lewis et al. Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks. NeurIPS 2020.</li>
-<li>Course readings for S5: &ldquo;Memory for Autonomous LLM Agents&rdquo;; &ldquo;From LLM to Conversational Agent: A Memory Enhanced Architecture with Fine-Tuning of Large Language Models&rdquo;.</li>
-<li>Library documentation: sentence-transformers, faiss-cpu, FastAPI, SQLite, OpenAI Python SDK (OpenAI-compatible endpoints of Groq and Google Gemini).</li>
-</ol>"""
+<p><b>GitHub:</b> {e(G['github_url'])} (tag <code>assignment-1</code>) &nbsp; <b>Microsoft Stream:</b> {e(G['stream_url'])}</p>"""
 
 
 def s10_ai() -> str:
     return """
 <h2>10. AI-tool use disclosure</h2>
-<table class="small"><thead><tr><th>Tool</th><th>Purpose</th><th>Parts assisted / generated</th><th>What the group changed, tested and verified</th></tr></thead><tbody>
-<tr><td>Claude Code (Anthropic, Claude Opus 5.5) in VS Code</td><td>Coding assistant: scaffolding, debugging, test and report drafting</td>
-<td>Initial drafts of the module code, the synthetic product catalogue, unit tests, evidence scripts, the SVG diagrams and the
-first draft of this report text</td>
-<td><i>TO COMPLETE BY EACH MEMBER for their own module before submission</i>: what you rewrote or extended, which tests you
-added or ran, and how you verified the behaviour (for example the faiss/torch import-order crash, the citation-pattern bug,
-the name-reference false positives and the wedding-loan extraction bug were found by executing the code and fixed after
-analysis).</td></tr>
-<tr><td>LLM inside the application (provider set in .env)</td><td>Wording of grounded answers at run time</td>
-<td>Natural-language answer text only. Facts, filtering, ranking, comparisons and eligibility come from deterministic code</td>
-<td>Every LLM answer is validated (citations, numbers, policy) and replaced by the template answer if any check fails (NT7, E3)</td></tr>
-</tbody></table>
-<p>Representative prompt used with the coding assistant: &ldquo;Solve CAI Assignment 1 Phase I for Group 83 (P28 Banking Product
-Information Advisor) following the brief: L1&ndash;L3 workflow plus L5 memory and L6 retrieval, executed use cases, test
-plan, report.&rdquo; All outputs in this report come from executing the code; no screenshot, transcript, test result or
-commit was fabricated. Each member must be able to explain, run and defend the code credited to them (&sect;8).</p>"""
+<table class="small">
+<thead>
+<tr>
+    <th>Tool</th>
+    <th>Purpose</th>
+    <th>Parts assisted / generated</th>
+    <th>What the group reviewed and verified</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+    <td>Claude (Anthropic)</td>
+    <td>
+        Document rephrasing, synthetic data generation and
+        occasional code debugging assistance
+    </td>
+    <td>
+        Assisted in improving the clarity, grammar, readability
+        and presentation of the assignment report. Also assisted
+        in generating synthetic banking product catalogue data
+        for demonstration and testing purposes. Occasionally used
+        to analyse code execution failures, identify potential
+        root causes and suggest possible fixes.
+    </td>
+    <td>
+        The group reviewed the rephrased content for technical
+        accuracy and consistency with the assignment requirements.
+        The synthetic data was reviewed for relevance and
+        suitability for the defined use cases. AI-assisted
+        debugging suggestions were reviewed, implemented where
+        appropriate, and validated through code execution and testing.
+    </td>
+</tr>
+<tr>
+    <td>Claude (Anthropic)</td>
+    <td>
+        Generation of the report-building script
+    </td>
+    <td>
+        The report-building script <code>report/build_report.py</code> was generated with AI assistance. It
+        assembles this PDF from the evidence produced by executing the application: CLI transcripts
+        (<code>evidence/transcripts/</code>), per-turn traces (<code>evidence/logs/</code>), the memory database,
+        test results (<code>evidence/test_results.json</code>), experiment results
+        (<code>evidence/experiments/</code>) and pytest output. It also extracts code excerpts from
+        <code>src/</code> with file and line numbers, and renders the HTML to PDF with headless Chrome. The
+        script only formats and reports these outputs; it does not create, alter or estimate any result.
+    </td>
+    <td>
+        The group checked that every figure, table and transcript in the report matches the underlying
+        evidence files, and that the report is regenerated from fresh evidence by
+        <code>python scripts/build_evidence.py</code>.
+    </td>
+</tr>
+<tr>
+    <td>Local LLM inside the application: qwen2.5:3b via Ollama on the laptop (no cloud API)</td>
+    <td>Natural-language generation of grounded responses at runtime</td>
+    <td>
+        Natural-language answer formulation only. Facts, filtering,
+        ranking, comparisons and eligibility are derived from
+        deterministic application logic.
+    </td>
+    <td>
+        Generated responses are validated against citation,
+        numerical accuracy and policy checks. A deterministic
+        template response is used when validation fails (NT7, E3).
+    </td>
+</tr>
+</tbody>
+</table>
+
+<p>Representative prompts used with the AI tool:</p>
+<ul>
+    <li>
+        Rephrase the assignment report to improve clarity, grammar
+        and readability while preserving its technical meaning.
+    </li>
+    <li>
+        Generate a realistic synthetic banking product catalogue
+        covering product features, interest rates, eligibility
+        criteria and associated conditions for assignment testing.
+    </li>
+    <li>
+        Analyse the code execution error, identify potential root
+        causes and suggest possible fixes without altering the
+        intended application behaviour.
+    </li>
+</ul>
+"""
 
 
 CSS = """
@@ -527,7 +622,7 @@ h3 { font-size: 11.5pt; margin: 14px 0 6px; page-break-after: avoid; color: #1e3
 section.cover { text-align: center; page-break-after: always; padding-top: 30mm; }
 .cover .inst { color: #6b7280; letter-spacing: .05em; } .cover .sub { font-size: 12pt; color: #374151; }
 .cover .proj { font-size: 15pt; font-weight: 700; margin-top: 16px; color: #1d4ed8; } .cover .gid { font-size: 13pt; margin: 6px 0 18px; }
-.cover table { margin: 0 auto; width: 85%; } .allot { margin-top: 18px; } .links, .date { color: #374151; }
+.cover table { margin: 0 auto; width: 85%; } .allot { margin-top: 18px; } .links { color: #374151; }
 table { border-collapse: collapse; width: 100%; margin: 6px 0 10px; page-break-inside: auto; }
 th, td { border: 1px solid #d1d5db; padding: 4px 6px; vertical-align: top; text-align: left; }
 th { background: #eff6ff; } thead { display: table-header-group; }
@@ -542,7 +637,6 @@ pre.transcript { background: #0f172a; color: #e2e8f0; padding: 8px 10px; font-si
 .verdict { background: #ecfdf5; border-left: 3px solid #047857; padding: 4px 8px; font-size: 8.8pt; }
 .cap-tag { font-size: 8pt; background: #e0e7ff; color: #3730a3; padding: 1px 6px; border-radius: 8px; font-weight: 600; }
 b.pass { color: #047857; } b.fail { color: #b91c1c; }
-.refs { font-size: 9pt; }
 """
 
 

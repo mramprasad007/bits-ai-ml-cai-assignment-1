@@ -1,0 +1,48 @@
+#### UC5 run 1/2 | 2026-12-04T17:02:17 | $ python -m advisor.cli --session UC5 --trace | exit code 0
+Loading catalogue, embedding model and memory ...
+Banking Product Information Advisor | session 'UC5' | 31 products, 155 chunks | LLM openai:qwen2.5:3b | ready in 4866 ms
+Type /help for examples, /quit to exit.
+
+You: I am 62 years old and retired. Show me fixed deposits for 12 months
+Advisor: [FD-04] Kestrel Senior Citizen Plus Fixed Deposit (Kestrel Bank, fixed deposit) - Fits with a senior citizen rate of 7.60% p.a. for 1 year.
+
+[FD-01] Meridian Regular Fixed Deposit (Meridian Bank, fixed deposit) - Fits with a senior citizen bonus rate of 7.30% p.a. for 12 months.
+
+Information only, from a synthetic product catalogue; this is not financial advice.
+[trace] intent=search action=retrieve_and_recommend memory: +category=fixed_deposit, +age=62, +senior_citizen=True, +tenure_months=12, +preferences=['senior'] | products=['FD-04', 'FD-01', 'FD-03'] | generator=llm validation=ok | 9265 ms
+
+Session saved. Bye!
+
+#### UC5 run 2/2 | 2026-12-04T17:02:41 | $ python -m advisor.cli --session UC5 --trace | exit code 0
+Loading catalogue, embedding model and memory ...
+Banking Product Information Advisor | session 'UC5' | 31 products, 155 chunks | LLM openai:qwen2.5:3b | ready in 4892 ms
+Type /help for examples, /quit to exit.
+
+You: hi
+Advisor: Welcome back! I still remember your criteria (looking for: fixed deposit; age: 62; tenure: 12 months; preferences: senior). What would you like to look at?
+[trace] intent=greeting action=greet memory: none | products=- | generator=rules validation=n/a | 6 ms
+
+You: Which one pays the highest interest?
+Advisor: - Kestrel Senior Citizen Plus Fixed Deposit [FD-04]: Pays 7.60% p.a. for senior citizens aged 60 and above.
+- Meridian Regular Fixed Deposit [FD-01]: Pays 7.30% p.a. for senior citizens aged 60 and above.
+
+Kestrel Senior Citizen Plus Fixed Deposit pays the highest interest at 7.60% p.a. for a 12-month tenure, fitting your criteria of looking for a fixed deposit as a senior citizen with a preference for higher rates.
+
+Information only, from a synthetic product catalogue; this is not financial advice.
+[trace] intent=search action=retrieve_and_recommend memory: none | products=['FD-04', 'FD-01', 'FD-03'] | generator=llm validation=ok | 13125 ms
+
+You: What is the premature withdrawal penalty on the first one?
+Advisor: Kestrel Senior Citizen Plus Fixed Deposit (Kestrel Bank, fixed deposit) [FD-04]:
+- Fees: Premature withdrawal penalty of 0.5% for senior citizens. No other charges.
+- Features: Monthly, quarterly or cumulative interest payout. Interest credited directly to any bank account. Loan against deposit up to 90%. Free health check-up voucher once a year with a partner hospital.
+Information only, from a synthetic product catalogue; this is not financial advice.
+[trace] intent=detail action=answer_about_products (ordinal) memory: none | products=['FD-04'] | generator=template validation=ok | 3620 ms
+
+You: what do you remember?
+Advisor: Here is what I remember:
+- Criteria: looking for: fixed deposit; age: 62; tenure: 12 months; preferences: senior
+- Last options I showed you: 1. Kestrel Senior Citizen Plus Fixed Deposit [FD-04], 2. Meridian Regular Fixed Deposit [FD-01], 3. Kestrel Flexi Sweep Fixed Deposit [FD-03]
+Say "forget my income" (or any criterion) or "start over" to change this.
+[trace] intent=show_memory action=read_memory memory: none | products=- | generator=rules validation=n/a | 1 ms
+
+Session saved. Bye!

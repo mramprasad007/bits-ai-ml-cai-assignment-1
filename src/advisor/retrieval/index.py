@@ -14,11 +14,17 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import time
 from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
+
+# The app only needs PyTorch. If TensorFlow / Keras 3 is also installed, transformers tries to import it and fails
+# ("Keras 3 is not yet supported"), so the TensorFlow and Flax backends are switched off before transformers loads.
+os.environ.setdefault("USE_TF", "0")
+os.environ.setdefault("USE_FLAX", "0")
 
 # Import order matters on macOS: torch and faiss-cpu each bundle their own OpenMP runtime (libomp). Loading faiss
 # first and torch second crashes the process with a segmentation fault (exit 139) on the first encode() call.

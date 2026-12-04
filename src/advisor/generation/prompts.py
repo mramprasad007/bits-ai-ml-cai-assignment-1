@@ -6,9 +6,12 @@ Owner: Nikitha Raj (2024ac05644)
 
 from __future__ import annotations
 
+import re
+
 from advisor.generation.facts import headline, key_facts
 from advisor.retrieval.ingest import Chunk
 
+CITATION_RE = re.compile(r"\s*\[[A-Z]{2,3}-\d{2}\]")
 DISCLAIMER = "Information only, from a synthetic product catalogue; this is not financial advice."
 
 SYSTEM_PROMPT = f"""You are the Banking Product Information Advisor, a conversational assistant that explains retail
@@ -17,7 +20,8 @@ from a fixed product catalogue.
 
 Rules you must follow:
 1. Use ONLY the facts in the EVIDENCE block. Never use outside knowledge about real banks, rates or fees.
-2. Cite every product you mention with its id in square brackets, e.g. [CC-03]. Mention only products in EVIDENCE.
+2. Cite every product you mention with its id in square brackets, e.g. [CC-03]. Mention and cite ONLY the products
+   listed in EVIDENCE - never products from RECENT CONVERSATION or SYSTEM NOTES.
 3. Copy numbers (rates, fees, incomes, tenures) exactly as written in EVIDENCE. Do not compute EMIs, totals or
    returns, and do not round.
 4. If the evidence does not answer the question, say so plainly and suggest what the user could ask instead.
@@ -52,7 +56,8 @@ def evidence_block(products: list[dict], evidence: dict[str, list[tuple[Chunk, f
 
 def build_messages(task: str, user_text: str, products: list[dict], evidence: dict, profile: dict,
                    profile_summary: str, history: list[dict], notes: list[str] | None = None) -> list[dict]:
-    hist = "\n".join(f"{h['role']}: {h['text'][:300]}" for h in history) or "(no earlier turns)"
+    # earlier answers are context only: their [ID] citations are removed so they are not re-cited by mistake
+    hist = "\n".join(f"{h['role']}: {CITATION_RE.sub('', h['text'])[:300]}" for h in history) or "(no earlier turns)"
     note_txt = "\n".join(f"- {n}" for n in (notes or [])) or "- none"
     user_msg = (
         f"REMEMBERED USER CRITERIA: {profile_summary}\n\n"

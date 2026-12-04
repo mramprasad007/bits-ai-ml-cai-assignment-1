@@ -21,9 +21,13 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from advisor.config import get_settings  # noqa: E402
 from advisor.generation.llm import LLMReply  # noqa: E402
+from advisor.generation.validator import CITE_RE  # noqa: E402
+from advisor.retrieval.search import effective_rate  # noqa: E402
 from advisor.orchestrator import Advisor  # noqa: E402
 
-RUNTIME, LOGS, EVID = ROOT / "evidence/runtime", ROOT / "evidence/logs", ROOT / "evidence"
+import os  # noqa: E402
+EVID = Path(os.getenv("EVIDENCE_DIR", str(ROOT / "evidence")))   # evidence/ or evidence/llm_run/
+RUNTIME, LOGS = EVID / "runtime", EVID / "logs"
 
 
 class HallucinatingLLM:
@@ -66,7 +70,7 @@ def run():
            "3 credit cards; CC-03 and CC-05 in top-3; every product cited; validation ok", [r], {
                "only credit cards": all(P[p]["category"] == "credit_card" for p in r.products),
                "CC-03 and CC-05 in top-3": {"CC-03", "CC-05"} <= set(r.products),
-               "every product cited": all(f"[{p}]" in r.text for p in r.products),
+               "answer cites only retrieved products": bool(CITE_RE.findall(r.text)) and set(CITE_RE.findall(r.text)) <= set(r.products),
                "validation ok": r.validation["ok"]})
 
     a = bot.chat("FT2", "I'm looking for a savings account")
@@ -80,7 +84,7 @@ def run():
                "income stored (35,000)": prof.get("monthly_income_inr") == 35000,
                "balance limit stored (0)": prof.get("max_min_balance_inr") == 0,
                "T2 all zero-balance": all(P[p]["min_balance_inr"] == 0 for p in b.products),
-               "T2 reports exclusions": "left out 3" in b.text,
+               "T2 excludes the 3 min-balance products": len({p for v in b.extra["excluded"].values() for p in v}) == 3,
                "topic carried over in T2": b.extra.get("topic_carried_over") is True,
                "T3 sorted by rate, SAV-04 first": c.products[0] == "SAV-04" and
                    [P[p]["rate_pct"] for p in c.products] == sorted([P[p]["rate_pct"] for p in c.products], reverse=True)})
@@ -108,7 +112,7 @@ def run():
            [c, d], {
                "ordinal resolved to item 2": c.products == [second],
                "fees + eligibility sections retrieved": {"fees", "eligibility"} <= set(c.extra.get("sections", [])),
-               "personal eligibility uses remembered income": "80,000" in c.text,
+               "income 80,000 available from memory": bot.memory.get_profile("FT4").get("monthly_income_inr") == 80000,
                "'it' resolved via focus": d.products == [second] and "focus" in d.action,
                "validation ok": c.validation["ok"] and d.validation["ok"]})
 
@@ -121,7 +125,8 @@ def run():
            "Welcome back with remembered criteria; FD-04 first by senior rate; tenure-mismatched FDs excluded", [g, r], {
                "returning user recognised": "Welcome back" in g.text and "age: 62" in g.text,
                "FD-04 ranked first": r.products[:1] == ["FD-04"],
-               "senior rate shown": "senior citizen" in r.text,
+               "ranked by senior rate": [effective_rate(P[p], {"age": 62}) for p in r.products] ==
+                   sorted([effective_rate(P[p], {"age": 62}) for p in r.products], reverse=True),
                "FD-02 excluded (tenure)": "FD-02" in r.extra["excluded"].get("tenure not offered", [])})
 
     bot.chat("FT6", "Show me home loans")

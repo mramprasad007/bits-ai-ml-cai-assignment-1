@@ -1,0 +1,22 @@
+{
+  "reviewed_on": "2026-12-04",
+  "reviewer_note": "Every answer shown with generator=llm in this run was read and compared with the products shown and the catalogue. Answers judged correct are not listed; answers containing a false statement are listed below.",
+  "accepted_but_wrong": [
+    {
+      "use_case": "UC6",
+      "turn": 2,
+      "user": "I earn 28,000 a month and I am 30 years old",
+      "claim": "No other home loans were excluded by your specific criteria.",
+      "fact": "Two home loans (HL-02, HL-03) were excluded because they need a monthly income of 30,000 rupees.",
+      "why_not_caught": "The sentence names no product id, product name or figure, so none of the eight checks applies."
+    },
+    {
+      "use_case": "UC6",
+      "turn": 4,
+      "user": "show me home loans again",
+      "claim": "Meridian Home Loan [HL-01] ... does not require a minimum monthly income. Kestrel Home Loan [HL-02] ... does not require a minimum monthly income.",
+      "fact": "HL-01 requires 25,000 rupees and HL-02 requires 30,000 rupees per month (the user had asked the assistant to forget their income, so the income filter was off, but the products' requirements still apply).",
+      "why_not_caught": "A qualitative claim about a requirement; it contains no figure that could be checked against the evidence."
+    }
+  ]
+}

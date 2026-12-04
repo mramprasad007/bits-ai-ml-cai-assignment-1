@@ -1,6 +1,6 @@
-#### UC3 run 1/1 | 2026-12-01T08:55:18 | $ python -m advisor.cli --session UC3 --trace | exit code 0
+#### UC3 run 1/1 | 2026-12-04T17:14:52 | $ python -m advisor.cli --session UC3 --trace | exit code 0
 Loading catalogue, embedding model and memory ...
-Banking Product Information Advisor | session 'UC3' | 31 products, 155 chunks | template generator (no LLM key) | ready in 4554 ms
+Banking Product Information Advisor | session 'UC3' | 31 products, 155 chunks | template generator (no LLM key) | ready in 5137 ms
 Type /help for examples, /quit to exit.
 
 You: Show me credit cards with cashback on online shopping
@@ -10,7 +10,7 @@ Advisor: Based on what you've told me (looking for: credit card; preferences: ca
 3. Kestrel Everyday Rewards Credit Card (Kestrel Bank, credit card) [CC-07] - A lifestyle rewards card with accelerated points on groceries, dining and movies, plus a few domestic lounge visits each year. (Annual fee: 999 rupees; Joining fee: 999 rupees; Minimum monthly income: 35,000 rupees)
 You can ask "compare the first two", "what are the fees of the second one?" or add more criteria.
 Information only, from a synthetic product catalogue; this is not financial advice.
-[trace] intent=search action=retrieve_and_recommend memory: +category=credit_card, +preferences=['cashback', 'online_shopping'] | products=['CC-08', 'CC-02', 'CC-07'] | generator=template validation=ok | 28 ms
+[trace] intent=search action=retrieve_and_recommend memory: +category=credit_card, +preferences=['cashback', 'online_shopping'] | products=['CC-08', 'CC-02', 'CC-07'] | generator=template validation=ok | 41 ms
 
 You: My income is 30,000 a month and I want an annual fee under 800
 Advisor: Based on what you've told me (looking for: credit card; monthly income: 30,000 rupees; annual fee up to 800 rupees; preferences: cashback, online shopping), these products from the catalogue match best:
@@ -20,7 +20,7 @@ Advisor: Based on what you've told me (looking for: credit card; monthly income:
 I left out 3 other product(s) because of your criteria (needs a higher monthly income: CC-07, CC-05, CC-03; annual fee above your limit: CC-07, CC-05, CC-03).
 You can ask "compare the first two", "what are the fees of the second one?" or add more criteria.
 Information only, from a synthetic product catalogue; this is not financial advice.
-[trace] intent=search action=retrieve_and_recommend memory: +monthly_income_inr=30000, +max_annual_fee_inr=800 | products=['CC-08', 'CC-02', 'CC-06'] | generator=template validation=ok | 10 ms
+[trace] intent=search action=retrieve_and_recommend memory: +monthly_income_inr=30000, +max_annual_fee_inr=800 | products=['CC-08', 'CC-02', 'CC-06'] | generator=template validation=ok | 11 ms
 
 You: Compare the first two
 Advisor: | | Kestrel Shopper Cashback Credit Card [CC-08] | Meridian Cashback Credit Card [CC-02] |
@@ -37,6 +37,6 @@ Key differences:
 - [CC-08]: Your stated monthly income of 30,000 rupees meets the minimum of 30,000 rupees.
 - [CC-02]: Your stated monthly income of 30,000 rupees meets the minimum of 25,000 rupees.
 Information only, from a synthetic product catalogue; this is not financial advice.
-[trace] intent=compare action=compare_products (ordinal) memory: none | products=['CC-08', 'CC-02'] | generator=template validation=ok | 8 ms
+[trace] intent=compare action=compare_products (ordinal) memory: none | products=['CC-08', 'CC-02'] | generator=template validation=ok | 10 ms
 
 Session saved. Bye!

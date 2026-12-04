@@ -1,6 +1,6 @@
-#### UC1 run 1/1 | 2026-12-01T08:55:06 | $ python -m advisor.cli --session UC1 --trace | exit code 0
+#### UC1 run 1/1 | 2026-12-04T17:14:39 | $ python -m advisor.cli --session UC1 --trace | exit code 0
 Loading catalogue, embedding model and memory ...
-Banking Product Information Advisor | session 'UC1' | 31 products, 155 chunks | template generator (no LLM key) | ready in 4627 ms
+Banking Product Information Advisor | session 'UC1' | 31 products, 155 chunks | template generator (no LLM key) | ready in 4647 ms
 Type /help for examples, /quit to exit.
 
 You: I want a credit card with airport lounge access for travel
@@ -10,6 +10,6 @@ Advisor: Based on what you've told me (looking for: credit card; preferences: lo
 3. Kestrel Everyday Rewards Credit Card (Kestrel Bank, credit card) [CC-07] - A lifestyle rewards card with accelerated points on groceries, dining and movies, plus a few domestic lounge visits each year. Matches your preference for lounge. (Annual fee: 999 rupees; Joining fee: 999 rupees; Minimum monthly income: 35,000 rupees)
 You can ask "compare the first two", "what are the fees of the second one?" or add more criteria.
 Information only, from a synthetic product catalogue; this is not financial advice.
-[trace] intent=search action=retrieve_and_recommend memory: +category=credit_card, +preferences=['lounge', 'travel'] | products=['CC-05', 'CC-03', 'CC-07'] | generator=template validation=ok | 18 ms
+[trace] intent=search action=retrieve_and_recommend memory: +category=credit_card, +preferences=['lounge', 'travel'] | products=['CC-05', 'CC-03', 'CC-07'] | generator=template validation=ok | 22 ms
 
 Session saved. Bye!

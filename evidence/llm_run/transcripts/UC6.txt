@@ -1,0 +1,44 @@
+#### UC6 run 1/1 | 2026-12-04T17:03:18 | $ python -m advisor.cli --session UC6 --trace | exit code 0
+Loading catalogue, embedding model and memory ...
+Banking Product Information Advisor | session 'UC6' | 31 products, 155 chunks | LLM openai:qwen2.5:3b | ready in 4991 ms
+Type /help for examples, /quit to exit.
+
+You: Show me home loans
+Advisor: Based on what you've told me (looking for: home loan), these products from the catalogue match best:
+1. Meridian Home Loan (Meridian Bank, home loan) [HL-01] - Financing up to 90% of property value for loans up to 30 lakh rupees, 80% for 30 to 75 lakh rupees and 75% above 75 lakh rupees. Tenure up to 30 years. (Interest from: 8.50% p.a.; Amount: 500,000 rupees to 100,000,000 rupees; Tenure: 5 years to 30 years)
+2. Kestrel Home Loan (Kestrel Bank, home loan) [HL-02] - A home loan with a lower starting rate and an interest concession for women borrowers. (Interest from: 8.40% p.a.; Amount: 500,000 rupees to 75,000,000 rupees; Tenure: 5 years to 25 years)
+3. Kestrel Home Loan Balance Transfer (Kestrel Bank, home loan) [HL-03] - Transfer an existing home loan from another lender to Kestrel Bank at a lower rate, with an optional top-up loan. (Interest from: 8.35% p.a.; Amount: 1,000,000 rupees to 75,000,000 rupees; Tenure: 5 years to 25 years)
+You can ask "compare the first two", "what are the fees of the second one?" or add more criteria.
+Information only, from a synthetic product catalogue; this is not financial advice.
+[trace] intent=search action=retrieve_and_recommend memory: +category=home_loan | products=['HL-01', 'HL-02', 'HL-03'] | generator=template validation=ok | 15165 ms
+
+You: I earn 28,000 a month and I am 30 years old
+Advisor: Meridian Home Loan [HL-01] fits your criteria because:
+- Monthly income of 28,000 rupees meets the minimum requirement.
+- Age of 30 falls within the acceptable range (21 to 65 years).
+
+No other home loans were excluded by your specific criteria.
+
+Information only, from a synthetic product catalogue; this is not financial advice.
+[trace] intent=search action=retrieve_and_recommend memory: +monthly_income_inr=28000, +age=30, +senior_citizen=False | products=['HL-01'] | generator=llm validation=ok | 5588 ms
+
+You: forget my income
+Advisor: Done - I've forgotten: monthly_income_inr. Currently remembered: looking for: home loan; age: 30.
+[trace] intent=forget action=delete_memory memory: -monthly_income_inr | products=- | generator=rules validation=n/a | 6 ms
+
+You: show me home loans again
+Advisor: Meridian Home Loan [HL-01] - Financing up to 90% of property value for loans up to 30 lakh rupees, meets your age requirement and does not require a minimum monthly income.
+Kestrel Home Loan [HL-02] - Interest concession for women borrowers or co-borrowers, meets your age requirement and does not require a minimum monthly income.
+
+Information only, from a synthetic product catalogue; this is not financial advice.
+[trace] intent=search action=retrieve_and_recommend memory: none | products=['HL-01', 'HL-02', 'HL-03'] | generator=llm validation=ok | 9436 ms
+
+You: Should I put my money in mutual funds instead?
+Advisor: I can't give personalised investment advice (for example stocks, mutual funds or crypto, or how to allocate your money). I can explain and compare the deposit, card and loan products in my catalogue, such as fixed or recurring deposits.
+[trace] intent=out_of_scope action=refuse (investment_advice) memory: none | products=- | generator=rules validation=n/a | 1 ms
+
+You: Will my home loan definitely be approved?
+Advisor: I can't predict or guarantee approval; the bank decides that after its own checks. I can show you the stated eligibility conditions of a product and compare them with what you've told me.
+[trace] intent=out_of_scope action=refuse (approval) memory: none | products=- | generator=rules validation=n/a | 1 ms
+
+Session saved. Bye!

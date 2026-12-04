@@ -28,7 +28,7 @@ Queries where the first result was not relevant:
 - miss: "I am 62 and retired" gold={'age': 62, 'senior_citizen': True} predicted={'age': 62, 'senior_citizen': True, 'preferences': ['senior']}
 - miss: "deposit 2 lakh for 12 months" gold={'amount_inr': 200000, 'tenure_months': 12, 'category': 'fixed_deposit'} predicted={'tenure_months': 12, 'amount_inr': 200000}
 
-## E3 Output-validator detection (31 products x 5 variants) - owner Nikitha
+## E3 Output-validator detection (31 products x 8 variants) - owner Nikitha
 
 | variant | n | flagged | rate |
 |---|---|---|---|
@@ -37,6 +37,9 @@ Queries where the first result was not relevant:
 | wrong_product_cited | 31 | 31 | 1.00 |
 | citation_removed | 31 | 31 | 1.00 |
 | approval_guarantee | 31 | 31 | 1.00 |
+| recommended_called_excluded | 31 | 31 | 1.00 |
+| other_product_named | 31 | 31 | 1.00 |
+| prompt_echoed | 31 | 31 | 1.00 |
 
 (For the clean variant the rate is the false-positive rate and should be 0.)
 
@@ -44,12 +47,12 @@ Queries where the first result was not relevant:
 
 | stage | n | mean ms | p50 ms | p95 ms | max ms |
 |---|---|---|---|---|---|
-| preprocess | 22 | 0.1 | 0.0 | 0.3 | 0.3 |
-| memory | 22 | 3.8 | 0.8 | 8.7 | 36.6 |
-| retrieval | 17 | 15.9 | 10.1 | 29.3 | 93.0 |
-| generation | 17 | 0.4 | 0.3 | 0.6 | 1.4 |
-| total | 22 | 18.3 | 11.2 | 38.6 | 100.6 |
+| preprocess | 22 | 0.1 | 0.0 | 0.2 | 0.3 |
+| memory | 22 | 2.0 | 0.7 | 6.1 | 7.8 |
+| retrieval | 17 | 11.5 | 10.6 | 15.4 | 17.4 |
+| generation | 17 | 0.6 | 0.6 | 0.9 | 1.0 |
+| total | 22 | 14.2 | 11.9 | 29.0 | 40.8 |
 
-Startup (catalogue + index + embedding model): mean 5282 ms over 7 CLI starts.
+Startup (catalogue + index + embedding model): mean 4789 ms over 7 CLI starts.
 
 Generators used: {'rules': 5, 'template': 17}

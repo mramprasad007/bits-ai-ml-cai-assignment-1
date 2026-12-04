@@ -163,7 +163,9 @@ def e3_validator(products: dict, searcher: ProductSearcher) -> dict:
     from advisor.generation.prompts import evidence_block
     ids = list(products)
     stats = {k: {"n": 0, "detected": 0} for k in ("clean (false-positive check)", "number_changed", "wrong_product_cited",
-                                                  "citation_removed", "approval_guarantee")}
+                                                  "citation_removed", "approval_guarantee",
+                                                  "recommended_called_excluded", "other_product_named", "prompt_echoed")}
+    names = {pid: q["name"] for pid, q in products.items()}
     for i, pid in enumerate(ids):
         p = products[pid]
         ev = searcher.product_evidence("overview fees eligibility", [pid], per_product=3)
@@ -182,11 +184,14 @@ def e3_validator(products: dict, searcher: ProductSearcher) -> dict:
             "wrong_product_cited": clean + f" It is similar to [{other}].",
             "citation_removed": clean.replace(f"[{pid}]", ""),
             "approval_guarantee": clean + " You will definitely get approved.",
+            "recommended_called_excluded": clean + f" However, the {p['name']} was excluded because it does not fit your criteria.",
+            "other_product_named": clean + f" The {products[other]['name']} is another option.",
+            "prompt_echoed": clean + " USER MESSAGE: show me options",
         }
         for kind, text in cases.items():
             if text is None:
                 continue
-            v = validate(text, [pid], ev_text)
+            v = validate(text, [pid], ev_text, task="recommend", catalogue_names=names)
             stats[kind]["n"] += 1
             stats[kind]["detected"] += not v.ok
     for d in stats.values():
@@ -245,7 +250,7 @@ def main() -> None:
            f"- slot precision = {e2['slot_precision']:.2f}, recall = {e2['slot_recall']:.2f}, F1 = {e2['slot_f1']:.2f}, "
            f"exact match = {e2['exact_match']:.2f}", ""]
     md += [f"- miss: \"{r['text']}\" gold={r['gold']} predicted={r['predicted']}" for r in e2["rows"] if not r["exact"]] or ["- no mismatches"]
-    md += ["", "## E3 Output-validator detection (31 products x 5 variants) - owner Nikitha", "",
+    md += ["", "## E3 Output-validator detection (31 products x 8 variants) - owner Nikitha", "",
            "| variant | n | flagged | rate |", "|---|---|---|---|"]
     md += [f"| {k} | {d['n']} | {d['detected']} | {d['rate']:.2f} |" for k, d in e3.items()]
     md += ["", "(For the clean variant the rate is the false-positive rate and should be 0.)", "",

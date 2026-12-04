@@ -34,3 +34,18 @@ Each of these was found by running the code, not by inspection. Each entry lists
 - **Cause 2.** The recommendation template described products with a chunk from a *different* evidence list than the one given to the validator, so figures like "1,500 rupees" looked ungrounded.
 - **Fix.** The id pattern now accepts 2–3 letters (also in `references.ID_RE`). Templates and the validator now receive the same evidence dict.
 - **Tests.** `test_every_grounded_answer_passes_validation`; E3 measures 0 false positives on 31 clean answers.
+
+### Follow-up (same owner): answers with real ids and real numbers but false claims
+
+- **Symptom.** After switching to the local LLM (Ollama, qwen2.5:3b), two answers passed all four checks but were wrong.
+  - UC2: "Meridian Salary Account [SAV-03] ... requires 25,000 which does not fit your income of 35,000". SAV-03 was a shown result, and 35,000 is above 25,000.
+  - UC5: "Kestrel Flexi Sweep Fixed Deposit was excluded" for tenure. It was result #3 and offers 12 months.
+- **Cause.** The validator checked *what* was cited and *which* numbers appeared, not what was claimed about them. A product named without an `[ID]` was not checked at all.
+- **Fix.** Two new checks in `validate()`.
+  - `names_in_evidence`: a catalogue product mentioned by name must be one of the evidence products.
+  - `consistent`: for recommendations, every evidence product has already passed the user's filters, so any sentence calling one of them excluded, ineligible or not a fit is a contradiction.
+- **Second round.** Reading every *accepted* answer of the next run found two more errors.
+  - A shown product listed under a separate "Excluded:" header line. Fix: bullets under a negative header inherit it.
+  - "Meridian Cashback [CC-02] … has a higher annual fee". Wrong: 499 is lower than 750. Fix: new `comparisons_true` check. Higher/lower claims about annual fee, joining fee, interest rate or income requirement are compared with the catalogue figures. Comparisons to something outside the answer ("than the regular savings account") are skipped.
+- **Third round.** Two accepted answers ended with prompt text: "…do not name or cite the excluded products" and "USER MESSAGE: …". Fix: new `no_prompt_leak` check, and the exclusion note was reworded so it doesn't read like a line to repeat.
+- **Tests.** All the real wrong answers are regression tests in `tests/test_generation.py`, plus tests that true comparisons in either word order still pass. E3 adds corruption variants for the name and contradiction checks.

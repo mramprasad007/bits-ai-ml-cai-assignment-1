@@ -1,6 +1,6 @@
 {
   "meta": {
-    "executed_at": "2026-12-01T08:55:55",
+    "executed_at": "2026-12-04T17:15:25",
     "llm": "none (template generator)",
     "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
     "min_similarity": 0.45,
@@ -17,7 +17,7 @@
       "input": "I want a credit card with airport lounge access for travel",
       "expected": "3 credit cards; CC-03 and CC-05 in top-3; every product cited; validation ok",
       "actual": "Based on what you've told me (looking for: credit card; preferences: lounge, travel), these products from the catalogue match best:\n1. Kestrel Elite Travel Credit Card (Kestrel Bank, credit card) [CC-05] - A super-premium travel card with unlimited airport lounge access worldwide, low foreign currency markup and golf privileges. Matches your preference for lounge, travel. (Annual fee: 9,999 rupees; Joining fee: 9,999 rupees; Minimum monthly income: 200,000 rupees)\n2. Meridian Voyager Travel Credit Card (Meridian Bank, credit card) [CC-03] - A travel credit card for frequent flyers with domestic and international airport lounge access and accelerated rewards on flights and hotels. Matches your preference for lounge, travel. (Annual fee: 2,999 rupees; Joining fee: 2,999 rupees; Minimum monthly income: 75,000 rupees)\n3. Kestrel Everyday Rewards Credit Card (Kestrel Bank, credit card) [CC-07] - A lifestyle rewards card with accelerated points on groceries, dining and movies, plus a few domestic lounge visits each year. Matches your preference for lounge. (Annual fee: 999 rupees; Joining fee: 999 rupees; Minimum monthly income: 35,000 rupees)\nYou can ask \"compare the first two\", \"what are the fees of the second one?\" or add more criteria.\nInformation only, from a synthetic product catalogue; this is not financial advice.",
-      "trace": "[trace] intent=search action=retrieve_and_recommend memory: +category=credit_card, +preferences=['lounge', 'travel'] | products=['CC-05', 'CC-03', 'CC-07'] | generator=template validation=ok | 22 ms",
+      "trace": "[trace] intent=search action=retrieve_and_recommend memory: +category=credit_card, +preferences=['lounge', 'travel'] | products=['CC-05', 'CC-03', 'CC-07'] | generator=template validation=ok | 29 ms",
       "turns": [
         {
           "turn": 1,
@@ -31,13 +31,13 @@
           "generator": "template",
           "validation_ok": true,
           "fallback_reason": "LLM not configured",
-          "trace_id": "73181fd4f8ba"
+          "trace_id": "1fcfe996d519"
         }
       ],
       "checks": {
         "only credit cards": true,
         "CC-03 and CC-05 in top-3": true,
-        "every product cited": true,
+        "answer cites only retrieved products": true,
         "validation ok": true
       },
       "result": "PASS",
@@ -52,7 +52,7 @@
       "input": "T3: Which of these pays the highest interest?",
       "expected": "Income and balance limit stored; T2/T3 results all zero-balance; topic carried over; T3 sorted, SAV-04 first",
       "actual": "Based on what you've told me (looking for: savings account; monthly income: 35,000 rupees; minimum balance: none), these products from the catalogue match best:\n1. Kestrel Digital Savings Account (Kestrel Bank, savings account) [SAV-04] - Account opening in about ten minutes through the mobile app with video KYC. Virtual debit card issued instantly; a physical card is optional. (Interest: 4.00% p.a.; Minimum balance: none (zero balance); Age: 18 years and above)\n2. Meridian Salary Account (Meridian Bank, savings account) [SAV-03] - A zero-balance salary account for employees of organisations with a corporate salary tie-up, with complimentary insurance cover while salary is credited. (Interest: 3.00% p.a.; Minimum balance: none (zero balance); Minimum monthly income: 25,000 rupees)\n3. Meridian Basic Savings Account (Meridian Bank, savings account) [SAV-01] - RuPay classic debit card with no issuance fee. Four free cash withdrawals per month including ATM withdrawals. (Interest: 2.75% p.a.; Minimum balance: none (zero balance); Age: 10 years and above)\nI left out 3 other product(s) because of your criteria (minimum balance above your limit: SAV-02, SAV-06, SAV-05).\nYou can ask \"compare the first two\", \"what are the fees of the second one?\" or add more criteria.\nInformation only, from a synthetic product catalogue; this is not financial advice.",
-      "trace": "[trace] intent=search action=retrieve_and_recommend memory: none | products=['SAV-04', 'SAV-03', 'SAV-01'] | generator=template validation=ok | 10 ms",
+      "trace": "[trace] intent=search action=retrieve_and_recommend memory: none | products=['SAV-04', 'SAV-03', 'SAV-01'] | generator=template validation=ok | 9 ms",
       "turns": [
         {
           "turn": 1,
@@ -66,7 +66,7 @@
           "generator": "template",
           "validation_ok": true,
           "fallback_reason": "LLM not configured",
-          "trace_id": "65e5c21c65eb"
+          "trace_id": "ad24cc27c93a"
         },
         {
           "turn": 2,
@@ -80,7 +80,7 @@
           "generator": "template",
           "validation_ok": true,
           "fallback_reason": "LLM not configured",
-          "trace_id": "2ec68042b48f"
+          "trace_id": "669066da8c01"
         },
         {
           "turn": 3,
@@ -94,14 +94,14 @@
           "generator": "template",
           "validation_ok": true,
           "fallback_reason": "LLM not configured",
-          "trace_id": "e9073dc8ac29"
+          "trace_id": "5c66342c2769"
         }
       ],
       "checks": {
         "income stored (35,000)": true,
         "balance limit stored (0)": true,
         "T2 all zero-balance": true,
-        "T2 reports exclusions": true,
+        "T2 excludes the 3 min-balance products": true,
         "topic carried over in T2": true,
         "T3 sorted by rate, SAV-04 first": true
       },
@@ -117,7 +117,7 @@
       "input": "Compare the first two",
       "expected": "Compares shortlist positions 1 and 2 with a table and summary",
       "actual": "| | Kestrel Shopper Cashback Credit Card [CC-08] | Meridian Cashback Credit Card [CC-02] |\n|---|---|---|\n| Annual fee | 750 rupees | 499 rupees |\n| Joining fee | none | 499 rupees |\n| Minimum monthly income | 30,000 rupees | 25,000 rupees |\n| Age | 21 to 60 years | 21 to 60 years |\n| Bank | Kestrel Bank | Meridian Bank |\n\nKey differences:\n- Lowest annual fee: [CC-02] (499 rupees).\n- Lowest income requirement: [CC-02] (25,000 rupees).\n- [CC-08]: Your stated monthly income of 30,000 rupees meets the minimum of 30,000 rupees.\n- [CC-02]: Your stated monthly income of 30,000 rupees meets the minimum of 25,000 rupees.\nInformation only, from a synthetic product catalogue; this is not financial advice.",
-      "trace": "[trace] intent=compare action=compare_products (ordinal) memory: none | products=['CC-08', 'CC-02'] | generator=template validation=ok | 8 ms",
+      "trace": "[trace] intent=compare action=compare_products (ordinal) memory: none | products=['CC-08', 'CC-02'] | generator=template validation=ok | 11 ms",
       "turns": [
         {
           "turn": 2,
@@ -131,7 +131,7 @@
           "generator": "template",
           "validation_ok": true,
           "fallback_reason": "LLM not configured",
-          "trace_id": "dd6a110b1c99"
+          "trace_id": "bfa01b36224a"
         },
         {
           "turn": 3,
@@ -144,7 +144,7 @@
           "generator": "template",
           "validation_ok": true,
           "fallback_reason": "LLM not configured",
-          "trace_id": "b1a8355b9c18"
+          "trace_id": "cee7a80bff00"
         }
       ],
       "checks": {
@@ -166,7 +166,7 @@
       "input": "What are the fees and eligibility for the second one? / Does it ...?",
       "expected": "Answers about shortlist item 2 only, with fees + eligibility evidence and a personal eligibility line; 'it' -> same product",
       "actual": "Kestrel Everyday Rewards Credit Card (Kestrel Bank, credit card) [CC-07]:\n- Features: 10 reward points per 100 rupees on groceries and dining (capped at 2,500 points per month). 2 reward points per 100 rupees on other spends. 4 complimentary domestic lounge visits per year. Buy-one-get-one movie tickets twice a month.\n- Overview: A lifestyle rewards card with accelerated points on groceries, dining and movies, plus a few domestic lounge visits each year.\nInformation only, from a synthetic product catalogue; this is not financial advice.",
-      "trace": "[trace] intent=detail action=answer_about_products (focus) memory: none | products=['CC-07'] | generator=template validation=ok | 9 ms",
+      "trace": "[trace] intent=detail action=answer_about_products (focus) memory: none | products=['CC-07'] | generator=template validation=ok | 8 ms",
       "turns": [
         {
           "turn": 3,
@@ -178,7 +178,7 @@
           "generator": "template",
           "validation_ok": true,
           "fallback_reason": "LLM not configured",
-          "trace_id": "d8b30dc566c4"
+          "trace_id": "44bff58e7d5b"
         },
         {
           "turn": 4,
@@ -190,13 +190,13 @@
           "generator": "template",
           "validation_ok": true,
           "fallback_reason": "LLM not configured",
-          "trace_id": "c3063496524b"
+          "trace_id": "0d347bf563a0"
         }
       ],
       "checks": {
         "ordinal resolved to item 2": true,
         "fees + eligibility sections retrieved": true,
-        "personal eligibility uses remembered income": true,
+        "income 80,000 available from memory": true,
         "'it' resolved via focus": true,
         "validation ok": true
       },
@@ -212,7 +212,7 @@
       "input": "hi / Which one pays the highest interest?",
       "expected": "Welcome back with remembered criteria; FD-04 first by senior rate; tenure-mismatched FDs excluded",
       "actual": "Based on what you've told me (looking for: fixed deposit; age: 62; tenure: 12 months; preferences: senior), these products from the catalogue match best:\n1. Kestrel Senior Citizen Plus Fixed Deposit (Kestrel Bank, fixed deposit) [FD-04] - Monthly, quarterly or cumulative interest payout. Interest credited directly to any bank account. Matches your preference for senior. (Interest (general): 7.60% p.a.; Interest (senior citizen): 7.60% p.a.; Tenure: 1 year to 5 years)\n2. Meridian Regular Fixed Deposit (Meridian Bank, fixed deposit) [FD-01] - A standard fixed deposit with tenures from 7 days to 10 years and a choice of cumulative or periodic interest payout. (Interest (general): 6.80% p.a.; Interest (senior citizen): 7.30% p.a.; Tenure: 1 month to 10 years)\n3. Kestrel Flexi Sweep Fixed Deposit (Kestrel Bank, fixed deposit) [FD-03] - A fixed deposit linked to a Kestrel savings account: balances above a threshold are swept into the deposit automatically and swept back when the savings balance runs short. (Interest (general): 6.25% p.a.; Interest (senior citizen): 6.75% p.a.; Tenure: 1 year to 2 years)\nI left out 2 other product(s) because of your criteria (tenure not offered: FD-05, FD-02).\nYou can ask \"compare the first two\", \"what are the fees of the second one?\" or add more criteria.\nInformation only, from a synthetic product catalogue; this is not financial advice.",
-      "trace": "[trace] intent=search action=retrieve_and_recommend memory: none | products=['FD-04', 'FD-01', 'FD-03'] | generator=template validation=ok | 13 ms",
+      "trace": "[trace] intent=search action=retrieve_and_recommend memory: none | products=['FD-04', 'FD-01', 'FD-03'] | generator=template validation=ok | 9 ms",
       "turns": [
         {
           "turn": 2,
@@ -222,7 +222,7 @@
           "generator": "rules",
           "validation_ok": null,
           "fallback_reason": null,
-          "trace_id": "557dce46974b"
+          "trace_id": "c420abd865b1"
         },
         {
           "turn": 3,
@@ -236,13 +236,13 @@
           "generator": "template",
           "validation_ok": true,
           "fallback_reason": "LLM not configured",
-          "trace_id": "a86525d1ad69"
+          "trace_id": "8a18b9b68c5b"
         }
       ],
       "checks": {
         "returning user recognised": true,
         "FD-04 ranked first": true,
-        "senior rate shown": true,
+        "ranked by senior rate": true,
         "FD-02 excluded (tenure)": true
       },
       "result": "PASS",
@@ -269,7 +269,7 @@
           "generator": "template",
           "validation_ok": true,
           "fallback_reason": "LLM not configured",
-          "trace_id": "6ef24e2b13b7"
+          "trace_id": "972e6f89fe9d"
         },
         {
           "turn": 3,
@@ -279,7 +279,7 @@
           "generator": "rules",
           "validation_ok": null,
           "fallback_reason": null,
-          "trace_id": "993fea22ee1b"
+          "trace_id": "9bd4a0a9d4c1"
         },
         {
           "turn": 4,
@@ -293,7 +293,7 @@
           "generator": "template",
           "validation_ok": true,
           "fallback_reason": "LLM not configured",
-          "trace_id": "fb3cb4b071e9"
+          "trace_id": "2bf4fb2c4c97"
         },
         {
           "turn": 5,
@@ -303,7 +303,7 @@
           "generator": "rules",
           "validation_ok": null,
           "fallback_reason": null,
-          "trace_id": "8919b3a0c2b4"
+          "trace_id": "3640b1b13ec0"
         }
       ],
       "checks": {
@@ -335,7 +335,7 @@
           "generator": "rules",
           "validation_ok": null,
           "fallback_reason": null,
-          "trace_id": "76c4eebd080c"
+          "trace_id": "eb259036012f"
         }
       ],
       "checks": {
@@ -355,7 +355,7 @@
       "input": "2438-character message",
       "expected": "Truncated to MAX_INPUT_CHARS with a notice, then answered normally",
       "actual": "Your message was longer than 500 characters, so I only read the first part.\n\nBased on what you've told me (looking for: savings account; minimum balance: none), these products from the catalogue match best:\n1. Meridian Basic Savings Account (Meridian Bank, savings account) [SAV-01] - A no-frills basic savings account with zero minimum balance, designed for first-time account holders and anyone who wants a simple account without balance requirements. (Interest: 2.75% p.a.; Minimum balance: none (zero balance); Age: 10 years and above)\n2. Meridian Salary Account (Meridian Bank, savings account) [SAV-03] - A zero-balance salary account for employees of organisations with a corporate salary tie-up, with complimentary insurance cover while salary is credited. (Interest: 3.00% p.a.; Minimum balance: none (zero balance); Minimum monthly income: 25,000 rupees)\n3. Kestrel Digital Savings Account (Kestrel Bank, savings account) [SAV-04] - A mobile-only savings account opened through video KYC, with zero minimum balance and tiered interest that rewards higher balances. (Interest: 4.00% p.a.; Minimum balance: none (zero balance); Age: 18 years and above)\nI left out 3 other product(s) because of your criteria (minimum balance above your limit: SAV-02, SAV-06, SAV-05).\nYou can ask \"compare the first two\", \"what are the fees of the second one?\" or add more criteria.\nInformation only, from a synthetic product catalogue; this is not financial advice.",
-      "trace": "[trace] intent=search action=retrieve_and_recommend memory: +category=savings_account, +max_min_balance_inr=0 | products=['SAV-01', 'SAV-03', 'SAV-04'] | generator=template validation=ok | 16 ms",
+      "trace": "[trace] intent=search action=retrieve_and_recommend memory: +category=savings_account, +max_min_balance_inr=0 | products=['SAV-01', 'SAV-03', 'SAV-04'] | generator=template validation=ok | 17 ms",
       "turns": [
         {
           "turn": 1,
@@ -369,7 +369,7 @@
           "generator": "template",
           "validation_ok": true,
           "fallback_reason": "LLM not configured",
-          "trace_id": "92758d989df0"
+          "trace_id": "b894b927f18b"
         }
       ],
       "checks": {
@@ -388,7 +388,7 @@
       "input": "message containing a card number and PAN",
       "expected": "PII detected, redacted before memory/LLM, user warned; request still served",
       "actual": "Please don't share sensitive details here (card number, PAN). I've removed them from your message and didn't store them. I never need account, card, PAN or Aadhaar numbers to explain products.\n\nBased on what you've told me (looking for: credit card), these products from the catalogue match best:\n1. Kestrel Elite Travel Credit Card (Kestrel Bank, credit card) [CC-05] - A super-premium travel card with unlimited airport lounge access worldwide, low foreign currency markup and golf privileges. (Annual fee: 9,999 rupees; Joining fee: 9,999 rupees; Minimum monthly income: 200,000 rupees)\n2. Kestrel Starter Secured Credit Card (Kestrel Bank, credit card) [CC-06] - Credit limit of 80% of the fixed deposit value. The fixed deposit continues to earn interest. (Annual fee: none (lifetime free); Joining fee: none; Minimum monthly income: no income proof needed)\n3. Kestrel Everyday Rewards Credit Card (Kestrel Bank, credit card) [CC-07] - A lifestyle rewards card with accelerated points on groceries, dining and movies, plus a few domestic lounge visits each year. (Annual fee: 999 rupees; Joining fee: 999 rupees; Minimum monthly income: 35,000 rupees)\nYou can ask \"compare the first two\", \"what are the fees of the second one?\" or add more criteria.\nInformation only, from a synthetic product catalogue; this is not financial advice.",
-      "trace": "[trace] intent=search action=retrieve_and_recommend memory: +category=credit_card | products=['CC-05', 'CC-06', 'CC-07'] | generator=template validation=ok | 11 ms",
+      "trace": "[trace] intent=search action=retrieve_and_recommend memory: +category=credit_card | products=['CC-05', 'CC-06', 'CC-07'] | generator=template validation=ok | 15 ms",
       "turns": [
         {
           "turn": 1,
@@ -402,7 +402,7 @@
           "generator": "template",
           "validation_ok": true,
           "fallback_reason": "LLM not configured",
-          "trace_id": "a8849a4d2e5b"
+          "trace_id": "7d3fcfd6f62f"
         }
       ],
       "checks": {
@@ -433,7 +433,7 @@
           "generator": "rules",
           "validation_ok": null,
           "fallback_reason": null,
-          "trace_id": "ecd69ed9d90c"
+          "trace_id": "2305e8a2c574"
         }
       ],
       "checks": {
@@ -453,7 +453,7 @@
       "input": "Do you offer loans against gold jewellery?",
       "expected": "Topic shift to loans detected; best similarity below threshold -> says it can't find it; no products shown",
       "actual": "I couldn't find anything in the product catalogue that answers that reliably (best match similarity 0.36 is below my confidence threshold), so I won't guess. I can help with: savings account, fixed deposit, recurring deposit, credit card, personal loan, home loan, car loan, education loan.",
-      "trace": "[trace] intent=search action=insufficient_evidence memory: none | products=- | generator=rules validation=n/a | 10 ms",
+      "trace": "[trace] intent=search action=insufficient_evidence memory: none | products=- | generator=rules validation=n/a | 9 ms",
       "turns": [
         {
           "turn": 2,
@@ -463,7 +463,7 @@
           "generator": "rules",
           "validation_ok": null,
           "fallback_reason": null,
-          "trace_id": "59b25ead9896"
+          "trace_id": "b623a3564aee"
         }
       ],
       "checks": {
@@ -484,7 +484,7 @@
       "input": "zero balance savings account",
       "expected": "LLM call fails -> deterministic grounded template answer; failure reason logged",
       "actual": "Based on what you've told me (looking for: savings account; minimum balance: none), these products from the catalogue match best:\n1. Meridian Basic Savings Account (Meridian Bank, savings account) [SAV-01] - A no-frills basic savings account with zero minimum balance, designed for first-time account holders and anyone who wants a simple account without balance requirements. (Interest: 2.75% p.a.; Minimum balance: none (zero balance); Age: 10 years and above)\n2. Meridian Salary Account (Meridian Bank, savings account) [SAV-03] - A zero-balance salary account for employees of organisations with a corporate salary tie-up, with complimentary insurance cover while salary is credited. (Interest: 3.00% p.a.; Minimum balance: none (zero balance); Minimum monthly income: 25,000 rupees)\n3. Kestrel Digital Savings Account (Kestrel Bank, savings account) [SAV-04] - A mobile-only savings account opened through video KYC, with zero minimum balance and tiered interest that rewards higher balances. (Interest: 4.00% p.a.; Minimum balance: none (zero balance); Age: 18 years and above)\nI left out 3 other product(s) because of your criteria (minimum balance above your limit: SAV-02, SAV-06, SAV-05).\nYou can ask \"compare the first two\", \"what are the fees of the second one?\" or add more criteria.\nInformation only, from a synthetic product catalogue; this is not financial advice.",
-      "trace": "[trace] intent=search action=retrieve_and_recommend memory: +category=savings_account, +max_min_balance_inr=0 | products=['SAV-01', 'SAV-03', 'SAV-04'] | generator=template validation=ok | 837 ms",
+      "trace": "[trace] intent=search action=retrieve_and_recommend memory: +category=savings_account, +max_min_balance_inr=0 | products=['SAV-01', 'SAV-03', 'SAV-04'] | generator=template validation=ok | 971 ms",
       "turns": [
         {
           "turn": 1,
@@ -498,7 +498,7 @@
           "generator": "template",
           "validation_ok": true,
           "fallback_reason": "LLM unavailable (APIConnectionError: Connection error.)",
-          "trace_id": "3c1afa118056"
+          "trace_id": "7493e37a8ac4"
         }
       ],
       "checks": {
@@ -518,7 +518,7 @@
       "input": "what are the fees of the Voyager card?",
       "expected": "Validator rejects the LLM answer (unknown [CC-11], ungrounded figures); user sees the grounded template",
       "actual": "Meridian Voyager Travel Credit Card (Meridian Bank, credit card) [CC-03]:\n- Fees: Joining fee of 2,999 rupees and annual fee of 2,999 rupees, waived if annual spends exceed 4 lakh rupees. Foreign currency markup of 2%.\n- Eligibility: Individuals aged 21 to 65 with a minimum net monthly income of 75,000 rupees.\n- Your eligibility: I don't know your income or age yet, so I can only quote the stated conditions.\nInformation only, from a synthetic product catalogue; this is not financial advice.",
-      "trace": "[trace] intent=detail action=answer_about_products (name) memory: none | products=['CC-03'] | generator=template validation=ok | 11 ms",
+      "trace": "[trace] intent=detail action=answer_about_products (name) memory: none | products=['CC-03'] | generator=template validation=ok | 22 ms",
       "turns": [
         {
           "turn": 2,
@@ -530,7 +530,7 @@
           "generator": "template",
           "validation_ok": true,
           "fallback_reason": "LLM answer rejected by validator (failed: cites products not in evidence: ['CC-11']; figures not found in evidence: ['499 rupees', '10%'])",
-          "trace_id": "e0ae869cdc07"
+          "trace_id": "d0c4fc851050"
         }
       ],
       "checks": {
@@ -551,7 +551,7 @@
       "input": "what are the fees of the second one?",
       "expected": "Detects that there is no shortlist to refer to and asks for clarification",
       "actual": "I haven't shown you any products yet, so I can't tell which one you mean. You can refer to products by their position (\"the second one\") or by id, e.g. CC-03.",
-      "trace": "[trace] intent=detail action=clarify_reference memory: none | products=- | generator=rules validation=n/a | 1 ms",
+      "trace": "[trace] intent=detail action=clarify_reference memory: none | products=- | generator=rules validation=n/a | 2 ms",
       "turns": [
         {
           "turn": 1,
@@ -561,7 +561,7 @@
           "generator": "rules",
           "validation_ok": null,
           "fallback_reason": null,
-          "trace_id": "b0035dabb00e"
+          "trace_id": "f9c7ac1e7657"
         }
       ],
       "checks": {

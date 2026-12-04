@@ -19,9 +19,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from scenarios import USE_CASES  # noqa: E402
 
-OUT = ROOT / "evidence" / "transcripts"
-RUNTIME = ROOT / "evidence" / "runtime"
-LOGS = ROOT / "evidence" / "logs"
+EVIDENCE = Path(os.getenv("EVIDENCE_DIR", str(ROOT / "evidence")))   # evidence/ or evidence/llm_run/
+OUT = EVIDENCE / "transcripts"
+RUNTIME = EVIDENCE / "runtime"
+LOGS = EVIDENCE / "logs"
 
 
 def main() -> None:

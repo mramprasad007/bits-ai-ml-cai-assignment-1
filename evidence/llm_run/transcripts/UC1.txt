@@ -1,0 +1,16 @@
+#### UC1 run 1/1 | 2026-12-04T17:00:15 | $ python -m advisor.cli --session UC1 --trace | exit code 0
+Loading catalogue, embedding model and memory ...
+Banking Product Information Advisor | session 'UC1' | 31 products, 155 chunks | LLM openai:qwen2.5:3b | ready in 4564 ms
+Type /help for examples, /quit to exit.
+
+You: I want a credit card with airport lounge access for travel
+Advisor: [CC-05] Kestrel Elite Travel Credit Card (Kestrel Bank)
+  - Key reason: Unlimited domestic and international lounge access for primary and add-on cardholders
+
+[CC-03] Meridian Voyager Travel Credit Card (Meridian Bank)
+  - Key reason: 8 complimentary domestic lounge visits and 4 international lounge visits per year
+
+Information only, from a synthetic product catalogue; this is not financial advice.
+[trace] intent=search action=retrieve_and_recommend memory: +category=credit_card, +preferences=['lounge', 'travel'] | products=['CC-05', 'CC-03', 'CC-07'] | generator=llm validation=ok | 9592 ms
+
+Session saved. Bye!
