@@ -480,12 +480,24 @@ says &ldquo;forget my preferences&rdquo;; there is no decay.</li>
 </ul>"""
 
 
+def compact_files(files: list[str]) -> str:
+    """Group a member's files by folder: 'src/advisor/memory/ (store, extractor, references)'. The full list stays in
+    group.json and is still used for the commit lookup."""
+    groups: dict[str, list[str]] = {}
+    for f in files:
+        path = Path(f)
+        groups.setdefault(path.parent.as_posix(), []).append(path.stem if path.suffix == ".py" else path.name)
+    parts = [f"{d}/{names[0]}{'.py' if (Path(d) / (names[0] + '.py')).as_posix() in files else ''}" if len(names) == 1
+             else f"{d}/ ({', '.join(names)})" for d, names in groups.items()]
+    return "<br>".join(e(x) for x in parts)
+
+
 def s8_contrib() -> str:
     rows = [[f"{e(m['name'])}" + (" (coordinator)" if m["id"] == G["coordinator_id"] else ""), e(m["id"]), e(m["module"]),
              e(m["video_segment"]), e(m["demo"]),
-             "<span class='mono'>" + "<br>".join(e(f) for f in m["files"]) + "</span><br>Commits: " + member_commits(m)]
+             "<span class='mono'>" + compact_files(m["files"]) + "</span><br>Commits: " + member_commits(m)]
             for m in G["members"]]
-    decl = [[str(i + 1), f"{e(m['name'])}<br>{e(m['id'])}", e(", ".join(Path(f).name for f in m["files"])) +
+    decl = [[str(i + 1), f"{e(m['name'])}<br>{e(m['id'])}", f"<span class='mono'>{compact_files(m['files'])}</span>" +
              f"<br><i>Experiment: {e(m['experiment'])}; review: {e(m['reviews'])}</i>", member_commits(m), "&nbsp;"]
             for i, m in enumerate(G["members"])]
     ch = [[e(m["name"]), e(m["challenge"])] for m in G["members"]]

@@ -51,7 +51,7 @@
       "name": "NIKITHA RAJ",
       "id": "2024ac05644",
       "role": "Grounded generation and output validation",
-      "module": "Prompt construction, OpenAI-compatible LLM client (OpenAI/Groq/Gemini), output validator (citations, numeric grounding, policy), deterministic templates and fallback, test-plan harness",
+      "module": "Prompt construction, LLM client for the local qwen2.5:3b model on Ollama (OpenAI-compatible API, no cloud), output validator with 8 checks (citations, numeric grounding, policy, names, consistency, comparisons, prompt echo), deterministic templates and fallback, test-plan harness and the supplementary local-LLM run",
       "files": ["src/advisor/generation/prompts.py", "src/advisor/generation/llm.py", "src/advisor/generation/validator.py", "src/advisor/generation/generator.py", "src/advisor/generation/templates.py", "src/advisor/generation/facts.py", "tests/test_generation.py", "scripts/run_test_plan.py"],
       "experiment": "E3 validator detection rate on corrupted answers",
       "reviews": "Ram Prasad M - orchestrator module",
