@@ -12,8 +12,7 @@
 > | 0:00–5:15 | **Ram Prasad M** (2025aa05720), coordinator | Intro, repo, architecture, orchestrator (L1–L3), local LLM integration (Ollama), live UC2 + privacy guard |
 > | 5:15–9:15 | **Keerthi Lokesh Sai Arjun** (2025aa05722) | Retrieval (L6): chunking, FAISS, filters, live UC1 + out-of-catalogue |
 > | 9:15–13:15 | **Lanjewar Ruchika Murlidhar** (2025ab05091) | Memory (L5): SQLite, extraction, references, live UC5 restart + forget |
-> | 13:15–17:15 | **Nikitha Raj** (2024ac05644) | Generation + validation: prompt, 8 output checks, fallback, live UC3/UC4 |
-> | 17:15–18:00 | **Ram Prasad M** | Results, limitations, close |
+> | 13:15–18:00 | **Nikitha Raj** (2024ac05644) | Generation + validation: prompt, 8 output checks, fallback, live UC3/UC4; results, limitations, close |
 >
 > Write down the **real** start/end time of each segment after recording. They go into `report/group.json` (`video_segment`), `STREAM_LINK.txt` and `CONTRIBUTIONS.md`.
 
@@ -234,7 +233,7 @@ python -m pytest -q tests/test_memory.py
 
 ---
 
-## Part 4 — Grounded generation and validation (13:15–17:15) · Nikitha
+## Part 4 — Grounded generation and validation, results and close (13:15–18:00) · Nikitha
 
 ### 4a. Introduction and the prompt (13:15–14:05)
 
@@ -284,9 +283,7 @@ python -m pytest -q tests/test_generation.py
 **Say:**
 > "My tests include a fake LLM that invents a fee and a non-existent product: the validator rejects it, and the real fee is shown (that's NT7 in the test plan). NT6 points the app at an LLM endpoint that doesn't exist, and it still answers correctly from templates. All my tests pass."
 
----
-
-## Part 5 — Results and close (17:15–18:00) · Ram
+### 4e. Results and close (17:15–18:00)
 
 **Screen:** `evidence/test_results.md` (summary line), then report §7.3 Limitations.
 
