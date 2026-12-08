@@ -16,7 +16,7 @@ Checks
                           "do not name or cite ...")
   9. disclaimer         - repaired (appended) if missing; never a failure on its own
 
-If any of checks 1-4 fails, the orchestrator discards the LLM answer and uses the deterministic template answer.
+If any of checks 1-8 fails, the generator discards the LLM answer and uses the deterministic template answer.
 
 Owner: Nikitha Raj (2024ac05644)
 """
@@ -153,6 +153,7 @@ def validate(text: str, evidence_ids: list[str], evidence_text: str, user_number
     checks: dict[str, bool] = {}
     issues: list[str] = []
 
+    # 1-2. Citations: at least one, and none pointing outside the evidence.
     cited = CITE_RE.findall(text)
     checks["citation_present"] = bool(cited) or not require_citation or not evidence_ids
     if not checks["citation_present"]:
@@ -163,6 +164,8 @@ def validate(text: str, evidence_ids: list[str], evidence_text: str, user_number
     if unknown:
         issues.append(f"cites products not in evidence: {unknown}")
 
+    # 3. Numeric grounding: only figures with a money / % / lakh unit are checked, so ordinary numbers such as
+    # "2 cards" or a tenure in years do not trigger false failures.
     allowed = allowed_numbers(evidence_text, user_numbers)
     ungrounded = []
     for m in FIG_RE.finditer(text):
@@ -177,10 +180,12 @@ def validate(text: str, evidence_ids: list[str], evidence_text: str, user_number
     if ungrounded:
         issues.append(f"figures not found in evidence: {ungrounded[:5]}")
 
+    # 4. Policy: no approval guarantees or investment advice.
     checks["policy"] = POLICY_RE.search(text) is None
     if not checks["policy"]:
         issues.append("policy violation (approval guarantee / investment advice)")
 
+    # 5. Products named in free text without an [ID] must still be in the evidence.
     catalogue = catalogue or {}
     names = catalogue_names or {pid: prod["name"] for pid, prod in catalogue.items()}
     # remove evidence products' names first (longest first) so "Kestrel Home Loan Balance Transfer" in the evidence
@@ -194,6 +199,7 @@ def validate(text: str, evidence_ids: list[str], evidence_text: str, user_number
     if outside:
         issues.append(f"mentions products not in evidence by name: {outside}")
 
+    # 6. Consistency (recommendations only): a recommended product must not also be described as excluded.
     units = _units(text)
     contradictions = []
     if task == "recommend":
@@ -204,6 +210,8 @@ def validate(text: str, evidence_ids: list[str], evidence_text: str, user_number
     if contradictions:
         issues.append(f"calls recommended products excluded / ineligible: {sorted(set(contradictions))}")
 
+    # 7. Comparisons: for each "higher / lower <attribute>" phrase, the subject is the nearest product mentioned
+    # before the phrase, and it is compared with the "than ..." product or, if none, the other products mentioned.
     false_comparisons = []
     if catalogue and len(evidence_ids) >= 2:
         for sentence, _ in units:
@@ -236,16 +244,20 @@ def validate(text: str, evidence_ids: list[str], evidence_text: str, user_number
     if false_comparisons:
         issues.append(f"comparison contradicts catalogue figures: {false_comparisons[:3]}")
 
+    # 8. Prompt leak: the answer must not echo the prompt's section labels or rules.
     leaks = sorted({m.group(0) for m in PROMPT_LEAK_RE.finditer(text)})
     checks["no_prompt_leak"] = not leaks
     if leaks:
         issues.append(f"echoes prompt text: {leaks[:3]}")
 
+    # 9. Disclaimer: repaired rather than failed. Only the first 40 characters are compared so small wording
+    # changes at the end of the LLM's line still count.
     repaired = text.rstrip()
     checks["disclaimer"] = DISCLAIMER.lower()[:40] in repaired.lower()
     if not checks["disclaimer"]:
         repaired = f"{repaired}\n\n{DISCLAIMER}"
 
+    # The disclaimer is deliberately left out of `ok`: it has already been repaired above.
     ok = all(checks[k] for k in ("citation_present", "citation_valid", "numbers_grounded", "policy",
                                  "names_in_evidence", "consistent", "comparisons_true",
                                  "no_prompt_leak"))
