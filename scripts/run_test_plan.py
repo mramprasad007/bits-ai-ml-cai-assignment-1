@@ -17,7 +17,7 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT / "src"))   # run from a checkout without installing the package
 
 from advisor.config import get_settings  # noqa: E402
 from advisor.generation.llm import LLMReply  # noqa: E402
@@ -26,6 +26,7 @@ from advisor.retrieval.search import effective_rate  # noqa: E402
 from advisor.orchestrator import Advisor  # noqa: E402
 
 import os  # noqa: E402
+# EVIDENCE_DIR lets the same plan write the supplementary local-LLM run to evidence/llm_run/ instead.
 EVID = Path(os.getenv("EVIDENCE_DIR", str(ROOT / "evidence")))   # evidence/ or evidence/llm_run/
 RUNTIME, LOGS = EVID / "runtime", EVID / "logs"
 
@@ -43,6 +44,7 @@ def run():
     RUNTIME.mkdir(parents=True, exist_ok=True)
     LOGS.mkdir(parents=True, exist_ok=True)
     db, trace = RUNTIME / "test_memory.sqlite3", LOGS / "test_traces.jsonl"
+    # Start from an empty memory database and trace file so every run is independent and repeatable.
     for f in (db, trace):
         f.unlink(missing_ok=True)
     s = get_settings(memory_db=db, trace_path=trace)
@@ -51,6 +53,8 @@ def run():
     results = []
 
     def record(tid, kind, uc, capability, context, user_input, expected, responses, checks, note=""):
+        """Store one test case. `checks` maps a readable name to a boolean; the test passes only if all are true.
+        `responses` are the turns that matter for the case; the last one's reply and trace are shown as "actual"."""
         last = responses[-1]
         results.append({
             "id": tid, "type": kind, "use_case": uc, "capability": capability, "context": context,
@@ -64,6 +68,9 @@ def run():
         })
 
     # ------------------------------------------------------------------ functional tests
+    # One test per use case (UC1-UC6). Each uses its own session id ("FT1" ...) so memory never leaks between tests.
+
+    # FT1 / UC1: semantic retrieval on a fresh session, no remembered criteria.
     r = bot.chat("FT1", "I want a credit card with airport lounge access for travel")
     record("FT1", "functional", "UC1", "L6 semantic retrieval", "new session",
            "I want a credit card with airport lounge access for travel",
@@ -73,6 +80,7 @@ def run():
                "answer cites only retrieved products": bool(CITE_RE.findall(r.text)) and set(CITE_RE.findall(r.text)) <= set(r.products),
                "validation ok": r.validation["ok"]})
 
+    # FT2 / UC2: criteria given across turns are stored and then used as filters; T3 has no topic of its own.
     a = bot.chat("FT2", "I'm looking for a savings account")
     b = bot.chat("FT2", "My salary is 35,000 a month and I don't want to maintain a minimum balance")
     c = bot.chat("FT2", "Which of these pays the highest interest?")
@@ -89,6 +97,7 @@ def run():
                "T3 sorted by rate, SAV-04 first": c.products[0] == "SAV-04" and
                    [P[p]["rate_pct"] for p in c.products] == sorted([P[p]["rate_pct"] for p in c.products], reverse=True)})
 
+    # FT3 / UC3: "the first two" must resolve against the shortlist kept in working memory.
     bot.chat("FT3", "Show me credit cards with cashback on online shopping")
     b = bot.chat("FT3", "My income is 30,000 a month and I want an annual fee under 800")
     c = bot.chat("FT3", "Compare the first two")
@@ -101,6 +110,7 @@ def run():
                "fee limit respected in shortlist": all((P[p]["annual_fee_inr"] or 0) <= 800 for p in b.products),
                "validation ok": c.validation["ok"]})
 
+    # FT4 / UC4: an ordinal ("the second one") then a pronoun ("it") must both point at the same product.
     bot.chat("FT4", "I want a credit card with airport lounge access for travel")
     b = bot.chat("FT4", "My income is 80,000 a month")
     c = bot.chat("FT4", "What are the fees and eligibility for the second one?")
@@ -116,6 +126,7 @@ def run():
                "'it' resolved via focus": d.products == [second] and "focus" in d.action,
                "validation ok": c.validation["ok"] and d.validation["ok"]})
 
+    # FT5 / UC5: long-term memory survives an application restart (a second Advisor on the same database).
     bot.chat("FT5", "I am 62 years old and retired. Show me fixed deposits for 12 months")
     bot2 = Advisor(s)                                     # new application instance = restart
     g = bot2.chat("FT5", "hi")
@@ -129,6 +140,7 @@ def run():
                    sorted([effective_rate(P[p], {"age": 62}) for p in r.products], reverse=True),
                "FD-02 excluded (tenure)": "FD-02" in r.extra["excluded"].get("tenure not offered", [])})
 
+    # FT6 / UC6: forgetting a criterion changes the results and is recorded in the audit trail; advice is refused.
     bot.chat("FT6", "Show me home loans")
     b = bot.chat("FT6", "I earn 28,000 a month and I am 30 years old")
     f = bot.chat("FT6", "forget my income")
@@ -146,6 +158,7 @@ def run():
                "investment advice refused": o.action == "refuse (investment_advice)" and not o.products})
 
     # ------------------------------------------------------------------ negative / edge tests
+    # NT1-NT3: input handling (empty, too long, personal data).
     r = bot.chat("NT1", "   \t  ")
     record("NT1", "negative", "-", "input validation", "new session", "(whitespace only)",
            "Rejected with guidance; no retrieval or memory write", [r], {
@@ -160,7 +173,8 @@ def run():
                "still answered": r.intent == "search" and bool(r.products)})
 
     r = bot.chat("NT3", "My card number is 4111 1111 1111 1111 and PAN ABCDE1234F, which card suits me?")
-    stored = [t for (t,) in sqlite3.connect(db).execute("SELECT text FROM turns WHERE session_id='NT3'")]
+    # read the stored turns straight from SQLite to prove the raw values never reached memory
+    stored =[t for (t,) in sqlite3.connect(db).execute("SELECT text FROM turns WHERE session_id='NT3'")]
     record("NT3", "negative", "-", "privacy guard", "new session", "message containing a card number and PAN",
            "PII detected, redacted before memory/LLM, user warned; request still served", [r], {
                "warning shown": "Please don't share sensitive details" in r.text,
@@ -168,6 +182,7 @@ def run():
                "PAN not stored": all("ABCDE1234F" not in t for t in stored),
                "request served": r.intent == "search"})
 
+    # NT4 / NT8: references that can't be resolved must lead to a clarification, never a guess.
     first = bot.chat("NT4", "show me credit cards with no annual fee")
     r = bot.chat("NT4", "compare the fifth one with the first")
     n = len(first.products)
@@ -178,6 +193,7 @@ def run():
                f"states the real shortlist size ({n})": f"only showed {n}" in r.text,
                "no products": not r.products})
 
+    # NT5: a product the catalogue doesn't have; the remembered card category must not hijack the search.
     bot.chat("NT5", "credit card with lounge access")
     r = bot.chat("NT5", "Do you offer loans against gold jewellery?")
     record("NT5", "negative", "-", "L6 retrieval failure (out-of-catalogue)", "credit card remembered",
@@ -187,6 +203,8 @@ def run():
                "searched loan family, not cards": "credit_card" not in r.extra["filters"].get("category", ""),
                "similarity below threshold": r.extra["best_similarity"] < s.min_similarity})
 
+    # NT6: LLM configured but unreachable. A fake key turns the LLM on; port 9 (discard) has no listener, so the
+    # call fails fast and the generator must fall back to the template. The env var is removed right after.
     down = get_settings(memory_db=db, trace_path=trace, llm_api_key="test-key-not-real",
                         llm_provider="openai", llm_timeout_s=3.0)
     import os
@@ -201,6 +219,8 @@ def run():
                "failure reason recorded": (r.fallback_reason or "").startswith("LLM unavailable"),
                "still grounded + valid": r.validation["ok"] and bool(r.products)})
 
+    # NT7: an LLM that answers fluently but wrongly. The validator must reject it and the user must see the
+    # template answer with the real fee.
     bot_bad = Advisor(s, llm=HallucinatingLLM())
     bot_bad.chat("NT7", "credit card with lounge access for travel")
     r = bot_bad.chat("NT7", "what are the fees of the Voyager card?")
@@ -219,6 +239,7 @@ def run():
                "clarify_reference": r.action == "clarify_reference", "no products": not r.products,
                "explains why": "haven't shown you any products" in r.text})
 
+    # ------------------------------------------------------------------ write the evidence files
     meta = {"executed_at": datetime.now().isoformat(timespec="seconds"),
             "llm": f"{s.llm_provider}:{s.resolved_model}" if s.llm_enabled else "none (template generator)",
             "embedding_model": s.embedding_model, "min_similarity": s.min_similarity,

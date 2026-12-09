@@ -1,4 +1,15 @@
-"""Owner: Nikitha Raj (2024ac05644) - prompts, output validation, LLM fallback."""
+"""Owner: Nikitha Raj (2024ac05644) - prompts, output validation, LLM fallback.
+
+Sections:
+  * validator basics       - accepts a grounded answer; rejects invented products / figures, missing citations,
+                             policy violations; treats lakh and comma forms of a number as equal
+  * prompt                 - system rules, evidence and remembered criteria all reach the model
+  * generator              - LLM answer used when valid; template used when the LLM hallucinates or is down
+  * regressions            - real qwen2.5:3b answers that were wrong, each pinned as a test
+
+`searcher` and `products` are fixtures from conftest.py (the real catalogue and index), so evidence is built the
+same way as at runtime.
+"""
 
 from advisor.generation.generator import ResponseGenerator
 from advisor.generation.llm import LLMError, LLMReply
@@ -20,8 +31,11 @@ class StubLLM:
 
 
 def _evidence(searcher, products, ids):
+    # product dicts + their "fees" section as evidence: enough to check fee figures like CC-03's 2,999 rupees
     return [products[i] for i in ids], searcher.product_evidence("fees", ids, sections=["fees"])
 
+
+# ---- validator basics
 
 def test_validator_accepts_grounded_answer(searcher, products):
     prods, ev = _evidence(searcher, products, ["CC-03"])
@@ -31,6 +45,7 @@ def test_validator_accepts_grounded_answer(searcher, products):
 
 
 def test_validator_rejects_hallucinated_product_and_number(searcher, products):
+    # CC-09 is not in the evidence (or the catalogue), and 1,499 is not CC-03's fee
     prods, ev = _evidence(searcher, products, ["CC-03"])
     v = validate("Try [CC-09], fee only 1,499 rupees.", ["CC-03"], evidence_block(prods, ev, {}))
     assert not v.ok
@@ -45,10 +60,13 @@ def test_validator_rejects_missing_citation_and_policy_violations(searcher, prod
 
 
 def test_lakh_and_comma_forms_are_equivalent():
-    v = validate("[FD-02] allows up to 1.5 lakh rupees, i.e. 150,000 rupees.", ["FD-02"],
+    # plain-string evidence is enough here: allowed_numbers only looks at the digits
+    v =validate("[FD-02] allows up to 1.5 lakh rupees, i.e. 150,000 rupees.", ["FD-02"],
                  "[FD-02] ... maximum of 1.5 lakh rupees ... Minimum deposit: 1,000 rupees")
     assert v.checks["numbers_grounded"]
 
+
+# ---- prompt
 
 def test_prompt_contains_rules_evidence_and_memory(searcher, products):
     prods, ev = _evidence(searcher, products, ["CC-03"])
@@ -56,6 +74,8 @@ def test_prompt_contains_rules_evidence_and_memory(searcher, products):
     assert msgs[0]["role"] == "system" and "Use ONLY the facts" in msgs[0]["content"]
     assert "[CC-03]" in msgs[1]["content"] and "80,000" in msgs[1]["content"] and "§fees" in msgs[1]["content"]
 
+
+# ---- generator: one test per branch of ResponseGenerator.grounded (accept / reject / LLM error)
 
 def test_generator_uses_valid_llm_answer(searcher, products):
     prods, ev = _evidence(searcher, products, ["CC-03"])
@@ -85,7 +105,8 @@ def _names(products):
 
 
 def test_rejects_recommended_product_called_excluded(searcher, products):
-    ids = ["SAV-04", "SAV-03", "SAV-01"]
+    # SAV-03 is in the evidence (it passed the filters) but the answer lists it under "Excluded:"
+    ids =["SAV-04", "SAV-03", "SAV-01"]
     ev = searcher.product_evidence("interest", ids, per_product=2)
     text = ("- Kestrel Digital Savings Account [SAV-04]: Pays a higher interest rate of 4.00% p.a.\n"
             "- Meridian Basic Savings Account [SAV-01]: Pays a lower interest rate of 2.75% p.a.\n\nExcluded:\n"
@@ -97,7 +118,8 @@ def test_rejects_recommended_product_called_excluded(searcher, products):
 
 
 def test_rejects_uncited_name_called_excluded(searcher, products):
-    ids = ["FD-04", "FD-01", "FD-03"]
+    # the excluded product is named but not cited, so only the name match can catch it
+    ids =["FD-04", "FD-01", "FD-03"]
     ev = searcher.product_evidence("interest", ids, per_product=2)
     text = ("[FD-04] Kestrel Senior Citizen Plus Fixed Deposit - 7.60% p.a.\n[FD-01] Meridian Regular Fixed Deposit - 7.30% p.a.\n"
             "Kestrel Flexi Sweep Fixed Deposit was excluded as it does not offer the tenure you're looking for.")
@@ -115,7 +137,9 @@ def test_rejects_product_named_outside_evidence(searcher, products):
 
 
 def test_legitimate_exclusion_note_and_longer_names_pass(searcher, products):
-    ids = ["HL-03"]
+    # guards against false positives: "Kestrel Home Loan Balance Transfer" must not count as a mention of the
+    # shorter "Kestrel Home Loan", and an exclusion note that names no evidence product is fine
+    ids =["HL-03"]
     ev = searcher.product_evidence("rate", ids, per_product=2)
     text = ("[HL-03] Kestrel Home Loan Balance Transfer starts at 8.35% p.a. "
             "Two other loans were excluded because they need a higher income.")
@@ -125,7 +149,8 @@ def test_legitimate_exclusion_note_and_longer_names_pass(searcher, products):
 
 
 def _check(searcher, products, ids, text, task="recommend", user=None):
-    ev = searcher.product_evidence("fees features", ids, per_product=3)
+    # passes the full catalogue, which turns on the comparisons_true check
+    ev =searcher.product_evidence("fees features", ids, per_product=3)
     return validate(text, ids, evidence_block([products[i] for i in ids], ev, {}), user or [], task=task,
                     catalogue=products)
 

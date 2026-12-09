@@ -11,6 +11,8 @@ from advisor.retrieval.search import effective_rate, is_senior
 
 
 def money(v: float | int | None) -> str:
+    # Amounts are written as "<n> rupees". The validator's FIG_RE treats "rupees" as a money unit, so every
+    # amount formatted here is covered by the numeric-grounding check.
     if v is None:
         return "n/a"
     return f"{v:,.0f} rupees"

@@ -14,8 +14,15 @@ from advisor.retrieval.search import SearchResult
 
 CATEGORY_MENU = ", ".join(CATEGORY_LABELS.values())
 
+# recommend, detail and compare_summary are the fallback answers passed to ResponseGenerator.grounded: they cite
+# every product as [ID] and end with DISCLAIMER, so they pass the same validator as LLM answers. The other
+# replies (no results, low confidence, clarification, refusals, memory view, greeting, help) are returned by the
+# orchestrator directly and are not validated.
+
 
 def _first_sentences(text: str, n: int = 2) -> str:
+    # Chunk text looks like "<name> (<bank>, <category>) - <section>: <body> Keywords: ..." (see
+    # retrieval/ingest.py): drop the header and the keyword list so only the descriptive sentences are quoted.
     body = text.split(": ", 1)[-1]
     sentences = [s.strip() for s in body.replace("Keywords:", "|").split("|")[0].split(". ") if s.strip()]
     out = ". ".join(sentences[:n])
@@ -23,6 +30,11 @@ def _first_sentences(text: str, n: int = 2) -> str:
 
 
 def recommend(result: SearchResult, profile: dict, evidence: dict[str, list[tuple[Chunk, float]]]) -> str:
+    """Numbered shortlist: one line per hit with a short description, matched preferences and three key facts.
+
+    `evidence` must be the same dict that is passed to the validator, otherwise quoted figures can look
+    ungrounded (see docs/CHALLENGES.md).
+    """
     lines = []
     crit = describe_profile(profile)
     lines.append(f"Based on what you've told me ({crit}), these products from the catalogue match best:")
@@ -35,6 +47,7 @@ def recommend(result: SearchResult, profile: dict, evidence: dict[str, list[tupl
         why = f" Matches your preference for {', '.join(x.replace('_', ' ') for x in h.matched_preferences)}." if h.matched_preferences else ""
         lines.append(f"{i}. {headline(p)} [{p['id']}] - {_first_sentences(desc)}{why} ({fact_txt})")
     if result.excluded:
+        # one product can fail several filters, so count distinct ids rather than summing the reason lists
         n = len({pid for ids in result.excluded.values() for pid in ids})
         reasons = "; ".join(f"{reason}: {', '.join(ids)}" for reason, ids in result.excluded.items())
         lines.append(f"I left out {n} other product(s) because of your criteria ({reasons}).")
@@ -45,6 +58,7 @@ def recommend(result: SearchResult, profile: dict, evidence: dict[str, list[tupl
 
 def detail(products: list[dict], evidence: dict[str, list[tuple[Chunk, float]]], profile: dict,
            include_eligibility: bool) -> str:
+    """Quote the retrieved sections of each referenced product, plus personal eligibility lines when asked."""
     lines = []
     for p in products:
         lines.append(f"{headline(p)} [{p['id']}]:")
@@ -58,6 +72,8 @@ def detail(products: list[dict], evidence: dict[str, list[tuple[Chunk, float]]],
 
 
 def compare_table(products: list[dict], profile: dict) -> str:
+    """Markdown table with one column per product. Rows are the union of every product's key-fact labels, in
+    first-seen order, so products from different categories still line up ("-" where a fact does not apply)."""
     facts = [key_facts(p, profile) for p in products]
     labels: list[str] = []
     for f in facts:
@@ -72,6 +88,9 @@ def compare_table(products: list[dict], profile: dict) -> str:
 
 
 def compare_summary(products: list[dict], profile: dict) -> str:
+    """Short bullet summary shown under the comparison table. The headline difference depends on the category
+    family: fees and income for cards, the user's effective rate for savings and deposits, the starting rate
+    for loans."""
     lines = ["Key differences:"]
     cats = {p["category"] for p in products}
     if len(cats) > 1:
@@ -89,6 +108,7 @@ def compare_summary(products: list[dict], profile: dict) -> str:
     else:
         low = min(products, key=lambda p: p.get("rate_pct") or 1e9)
         lines.append(f"- Lowest starting interest: [{low['id']}] ({low['rate_pct']:.2f}% p.a.).")
+    # personal eligibility lines only when the user has told us their income or age
     for p in products:
         verdict = eligibility_check(p, profile) if profile.get("monthly_income_inr") or profile.get("age") else []
         if verdict:
@@ -98,7 +118,9 @@ def compare_summary(products: list[dict], profile: dict) -> str:
 
 
 def no_results(result: SearchResult, profile: dict) -> str:
-    cat = CATEGORY_LABELS.get(result.applied_filters.get("category", ""), "product")  # "a, b" for families -> "product"
+    """Nothing to recommend. If products matched but every one failed a filter, say why and suggest relaxing a
+    criterion; otherwise say the catalogue has no such product."""
+    cat =CATEGORY_LABELS.get(result.applied_filters.get("category", ""), "product")  # "a, b" for families -> "product"
     if result.excluded:
         reasons = "; ".join(f"{len(ids)} {reason} ({', '.join(ids)})" for reason, ids in result.excluded.items())
         return (f"I found {result.candidates} {cat}(s) in the catalogue, but none meets all of your criteria "
@@ -109,6 +131,7 @@ def no_results(result: SearchResult, profile: dict) -> str:
 
 
 def low_confidence(best: float) -> str:
+    # Shown when the best retrieval similarity is below the configured threshold: refuse rather than guess.
     return ("I couldn't find anything in the product catalogue that answers that reliably "
             f"(best match similarity {best:.2f} is below my confidence threshold), so I won't guess. "
             f"I can help with: {CATEGORY_MENU}.")
@@ -126,6 +149,7 @@ def clarify_reference(error: str) -> str:
 
 
 def out_of_scope(kind: str) -> str:
+    # Each refusal says what the assistant can't do and then what it can do instead.
     msgs = {
         "investment_advice": "I can't give personalised investment advice (for example stocks, mutual funds or "
                              "crypto, or how to allocate your money). I can explain and compare the deposit, card "
@@ -140,6 +164,8 @@ def out_of_scope(kind: str) -> str:
 
 
 def memory_view(profile: dict, shortlist: list[str], products: dict[str, dict], returning: bool) -> str:
+    """Answer to "what do you remember?": the stored criteria (long-term memory) and the last shortlist
+    (working memory), with a hint on how to change them."""
     if not profile and not shortlist:
         return "I don't have anything remembered for this session yet."
     lines = ["Here is what I remember" + (" from our earlier conversation" if returning else "") + ":"]
@@ -176,6 +202,7 @@ def help_text() -> str:
 
 
 def pii_warning(kinds: list[str]) -> str:
+    # `kinds` are the labels from preprocess.PII_PATTERNS; the values were already redacted before this point.
     return (f"Please don't share sensitive details here ({', '.join(kinds)}). I've removed them from your message and "
             "didn't store them. I never need account, card, PAN or Aadhaar numbers to explain products.")
 
