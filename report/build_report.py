@@ -179,7 +179,7 @@ def links_html(sep: str, bold: bool = False) -> str:
     gh, st = filled(G.get("github_url")), filled(G.get("stream_url"))
     lab = (lambda x: f"<b>{x}:</b>") if bold else (lambda x: f"{x}:")
     if gh:
-        parts.append(f"{lab('GitHub')} {e(gh)}")
+        parts.append(f"{lab('GitHub')} {e(gh)} (tag <code>assignment-1</code>)")
     if st:
         parts.append(f"{lab('Microsoft Stream')} {e(st)}")
     return sep.join(parts)
@@ -578,7 +578,7 @@ disclosed, and every member can explain and reproduce their own work.</p>
 def s9_repro() -> str:
     return f"""
 <h2>9. Reproduction instructions and links</h2>
-<pre class="code">git clone {e(G["github_url"])} &amp;&amp; cd {e(G["github_url"].rstrip("/").split("/")[-1])}
+<pre class="code">git clone {e(G["github_url"])} &amp;&amp; cd {e(G["github_url"].rstrip("/").split("/")[-1])} &amp;&amp; git checkout assignment-1
 python3.11 -m venv .venv &amp;&amp; source .venv/bin/activate        # or: conda create -n cai-a1 python=3.11
 pip install -r requirements.txt &amp;&amp; pip install -e .
 ollama serve &amp; ollama pull qwen2.5:3b              # optional local LLM (free, no key); skip to use templates only
