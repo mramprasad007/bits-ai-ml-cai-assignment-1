@@ -30,7 +30,7 @@ b.pass { color: #047857; } b.fail { color: #b91c1c; }
   <div class="gid">Group 83</div>
   <table class="cover-t"><thead><tr><th>Member</th><th>Registration No.</th><th>Role</th></tr></thead><tbody><tr><td>RAM PRASAD M</td><td>2025aa05720</td><td>Coordinator; L1-L3 conversation workflow <b>(coordinator)</b></td></tr><tr><td>KEERTHI LOKESH SAI ARJUN</td><td>2025aa05722</td><td>L6 semantic retrieval</td></tr><tr><td>LANJEWAR RUCHIKA MURLIDHAR</td><td>2025ab05091</td><td>L5 memory</td></tr><tr><td>NIKITHA RAJ</td><td>2024ac05644</td><td>Grounded generation and output validation</td></tr></tbody></table>
   <p class="allot">Project allotment: P = ((A + B + C + D) mod 50) + 1 = ((5720 + 5722 + 5091 + 5644) mod 50) + 1 = (22177 mod 50) + 1 = <b>28</b> &rarr; <b>P28</b></p>
-  <p class="links">GitHub: https://github.com/mramprasad007/bits-ai-ml-cai-assignment-1 (tag <code>assignment-1</code>)<br>Microsoft Stream: https://wilpbitspilaniacin0-my.sharepoint.com/:v:/g/personal/2025aa05720_wilp_bits-pilani_ac_in/IQD6aVrH5R-yQKh-uHhw4JQMARBb2sPaHIk5myFSbTIeezc?e=19E1d8&amp;nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifX0%3D</p>
+  <p class="links">GitHub: https://github.com/mramprasad007/bits-ai-ml-cai-assignment-1<br>Microsoft Stream: https://wilpbitspilaniacin0-my.sharepoint.com/:v:/g/personal/2025aa05720_wilp_bits-pilani_ac_in/IQBuhD7w1M-TS4bk0-ZI0_3yAae1ROxMMDzpVS7yfCk_w3c?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&amp;e=a3Odag</p>
 </section>
 
 <h2>2. Abstract and objective</h2>
@@ -244,7 +244,7 @@ products &times; 3 sections plus 6 history messages, and the answer is capped at
 
 <h2>5. Implementation details with code and evidence</h2>
 <p>Source layout: <code>src/advisor/</code> (orchestrator, preprocess, cli, api, config), <code>memory/</code> (L5),
-<code>retrieval/</code> (L6), <code>generation/</code>: 2,342 lines of application code, plus 80 automated tests. The
+<code>retrieval/</code> (L6), <code>generation/</code>: 2,422 lines of application code, plus 80 automated tests. The
 excerpts below are taken directly from the repository; file and line numbers are given for each one.</p>
 <h3>5.1 L1&ndash;L3 conversation workflow</h3>
 <p><b>Explicit intent rules and goal-directed decision.</b> Rules are ordered by priority. Name-based references are allowed
@@ -354,7 +354,7 @@ only in turns that add no new constraints (see challenge, &sect;8).</p>
     return out</pre>
 <p><b>Prompt and response controls (L2).</b> The LLM sees only the evidence block, the remembered criteria and the last six
 messages:</p>
-<div class="code-cap">src/advisor/generation/prompts.py:17-33 &mdash; <b>SYSTEM_PROMPT</b></div><pre class="code">SYSTEM_PROMPT = f&quot;&quot;&quot;You are the Banking Product Information Advisor, a conversational assistant that explains retail
+<div class="code-cap">src/advisor/generation/prompts.py:24-40 &mdash; <b>SYSTEM_PROMPT</b></div><pre class="code">SYSTEM_PROMPT = f&quot;&quot;&quot;You are the Banking Product Information Advisor, a conversational assistant that explains retail
 banking products (savings accounts, fixed and recurring deposits, credit cards, personal/home/car/education loans)
 from a fixed product catalogue.
 
@@ -373,13 +373,14 @@ Rules you must follow:
 &quot;&quot;&quot;</pre>
 <p><b>Output validation (L3)</b>: eight blocking checks and one repair. If the LLM answer fails, the generator substitutes the
 template answer.</p>
-<div class="code-cap">src/advisor/generation/validator.py:149-252 &mdash; <b>validate</b></div><pre class="code">def validate(text: str, evidence_ids: list[str], evidence_text: str, user_numbers: list[float] | None = None,
+<div class="code-cap">src/advisor/generation/validator.py:149-264 &mdash; <b>validate</b></div><pre class="code">def validate(text: str, evidence_ids: list[str], evidence_text: str, user_numbers: list[float] | None = None,
              require_citation: bool = True, task: str | None = None,
              catalogue_names: dict[str, str] | None = None,
              catalogue: dict[str, dict] | None = None) -&gt; ValidationResult:
     checks: dict[str, bool] = {}
     issues: list[str] = []
 
+    # 1-2. Citations: at least one, and none pointing outside the evidence.
     cited = CITE_RE.findall(text)
     checks[&quot;citation_present&quot;] = bool(cited) or not require_citation or not evidence_ids
     if not checks[&quot;citation_present&quot;]:
@@ -390,6 +391,8 @@ template answer.</p>
     if unknown:
         issues.append(f&quot;cites products not in evidence: {unknown}&quot;)
 
+    # 3. Numeric grounding: only figures with a money / % / lakh unit are checked, so ordinary numbers such as
+    # &quot;2 cards&quot; or a tenure in years do not trigger false failures.
     allowed = allowed_numbers(evidence_text, user_numbers)
     ungrounded = []
     for m in FIG_RE.finditer(text):
@@ -404,10 +407,12 @@ template answer.</p>
     if ungrounded:
         issues.append(f&quot;figures not found in evidence: {ungrounded[:5]}&quot;)
 
+    # 4. Policy: no approval guarantees or investment advice.
     checks[&quot;policy&quot;] = POLICY_RE.search(text) is None
     if not checks[&quot;policy&quot;]:
         issues.append(&quot;policy violation (approval guarantee / investment advice)&quot;)
 
+    # 5. Products named in free text without an [ID] must still be in the evidence.
     catalogue = catalogue or {}
     names = catalogue_names or {pid: prod[&quot;name&quot;] for pid, prod in catalogue.items()}
     # remove evidence products&#x27; names first (longest first) so &quot;Kestrel Home Loan Balance Transfer&quot; in the evidence
@@ -421,6 +426,7 @@ template answer.</p>
     if outside:
         issues.append(f&quot;mentions products not in evidence by name: {outside}&quot;)
 
+    # 6. Consistency (recommendations only): a recommended product must not also be described as excluded.
     units = _units(text)
     contradictions = []
     if task == &quot;recommend&quot;:
@@ -431,6 +437,8 @@ template answer.</p>
     if contradictions:
         issues.append(f&quot;calls recommended products excluded / ineligible: {sorted(set(contradictions))}&quot;)
 
+    # 7. Comparisons: for each &quot;higher / lower &lt;attribute&gt;&quot; phrase, the subject is the nearest product mentioned
+    # before the phrase, and it is compared with the &quot;than ...&quot; product or, if none, the other products mentioned.
     false_comparisons = []
     if catalogue and len(evidence_ids) &gt;= 2:
         for sentence, _ in units:
@@ -445,15 +453,7 @@ template answer.</p>
                 than = re.match(r&quot;\s*than\s+([^.;:!?]*)&quot;, sentence[m.end():], re.IGNORECASE)
                 if than:
                     # explicit comparison point: check it only if it is a product in this answer, otherwise the
-                    # claim is about something else (e.g. catalogue text &quot;than the regular savings account&quot;)
-                    others = [p for p in evidence_ids if p != subject and _position(than.group(1), p, names.get(p, p)) &gt;= 0]
-                    if not others:
-                        continue
-                else:
-                    others = [p for _, p in mentioned if p != subject] or [p for p in evidence_ids if p != subject]
-                value = (catalogue.get(subject) or {}).get(attr)
-                other_values = [(catalogue.get(o) or {}).get(attr) for o in others]
-    # ... 24 more lines in src/advisor/generation/validator.py</pre>
+    # ... 36 more lines in src/advisor/generation/validator.py</pre>
 <h3>5.2 Capability 1 &ndash; L5 memory</h3>
 <p>Write path: rule-based extraction (income normalised to monthly rupees, age vs. tenure disambiguation, limits,
 preferences). Store: upsert with set-union for preferences and an audit row per change. Read path: profile filters,
@@ -962,7 +962,7 @@ says &ldquo;forget my preferences&rdquo;; there is no decay.</li>
 </ul>
 
 <h2>8. Contribution matrix, repository references and video timestamps</h2>
-<table class="small"><thead><tr><th>Member</th><th>Registration No.</th><th>Technical contribution</th><th>Video timestamp</th><th>Demonstrated component</th><th>Repository evidence</th></tr></thead><tbody><tr><td>RAM PRASAD M (coordinator)</td><td>2025aa05720</td><td>Orchestrator: input preprocessing and validation, intent rules, goal/action loop, topic carry-over, trace logging, CLI and FastAPI; local LLM integration: Ollama + qwen2.5:3b setup, the LLM client (OpenAI-compatible API on localhost), .env configuration, the supplementary local-LLM run and its manual review</td><td>00:00-18:00</td><td>Startup, repo tour, local LLM setup (Ollama), UC2 multi-turn run, privacy guard and empty input, trace line explanation</td><td><span class='mono'>src/advisor/ (orchestrator, preprocess, cli, api, config)<br>tests/ (test_orchestrator, test_preprocess, test_api)<br>scripts/ (run_scenarios, build_evidence, summarize_llm_run)<br>src/advisor/generation/llm.py<br>evidence/llm_run/review.json<br>./.env.example</span><br>Commits: f87a95f</td></tr><tr><td>KEERTHI LOKESH SAI ARJUN</td><td>2025aa05722</td><td>Catalogue ingestion and section chunking, sentence-transformer embeddings, FAISS index persistence, memory-aware filtered search, follow-up evidence selection</td><td></td><td>Index build, UC1 retrieval, filtered search with exclusion reasons, NT5 out-of-catalogue refusal, E1 results</td><td><span class='mono'>src/advisor/retrieval/ (ingest, index, search)<br>data/catalogue/products.json<br>tests/test_retrieval.py</span></td></tr><tr><td>LANJEWAR RUCHIKA MURLIDHAR</td><td>2025ab05091</td><td>SQLite memory store (criteria profile, audit trail, working state, dialogue turns), rule-based criteria extraction, reference resolution (ordinal / id / name / pronoun)</td><td></td><td>UC5 cross-session memory (two process runs), UC6 forget, memory DB inspection, E2 results</td><td><span class='mono'>src/advisor/memory/ (store, extractor, references)<br>tests/test_memory.py</span></td></tr><tr><td>NIKITHA RAJ</td><td>2024ac05644</td><td>Prompt construction for the local LLM, output validator with 8 checks (citations, numeric grounding, policy, names, consistency, comparisons, prompt echo), grounded generator with template fallback, deterministic templates, test-plan harness</td><td></td><td>UC3/UC4 comparison and follow-up, NT6 LLM outage fallback, NT7 hallucination rejection, E3 results</td><td><span class='mono'>src/advisor/generation/ (prompts, validator, generator, templates, facts)<br>tests/test_generation.py<br>scripts/run_test_plan.py</span></td></tr></tbody></table>
+<table class="small"><thead><tr><th>Member</th><th>Registration No.</th><th>Technical contribution</th><th>Video timestamp</th><th>Demonstrated component</th><th>Repository evidence</th></tr></thead><tbody><tr><td>RAM PRASAD M (coordinator)</td><td>2025aa05720</td><td>Orchestrator: input preprocessing and validation, intent rules, goal/action loop, topic carry-over, trace logging, CLI and FastAPI; local LLM integration: Ollama + qwen2.5:3b setup, the LLM client (OpenAI-compatible API on localhost), .env configuration, the supplementary local-LLM run and its manual review</td><td>00:00-14:48</td><td>Startup, repo tour, local LLM setup (Ollama), UC2 multi-turn run, privacy guard and empty input, trace line explanation</td><td><span class='mono'>src/advisor/ (orchestrator, preprocess, cli, api, config)<br>tests/ (test_orchestrator, test_preprocess, test_api)<br>scripts/ (run_scenarios, build_evidence, summarize_llm_run)<br>src/advisor/generation/llm.py<br>evidence/llm_run/review.json<br>./.env.example</span><br>Commits: f87a95f</td></tr><tr><td>KEERTHI LOKESH SAI ARJUN</td><td>2025aa05722</td><td>Catalogue ingestion and section chunking, sentence-transformer embeddings, FAISS index persistence, memory-aware filtered search, follow-up evidence selection</td><td>-</td><td>Index build, UC1 retrieval, filtered search with exclusion reasons, NT5 out-of-catalogue refusal, E1 results</td><td><span class='mono'>src/advisor/retrieval/ (ingest, index, search)<br>data/catalogue/products.json<br>tests/test_retrieval.py</span><br>Commits: -</td></tr><tr><td>LANJEWAR RUCHIKA MURLIDHAR</td><td>2025ab05091</td><td>SQLite memory store (criteria profile, audit trail, working state, dialogue turns), rule-based criteria extraction, reference resolution (ordinal / id / name / pronoun)</td><td>-</td><td>UC5 cross-session memory (two process runs), UC6 forget, memory DB inspection, E2 results</td><td><span class='mono'>src/advisor/memory/ (store, extractor, references)<br>tests/test_memory.py</span><br>Commits: -</td></tr><tr><td>NIKITHA RAJ</td><td>2024ac05644</td><td>Prompt construction for the local LLM, output validator with 8 checks (citations, numeric grounding, policy, names, consistency, comparisons, prompt echo), grounded generator with template fallback, deterministic templates, test-plan harness</td><td>14:48-18:49</td><td>UC3/UC4 comparison and follow-up, NT6 LLM outage fallback, NT7 hallucination rejection, E3 results</td><td><span class='mono'>src/advisor/generation/ (prompts, validator, generator, templates, facts)<br>tests/test_generation.py<br>scripts/run_test_plan.py</span><br>Commits: f344f90</td></tr></tbody></table>
 <p>Each member owns one module, its unit tests and one experiment (E1&ndash;E4 in &sect;7.1).
 Commit ids are read from <code>git log</code> per member and file set when the report is built
 (<code>report/group.json &rarr; git_author</code>). Video timestamps refer to the Microsoft Stream recording listed in &sect;9.</p>
@@ -971,10 +971,10 @@ Commit ids are read from <code>git log</code> per member and file set when the r
 <h3>8.2 Individual contribution declaration</h3>
 <p>We declare that the identified contributions are accurate, code and evaluation evidence are authentic, AI assistance is
 disclosed, and every member can explain and reproduce their own work.</p>
-<table class="small"><thead><tr><th>#</th><th>Member / Registration No.</th><th>Owned source files / tasks</th><th>Commit IDs / evidence</th><th>Signature / date</th></tr></thead><tbody><tr><td>1</td><td>RAM PRASAD M<br>2025aa05720</td><td><span class='mono'>src/advisor/ (orchestrator, preprocess, cli, api, config)<br>tests/ (test_orchestrator, test_preprocess, test_api)<br>scripts/ (run_scenarios, build_evidence, summarize_llm_run)<br>src/advisor/generation/llm.py<br>evidence/llm_run/review.json<br>./.env.example</span><br><i>Experiment: E4 latency per pipeline stage; supplementary local-LLM run with manual review (evidence/llm_run)</i></td><td>f87a95f</td><td>Ram Prasad M<br>04 Dec 2026</td></tr><tr><td>2</td><td>KEERTHI LOKESH SAI ARJUN<br>2025aa05722</td><td><span class='mono'>src/advisor/retrieval/ (ingest, index, search)<br>data/catalogue/products.json<br>tests/test_retrieval.py</span><br><i>Experiment: E1 retrieval hit@k/MRR and out-of-catalogue threshold calibration</i></td><td></td><td>&nbsp;</td></tr><tr><td>3</td><td>LANJEWAR RUCHIKA MURLIDHAR<br>2025ab05091</td><td><span class='mono'>src/advisor/memory/ (store, extractor, references)<br>tests/test_memory.py</span><br><i>Experiment: E2 criteria-extraction precision/recall</i></td><td></td><td>&nbsp;</td></tr><tr><td>4</td><td>NIKITHA RAJ<br>2024ac05644</td><td><span class='mono'>src/advisor/generation/ (prompts, validator, generator, templates, facts)<br>tests/test_generation.py<br>scripts/run_test_plan.py</span><br><i>Experiment: E3 validator detection rate on corrupted answers</i></td><td></td><td>&nbsp;</td></tr></tbody></table>
+<table class="small"><thead><tr><th>#</th><th>Member / Registration No.</th><th>Owned source files / tasks</th><th>Commit IDs / evidence</th><th>Signature / date</th></tr></thead><tbody><tr><td>1</td><td>RAM PRASAD M<br>2025aa05720</td><td><span class='mono'>src/advisor/ (orchestrator, preprocess, cli, api, config)<br>tests/ (test_orchestrator, test_preprocess, test_api)<br>scripts/ (run_scenarios, build_evidence, summarize_llm_run)<br>src/advisor/generation/llm.py<br>evidence/llm_run/review.json<br>./.env.example</span><br><i>Experiment: E4 latency per pipeline stage; supplementary local-LLM run with manual review (evidence/llm_run)</i></td><td>f87a95f</td><td>Ram Prasad M<br>04 Dec 2026</td></tr><tr><td>2</td><td>KEERTHI LOKESH SAI ARJUN<br>2025aa05722</td><td><span class='mono'>src/advisor/retrieval/ (ingest, index, search)<br>data/catalogue/products.json<br>tests/test_retrieval.py</span><br><i>Experiment: E1 retrieval hit@k/MRR and out-of-catalogue threshold calibration</i></td><td>-</td><td>Keerthi Lokesh Sai Arjun<br>10 Dec 2026</td></tr><tr><td>3</td><td>LANJEWAR RUCHIKA MURLIDHAR<br>2025ab05091</td><td><span class='mono'>src/advisor/memory/ (store, extractor, references)<br>tests/test_memory.py</span><br><i>Experiment: E2 criteria-extraction precision/recall</i></td><td>-</td><td>Lanjewar Ruchika Murlidhar<br>10 Dec 2026</td></tr><tr><td>4</td><td>NIKITHA RAJ<br>2024ac05644</td><td><span class='mono'>src/advisor/generation/ (prompts, validator, generator, templates, facts)<br>tests/test_generation.py<br>scripts/run_test_plan.py</span><br><i>Experiment: E3 validator detection rate on corrupted answers</i></td><td>f344f90</td><td>Nikitha Raj<br>10 Dec 2026</td></tr></tbody></table>
 
 <h2>9. Reproduction instructions and links</h2>
-<pre class="code">git clone https://github.com/mramprasad007/bits-ai-ml-cai-assignment-1 &amp;&amp; cd bits-ai-ml-cai-assignment-1 &amp;&amp; git checkout assignment-1
+<pre class="code">git clone https://github.com/mramprasad007/bits-ai-ml-cai-assignment-1 &amp;&amp; cd bits-ai-ml-cai-assignment-1
 python3.11 -m venv .venv &amp;&amp; source .venv/bin/activate        # or: conda create -n cai-a1 python=3.11
 pip install -r requirements.txt &amp;&amp; pip install -e .
 ollama serve &amp; ollama pull qwen2.5:3b              # optional local LLM (free, no key); skip to use templates only
@@ -986,7 +986,7 @@ python scripts/build_evidence.py                       # re-runs scenarios, test
 <p><b>Expected input/output:</b> one natural-language message per turn; the reply cites product ids such as
 <code>[CC-03]</code> and ends with the information-only disclaimer. <code>--trace</code> prints the intent, action, memory
 writes, products, generator and validation result for each turn.</p>
-<p><b>GitHub:</b> https://github.com/mramprasad007/bits-ai-ml-cai-assignment-1 (tag <code>assignment-1</code>) &nbsp; <b>Microsoft Stream:</b> https://wilpbitspilaniacin0-my.sharepoint.com/:v:/g/personal/2025aa05720_wilp_bits-pilani_ac_in/IQD6aVrH5R-yQKh-uHhw4JQMARBb2sPaHIk5myFSbTIeezc?e=19E1d8&amp;nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifX0%3D</p>
+<p><b>GitHub:</b> https://github.com/mramprasad007/bits-ai-ml-cai-assignment-1 &nbsp; <b>Microsoft Stream:</b> https://wilpbitspilaniacin0-my.sharepoint.com/:v:/g/personal/2025aa05720_wilp_bits-pilani_ac_in/IQBuhD7w1M-TS4bk0-ZI0_3yAae1ROxMMDzpVS7yfCk_w3c?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&amp;e=a3Odag</p>
 
 <h2>10. AI-tool use disclosure</h2>
 <table class="small">
@@ -1079,4 +1079,4 @@ writes, products, generator and validation result for each turn.</p>
 
 <h3>10.1 Individual AI-use declaration</h3>
 <p>Each member declares their own use of AI tools for the work credited to them in &sect;8.</p>
-<table class="small"><thead><tr><th>Member</th><th>AI tools used</th><th>What was generated or assisted</th><th>What I changed, tested and verified myself</th><th>Signature / date</th></tr></thead><tbody><tr><td>RAM PRASAD M<br>2025aa05720</td><td>Claude (Anthropic)</td><td>Rephrasing of report text; generation of the synthetic product catalogue; analysis of execution failures and suggested fixes; generation of report/build_report.py, which assembles the report from the evidence files.</td><td>Reviewed the report text and every figure and table against the evidence files; re-ran the six scenarios, the test plan and the pytest suite after each change; manually reviewed the local-LLM answers (evidence/llm_run/review.json).</td><td>Ram Prasad M<br>04 Dec 2026</td></tr><tr><td>KEERTHI LOKESH SAI ARJUN<br>2025aa05722</td><td>Claude (Anthropic)</td><td>Generation of the synthetic product catalogue (data/catalogue/products.json); analysis of the segmentation fault on the first encode() call and suggested causes.</td><td>Checked every catalogue product for consistent fees, rates and eligibility (load_catalogue validation); reproduced the crash in two lines and confirmed the torch-before-faiss import fix; ran test_retrieval.py and experiment E1 (hit@k, MRR, threshold sweep).</td><td>&nbsp;</td></tr><tr><td>LANJEWAR RUCHIKA MURLIDHAR<br>2025ab05091</td><td>Claude (Anthropic)</td><td>Analysis of name-reference false positives in reference resolution and suggested fixes; rephrasing of the memory sections of the report.</td><td>Implemented the descriptor-word exclusion and the no-constraint rule myself; confirmed them with unit and end-to-end tests in test_memory.py; ran UC5 (cross-session) and UC6 (forget) and experiment E2.</td><td>&nbsp;</td></tr><tr><td>NIKITHA RAJ<br>2024ac05644</td><td>Claude (Anthropic)</td><td>Analysis of validator failures (citation id pattern, evidence mismatch with the templates) and suggested fixes; rephrasing of the generation and validation sections of the report.</td><td>Applied and tested the fixes; added regression tests for the real local-LLM errors in test_generation.py; ran the test plan (NT6 fallback, NT7 hallucination rejection) and experiment E3.</td><td>&nbsp;</td></tr></tbody></table></body></html>
+<table class="small"><thead><tr><th>Member</th><th>AI tools used</th><th>What was generated or assisted</th><th>What I changed, tested and verified myself</th><th>Signature / date</th></tr></thead><tbody><tr><td>RAM PRASAD M<br>2025aa05720</td><td>Claude (Anthropic)</td><td>Rephrasing of report text; generation of the synthetic product catalogue; analysis of execution failures and suggested fixes; generation of report/build_report.py, which assembles the report from the evidence files.</td><td>Reviewed the report text and every figure and table against the evidence files; re-ran the six scenarios, the test plan and the pytest suite after each change; manually reviewed the local-LLM answers (evidence/llm_run/review.json).</td><td>Ram Prasad M<br>04 Dec 2026</td></tr><tr><td>KEERTHI LOKESH SAI ARJUN<br>2025aa05722</td><td>Claude (Anthropic)</td><td>Generation of the synthetic product catalogue (data/catalogue/products.json); analysis of the segmentation fault on the first encode() call and suggested causes.</td><td>Checked every catalogue product for consistent fees, rates and eligibility (load_catalogue validation); reproduced the crash in two lines and confirmed the torch-before-faiss import fix; ran test_retrieval.py and experiment E1 (hit@k, MRR, threshold sweep).</td><td>Keerthi Lokesh Sai Arjun<br>10 Dec 2026</td></tr><tr><td>LANJEWAR RUCHIKA MURLIDHAR<br>2025ab05091</td><td>Claude (Anthropic)</td><td>Analysis of name-reference false positives in reference resolution and suggested fixes; rephrasing of the memory sections of the report.</td><td>Implemented the descriptor-word exclusion and the no-constraint rule myself; confirmed them with unit and end-to-end tests in test_memory.py; ran UC5 (cross-session) and UC6 (forget) and experiment E2.</td><td>Lanjewar Ruchika Murlidhar<br>10 Dec 2026</td></tr><tr><td>NIKITHA RAJ<br>2024ac05644</td><td>Claude (Anthropic)</td><td>Analysis of validator failures (citation id pattern, evidence mismatch with the templates) and suggested fixes; rephrasing of the generation and validation sections of the report.</td><td>Applied and tested the fixes; added regression tests for the real local-LLM errors in test_generation.py; ran the test plan (NT6 fallback, NT7 hallucination rejection) and experiment E3.</td><td>Nikitha Raj<br>10 Dec 2026</td></tr></tbody></table></body></html>

@@ -6,7 +6,7 @@
   "project_title": "Banking Product Information Advisor",
   "coordinator_id": "2025aa05720",
   "github_url": "https://github.com/mramprasad007/bits-ai-ml-cai-assignment-1",
-  "stream_url": "https://wilpbitspilaniacin0-my.sharepoint.com/:v:/g/personal/2025aa05720_wilp_bits-pilani_ac_in/IQD6aVrH5R-yQKh-uHhw4JQMARBb2sPaHIk5myFSbTIeezc?e=19E1d8&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJTdHJlYW1XZWJBcHAiLCJyZWZlcnJhbFZpZXciOiJTaGFyZURpYWxvZy1MaW5rIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXcifX0%3D",
+  "stream_url": "https://wilpbitspilaniacin0-my.sharepoint.com/:v:/g/personal/2025aa05720_wilp_bits-pilani_ac_in/IQBuhD7w1M-TS4bk0-ZI0_3yAae1ROxMMDzpVS7yfCk_w3c?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=a3Odag",
   "members": [
     {
       "name": "RAM PRASAD M",
@@ -32,7 +32,7 @@
       "experiment": "E4 latency per pipeline stage; supplementary local-LLM run with manual review (evidence/llm_run)",
       "challenge": "Constraint-only turns such as \"My income is 80,000 a month\" were embedded as the search query, so ranking drifted towards eligibility text instead of the user's topic. Fixed with topic carry-over: such turns reuse the last topical query of the same category, and the new constraint acts only as a filter (trace field topic_carried_over).",
       "demo": "Startup, repo tour, local LLM setup (Ollama), UC2 multi-turn run, privacy guard and empty input, trace line explanation",
-      "video_segment": "00:00-18:00",
+      "video_segment": "00:00-14:48",
       "git_author": "Ram Prasad",
       "commits": [
         "f87a95f"
@@ -60,13 +60,15 @@
       "experiment": "E1 retrieval hit@k/MRR and out-of-catalogue threshold calibration",
       "challenge": "The app crashed with a segmentation fault (exit 139) on the first encode() on macOS because faiss-cpu and torch each bundle their own OpenMP runtime; importing faiss before torch triggers it. Isolated with a two-line reproduction and fixed by importing torch before faiss in index.py.",
       "demo": "Index build, UC1 retrieval, filtered search with exclusion reasons, NT5 out-of-catalogue refusal, E1 results",
-      "video_segment": "mm:ss-mm:ss",
-      "git_author": "",
+      "video_segment": "-",
+      "git_author": "-",
       "ai_declaration": {
         "tools": "Claude (Anthropic)",
         "assisted": "Generation of the synthetic product catalogue (data/catalogue/products.json); analysis of the segmentation fault on the first encode() call and suggested causes.",
         "verified": "Checked every catalogue product for consistent fees, rates and eligibility (load_catalogue validation); reproduced the crash in two lines and confirmed the torch-before-faiss import fix; ran test_retrieval.py and experiment E1 (hit@k, MRR, threshold sweep)."
-      }
+      },
+      "signature": "Keerthi Lokesh Sai Arjun",
+      "signed_on": "10 Dec 2026"
     },
     {
       "name": "LANJEWAR RUCHIKA MURLIDHAR",
@@ -82,13 +84,15 @@
       "experiment": "E2 criteria-extraction precision/recall",
       "challenge": "Name-based reference resolution matched descriptor words: \"a credit card for travel\" resolved to the Voyager Travel card, and \"my salary ... minimum balance\" resolved to the Salary Account and Balance Transfer. Fixed by excluding descriptor words from name matching and allowing name references only in turns without new constraints; covered by unit and end-to-end tests.",
       "demo": "UC5 cross-session memory (two process runs), UC6 forget, memory DB inspection, E2 results",
-      "video_segment": "mm:ss-mm:ss",
-      "git_author": "",
+      "video_segment": "-",
+      "git_author": "-",
       "ai_declaration": {
         "tools": "Claude (Anthropic)",
         "assisted": "Analysis of name-reference false positives in reference resolution and suggested fixes; rephrasing of the memory sections of the report.",
         "verified": "Implemented the descriptor-word exclusion and the no-constraint rule myself; confirmed them with unit and end-to-end tests in test_memory.py; ran UC5 (cross-session) and UC6 (forget) and experiment E2."
-      }
+      },
+      "signature": "Lanjewar Ruchika Murlidhar",
+      "signed_on": "10 Dec 2026"
     },
     {
       "name": "NIKITHA RAJ",
@@ -107,13 +111,18 @@
       "experiment": "E3 validator detection rate on corrupted answers",
       "challenge": "The validator rejected the system's own template answers: the citation pattern only accepted two-letter ids (so [SAV-04] was not recognised), and the recommendation template quoted a section that was not in the evidence passed to the validator. Fixed the id pattern and made templates and the validator use one shared evidence set.",
       "demo": "UC3/UC4 comparison and follow-up, NT6 LLM outage fallback, NT7 hallucination rejection, E3 results",
-      "video_segment": "mm:ss-mm:ss",
-      "git_author": "",
+      "video_segment": "14:48-18:49",
+      "git_author": "2024ac05644-beep",
       "ai_declaration": {
         "tools": "Claude (Anthropic)",
         "assisted": "Analysis of validator failures (citation id pattern, evidence mismatch with the templates) and suggested fixes; rephrasing of the generation and validation sections of the report.",
         "verified": "Applied and tested the fixes; added regression tests for the real local-LLM errors in test_generation.py; ran the test plan (NT6 fallback, NT7 hallucination rejection) and experiment E3."
-      }
+      },
+      "commits": [
+        "f344f90"
+      ],
+      "signature": "Nikitha Raj",
+      "signed_on": "10 Dec 2026"
     }
   ]
 }

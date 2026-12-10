@@ -114,7 +114,7 @@ def main() -> None:
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
         for src, arc in entries:
             z.write(src, arc)
-        z.writestr(f"{NAME}/GITHUB_LINK.txt", f"{G['github_url']}\nTag: assignment-1\n")
+        z.writestr(f"{NAME}/GITHUB_LINK.txt", f"{G['github_url']}\n")
         z.writestr(f"{NAME}/SUBMISSION_INDEX.txt", INDEX)
 
     # verify what was written
